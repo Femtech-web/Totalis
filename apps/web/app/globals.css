@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-neue-montreal), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-paper: #fbfcfd;
+  --color-white: #ffffff;
+  --color-ink: #1c2b33;
+  --color-graphite: #3c4a54;
+  --color-slate: #5f6f7d;
+  --color-steel: #a8b3bd;
+  --color-mist: #d3dae0;
+  --color-line: #e1e6ea;
+  --color-wash: #f2f5f7;
+  --color-blue: #0a5fd6;
+  --color-blue-deep: #084cab;
+  --color-blue-wash: #eef4fc;
+  --color-alert: #a83e2c;
+  --color-alert-wash: #fbf1ee;
+  --color-good: #2c6e55;
+
+  --ease-settle: cubic-bezier(0.22, 0.8, 0.24, 1);
+
+  --animate-settle: settle 700ms var(--ease-settle) both;
+  --animate-pulse-soft: pulse-soft 1.4s ease-in-out infinite;
+
+  @keyframes settle {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes pulse-soft {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+  body {
+    font-feature-settings: "tnum" 0;
+  }
+  button,
+  summary,
+  label[for],
+  input[type="checkbox"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: #cfe0f7;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Borrowed money is never drawn as a solid block: only what you own is solid. */
+@utility hatch {
+  background-color: var(--color-blue-wash);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-blue) 0 1.5px,
+    transparent 1.5px 7px
+  );
+}

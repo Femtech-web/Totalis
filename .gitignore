@@ -1,0 +1,14 @@
+node_modules/
+.next/
+dist/
+target/
+.env
+.env.*
+!.env.example
+.secrets/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.vercel/
+test_snapshots/
+analysis/.cache/

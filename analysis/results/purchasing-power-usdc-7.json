@@ -1,0 +1,181 @@
+{
+  "startedAt": "2026-12-28T21:44:58.068Z",
+  "marketTakenAt": "2026-12-28T21:46:05.764Z",
+  "seed": 7,
+  "cohort": {
+    "latestLedger": 66240561,
+    "firstLedger": 65722161,
+    "windowDays": 30,
+    "ledgersSampled": 900,
+    "paymentsSeen": 78610,
+    "sendersSeen": 3647,
+    "excludedServices": 109
+  },
+  "assets": [
+    {
+      "code": "XLM",
+      "issuer": "Stellar",
+      "id": "native"
+    },
+    {
+      "code": "USDC",
+      "issuer": "Circle",
+      "id": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+    },
+    {
+      "code": "EURC",
+      "issuer": "Circle",
+      "id": "EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2"
+    },
+    {
+      "code": "PYUSD",
+      "issuer": "Paxos",
+      "id": "PYUSD:GDQE7IXJ4HUHV6RQHIUPRJSEZE4DRS5WY577O2FY6YQ5LVWZ7JZTU2V5"
+    },
+    {
+      "code": "USTRY",
+      "issuer": "Etherfuse",
+      "id": "USTRY:GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC"
+    },
+    {
+      "code": "CETES",
+      "issuer": "Etherfuse",
+      "id": "CETES:GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC"
+    },
+    {
+      "code": "TESOURO",
+      "issuer": "Etherfuse",
+      "id": "TESOURO:GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC"
+    },
+    {
+      "code": "USDY",
+      "issuer": "Ondo",
+      "id": "USDY:GAJMPX5NBOG6TQFPQGRABJEEB2YE7RFRLUKJDZAZGAD5GFX4J7TADAZ6"
+    },
+    {
+      "code": "BENJI",
+      "issuer": "Franklin Templeton",
+      "id": "BENJI:GBHNGLLIE3KWGKCHIKMHJ5HVZHYIK7WTBE4QF5PLAKL4CJGSEU7HZIW5"
+    },
+    {
+      "code": "AQUA",
+      "issuer": "Aquarius",
+      "id": "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA"
+    }
+  ],
+  "settlement": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "totals": {
+    "accounts": 2900,
+    "sharedDepositAccounts": 8,
+    "oneMeaningful": 1109,
+    "twoOrMoreMeaningful": 198,
+    "threeOrMoreMeaningful": 37,
+    "holdsTokenizedSecurity": 13,
+    "analysed": 2892
+  },
+  "meaningfulShare": 6.85,
+  "rows": [
+    {
+      "amount": 5,
+      "singleBalance": 1086,
+      "settlementBalanceAlone": 763,
+      "onlyByCombining": 5,
+      "nominallyEnoughButNotExecutable": 0,
+      "cannot": 1801,
+      "withTotalis": 1091,
+      "upliftOverSettlementAsset": 42.99,
+      "onlyByCombiningShare": 0.17,
+      "rescuedShareOfBlocked": 0.28
+    },
+    {
+      "amount": 10,
+      "singleBalance": 996,
+      "settlementBalanceAlone": 718,
+      "onlyByCombining": 3,
+      "nominallyEnoughButNotExecutable": 0,
+      "cannot": 1893,
+      "withTotalis": 999,
+      "upliftOverSettlementAsset": 39.14,
+      "onlyByCombiningShare": 0.1,
+      "rescuedShareOfBlocked": 0.16
+    },
+    {
+      "amount": 25,
+      "singleBalance": 867,
+      "settlementBalanceAlone": 653,
+      "onlyByCombining": 9,
+      "nominallyEnoughButNotExecutable": 0,
+      "cannot": 2016,
+      "withTotalis": 876,
+      "upliftOverSettlementAsset": 34.15,
+      "onlyByCombiningShare": 0.31,
+      "rescuedShareOfBlocked": 0.44
+    },
+    {
+      "amount": 50,
+      "singleBalance": 773,
+      "settlementBalanceAlone": 589,
+      "onlyByCombining": 2,
+      "nominallyEnoughButNotExecutable": 0,
+      "cannot": 2117,
+      "withTotalis": 775,
+      "upliftOverSettlementAsset": 31.58,
+      "onlyByCombiningShare": 0.07,
+      "rescuedShareOfBlocked": 0.09
+    },
+    {
+      "amount": 100,
+      "singleBalance": 677,
+      "settlementBalanceAlone": 521,
+      "onlyByCombining": 5,
+      "nominallyEnoughButNotExecutable": 0,
+      "cannot": 2210,
+      "withTotalis": 682,
+      "upliftOverSettlementAsset": 30.9,
+      "onlyByCombiningShare": 0.17,
+      "rescuedShareOfBlocked": 0.23
+    },
+    {
+      "amount": 250,
+      "singleBalance": 557,
+      "settlementBalanceAlone": 422,
+      "onlyByCombining": 0,
+      "nominallyEnoughButNotExecutable": 0,
+      "cannot": 2335,
+      "withTotalis": 557,
+      "upliftOverSettlementAsset": 31.99,
+      "onlyByCombiningShare": 0,
+      "rescuedShareOfBlocked": 0
+    }
+  ],
+  "combinations": [
+    [
+      "USDC + XLM",
+      14
+    ],
+    [
+      "AQUA + XLM",
+      4
+    ],
+    [
+      "PYUSD + USDC",
+      2
+    ],
+    [
+      "USDC + USDY",
+      1
+    ],
+    [
+      "EURC + USDC + XLM",
+      1
+    ],
+    [
+      "AQUA + USDC + XLM",
+      1
+    ],
+    [
+      "EURC + XLM",
+      1
+    ]
+  ]
+}

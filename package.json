@@ -1,0 +1,45 @@
+{
+  "name": "totalis",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pay with the value you already own. Combined-balance payments for Stellar.",
+  "license": "MIT",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @totalis/web dev",
+    "dev:storefront": "pnpm --filter @totalis/storefront dev",
+    "build": "pnpm --filter @totalis/checkout build && pnpm -r --filter @totalis/web --filter @totalis/storefront build",
+    "test": "vitest run",
+    "test:contract": "cargo test --manifest-path contracts/settlement/Cargo.toml",
+    "typecheck": "pnpm --filter @totalis/checkout build && pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "testnet:setup": "tsx scripts/testnet/setup.ts",
+    "testnet:deploy": "tsx scripts/testnet/deploy-contract.ts",
+    "testnet:maintain": "tsx scripts/testnet/maintain.ts",
+    "evidence": "tsx scripts/evidence/run.ts",
+    "evidence:verify": "tsx scripts/evidence/verify.ts",
+    "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:contract && pnpm build",
+    "analysis": "tsx analysis/purchasing-power.ts",
+    "analysis:credit": "tsx analysis/credit-markets.ts"
+  },
+  "devDependencies": {
+    "@blend-capital/blend-sdk": "4.0.0",
+    "@eslint/js": "9.39.5",
+    "@stellar/stellar-sdk": "17.4.0",
+    "@totalis/checkout": "workspace:*",
+    "@totalis/core": "workspace:*",
+    "@types/node": "22.20.5",
+    "eslint": "9.39.5",
+    "prettier": "3.8.1",
+    "tsx": "^4.20.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.1",
+    "vitest": "5.1.2"
+  }
+}

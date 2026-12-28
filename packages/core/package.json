@@ -1,0 +1,23 @@
+{
+  "name": "@totalis/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./credit-market": "./src/credit/market.ts",
+    "./testnet.json": "./src/deployments/testnet.json"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@blend-capital/blend-sdk": "4.0.0",
+    "@noble/hashes": "1.8.0",
+    "@stellar/stellar-sdk": "17.4.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "sideEffects": false
+}

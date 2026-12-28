@@ -1,0 +1,21 @@
+{
+  "takenAt": "2026-12-28T21:18:14.836Z",
+  "seed": 20261228,
+  "windowMinutes": 15,
+  "historyDays": 90,
+  "historyLimit": "latest 200 operations per account",
+  "latestLedger": 66240205,
+  "accountsAnalysed": 695,
+  "accountsExcludedAsAutomated": 5,
+  "paymentsToOthers": 36191,
+  "crossAssetPayments": 1140,
+  "crossAssetShare": 3.15,
+  "accountsThatConvert": 55,
+  "accountsThatConvertThenPay": 28,
+  "accountsThatConvertThenPayShare": 4.03,
+  "shareOfConverters": 50.91,
+  "conversions": 760,
+  "conversionsFollowedByPayment": 176,
+  "followedShare": 23.16,
+  "medianGapSeconds": 30
+}

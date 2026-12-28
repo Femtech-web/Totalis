@@ -1,0 +1,248 @@
+{
+  "takenAt": "2026-12-28T20:59:30.471Z",
+  "pools": [
+    {
+      "id": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+      "name": "Fixed",
+      "status": "borrowing paused",
+      "borrowingOpen": false,
+      "reserves": [
+        {
+          "asset": "XLM",
+          "kind": "currency",
+          "collateralFactor": 0.75,
+          "supplied": 601363,
+          "borrowed": 20684,
+          "price": 0.1101996,
+          "suppliedUsd": 66270
+        },
+        {
+          "asset": "USDC",
+          "kind": "stablecoin",
+          "collateralFactor": 0.95,
+          "supplied": 7454818,
+          "borrowed": 20321,
+          "price": 0.9999393,
+          "suppliedUsd": 7454365
+        },
+        {
+          "asset": "EURC",
+          "kind": "stablecoin",
+          "collateralFactor": 0.95,
+          "supplied": 66373,
+          "borrowed": 31435,
+          "price": 1.0668422,
+          "suppliedUsd": 70809
+        }
+      ]
+    },
+    {
+      "id": "CDMAVJPFXPADND3YRL4BSM3AKZWCTFMX27GLLXCML3PD62HEQS5FPVAI",
+      "name": "Etherfuse",
+      "status": "frozen (admin)",
+      "borrowingOpen": false,
+      "reserves": [
+        {
+          "asset": "XLM",
+          "kind": "currency",
+          "collateralFactor": 0.75,
+          "supplied": 8136,
+          "borrowed": 3336,
+          "price": 0.11019967034964,
+          "suppliedUsd": 897
+        },
+        {
+          "asset": "USDC",
+          "kind": "stablecoin",
+          "collateralFactor": 0.95,
+          "supplied": 5475,
+          "borrowed": 823,
+          "price": 0.99993935486883,
+          "suppliedUsd": 5475
+        },
+        {
+          "asset": "CETES",
+          "kind": "tokenized-security",
+          "collateralFactor": 0.8,
+          "supplied": 107004,
+          "borrowed": 24,
+          "price": 0.0602402423143,
+          "suppliedUsd": 6446
+        },
+        {
+          "asset": "USTRY",
+          "kind": "tokenized-security",
+          "collateralFactor": 0.9,
+          "supplied": 507,
+          "borrowed": 3,
+          "price": 1.08510098872251,
+          "suppliedUsd": 550
+        },
+        {
+          "asset": "TESOURO",
+          "kind": "tokenized-security",
+          "collateralFactor": 0.8,
+          "supplied": 2217,
+          "borrowed": 0,
+          "price": 0.22856875266812,
+          "suppliedUsd": 507
+        }
+      ]
+    },
+    {
+      "id": "CCCCIQSDILITHMM7PBSLVDT5MISSY7R26MNZXCX4H7J5JQ5FPIYOGYFS",
+      "name": "YieldBlox",
+      "status": "borrowing paused",
+      "borrowingOpen": false,
+      "reserves": [
+        {
+          "asset": "XLM",
+          "kind": "currency",
+          "collateralFactor": 0.75,
+          "supplied": 514568,
+          "borrowed": 148,
+          "price": 0.1103443,
+          "suppliedUsd": 56780
+        },
+        {
+          "asset": "USDC",
+          "kind": "stablecoin",
+          "collateralFactor": 0.95,
+          "supplied": 49923,
+          "borrowed": 33477,
+          "price": 1,
+          "suppliedUsd": 49923
+        },
+        {
+          "asset": "EURC",
+          "kind": "stablecoin",
+          "collateralFactor": 0,
+          "supplied": 879,
+          "borrowed": 617,
+          "price": 1.0636596,
+          "suppliedUsd": 935
+        },
+        {
+          "asset": "AQUA",
+          "kind": "token",
+          "collateralFactor": 0,
+          "supplied": 1506688,
+          "borrowed": 11603,
+          "price": 0.0001806,
+          "suppliedUsd": 272
+        },
+        {
+          "asset": "CB226ZOEYXTBPD3QEGABTJYSKZVBP2PASEISLG3SBMTN5CE4QZUVZ3CE",
+          "kind": "unlisted",
+          "collateralFactor": 0,
+          "supplied": 670,
+          "borrowed": 0,
+          "price": 1,
+          "suppliedUsd": 670
+        },
+        {
+          "asset": "USTRY",
+          "kind": "tokenized-security",
+          "collateralFactor": 0,
+          "supplied": 37,
+          "borrowed": 0,
+          "price": 1.0836304,
+          "suppliedUsd": 40
+        },
+        {
+          "asset": "CETES",
+          "kind": "tokenized-security",
+          "collateralFactor": 0,
+          "supplied": 30965,
+          "borrowed": 497,
+          "price": 0.0602588,
+          "suppliedUsd": 1866
+        },
+        {
+          "asset": "PYUSD",
+          "kind": "stablecoin",
+          "collateralFactor": 0.9,
+          "supplied": 1406,
+          "borrowed": 1039,
+          "price": 1,
+          "suppliedUsd": 1406
+        }
+      ]
+    }
+  ],
+  "issued": [
+    {
+      "asset": "USTRY",
+      "issuer": "Etherfuse",
+      "holders": 1216,
+      "heldByAccounts": 10104945,
+      "suppliedToBlend": 544,
+      "suppliedShare": 0.01,
+      "pools": [
+        {
+          "pool": "Etherfuse",
+          "borrowingOpen": false,
+          "collateralFactor": 0.9
+        },
+        {
+          "pool": "YieldBlox",
+          "borrowingOpen": false,
+          "collateralFactor": 0
+        }
+      ]
+    },
+    {
+      "asset": "CETES",
+      "issuer": "Etherfuse",
+      "holders": 1435,
+      "heldByAccounts": 16251137,
+      "suppliedToBlend": 137969,
+      "suppliedShare": 0.85,
+      "pools": [
+        {
+          "pool": "Etherfuse",
+          "borrowingOpen": false,
+          "collateralFactor": 0.8
+        },
+        {
+          "pool": "YieldBlox",
+          "borrowingOpen": false,
+          "collateralFactor": 0
+        }
+      ]
+    },
+    {
+      "asset": "TESOURO",
+      "issuer": "Etherfuse",
+      "holders": 223,
+      "heldByAccounts": 672228,
+      "suppliedToBlend": 2217,
+      "suppliedShare": 0.33,
+      "pools": [
+        {
+          "pool": "Etherfuse",
+          "borrowingOpen": false,
+          "collateralFactor": 0.8
+        }
+      ]
+    },
+    {
+      "asset": "USDY",
+      "issuer": "Ondo",
+      "holders": 3486,
+      "heldByAccounts": 466494942,
+      "suppliedToBlend": 0,
+      "suppliedShare": 0,
+      "pools": []
+    },
+    {
+      "asset": "BENJI",
+      "issuer": "Franklin Templeton",
+      "holders": 1418,
+      "heldByAccounts": 982777374,
+      "suppliedToBlend": 0,
+      "suppliedShare": 0,
+      "pools": []
+    }
+  ]
+}
