@@ -68,7 +68,7 @@ function mainnetMaximum(): Stroops {
 const isOn = (name: string) => /^(on|true)$/i.test((process.env[name] ?? "").trim());
 
 /** Everyone invited to pay or be paid on mainnet. Base addresses ignore upper and lower case. */
-export function pilotAccounts(): ReadonlySet<string> {
+function pilotAccounts(): ReadonlySet<string> {
   const listed = (process.env.TOTALIS_PILOT_ACCOUNTS ?? "").split(/[\s,]+/).filter(Boolean);
   return new Set(listed.map(accountKey));
 }

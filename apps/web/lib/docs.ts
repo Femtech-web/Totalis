@@ -1,4 +1,4 @@
-export interface DocPage {
+interface DocPage {
   /** Empty for the first page. */
   slug: string;
   title: string;

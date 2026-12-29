@@ -1,7 +1,7 @@
 import { BLEND_TESTNET_USDC, type PaymentRequest } from "@totalis/core";
 import type { PracticeProfile } from "@/lib/wallet";
 
-export interface Profile {
+interface Profile {
   id: PracticeProfile;
   title: string;
   holdings: string;

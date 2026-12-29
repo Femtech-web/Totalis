@@ -20,7 +20,7 @@ export interface NairaTerms {
 
 export const MOST_LOSS = DEFAULT_MAX_LOSS_BPS / 10_000;
 
-export interface NairaAvailability {
+interface NairaAvailability {
   /** Whether an invited account that holds NGNC could withdraw now. */
   open: boolean;
   /** Whether we would also buy the NGNC for it. */

@@ -26,7 +26,7 @@ export interface Samples {
 }
 
 /** Real money: a small cap, invited accounts, paid in USDC on Stellar. */
-export interface Limit {
+interface Limit {
   maximum: string;
   /** Whether customers can also pay from USDC on Base. */
   fromBase: boolean;

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { Marked, type Tokens } from "marked";
 import { codeBlock, escapeHtml } from "./code";
 
-export interface RenderedDoc {
+interface RenderedDoc {
   html: string;
   sections: { id: string; title: string }[];
 }

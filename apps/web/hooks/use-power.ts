@@ -22,7 +22,7 @@ import { useNetwork } from "@/lib/network";
 import { describePower } from "@/lib/power";
 import { connectWallet } from "@/lib/wallet";
 
-export type Source = "wallet" | "address" | "example";
+type Source = "wallet" | "address" | "example";
 
 interface Reading {
   network: NetworkName;

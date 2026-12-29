@@ -29,7 +29,7 @@ import { connectEvm, type EvmWallet } from "@/lib/evm";
 import { errorMessage } from "@/lib/format";
 import { baseProblem, loadService, type ServiceStatus } from "@/lib/service";
 
-export type BaseStage =
+type BaseStage =
   | "start"
   | "connecting"
   | "review"
@@ -38,7 +38,7 @@ export type BaseStage =
   | "departed"
   | "attested";
 
-export interface BaseReview {
+interface BaseReview {
   quote: InboundQuote;
   funds: InboundFunds;
 }

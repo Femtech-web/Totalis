@@ -6,10 +6,10 @@ has carried one real payment of 1 USDC, between accounts of ours: [from XLM](htt
 That shows both routes work, not how reliable they are at volume. The settlement contract is not part of either
 and has not been independently audited.
 
-**The Varial wallet warned about our site.** During the payment from XLM, when the checkout was at
-totalis-checkout.vercel.app, it showed "This site was flagged as malicious", both when connecting and when
-approving. The amounts it showed were right. We believe the
-flag is a mistake and are asking for a review. Until it is lifted, people who pay with Varial will see it.
+**A wallet warning at our first address.** During the payment from XLM, when the checkout was at
+totalis-checkout.vercel.app, the Varial wallet showed "This site was flagged as malicious". The amounts it
+showed were right. On totalis.femdev.site, the address we use now, Varial connected on 29 December 2026
+without a warning.
 
 **Gasless covers the fee of paying on Stellar.** The account must already exist and keep the minimum balance
 Stellar asks for, which stays the customer's. Sending from Base needs a little ETH there. Accepting a new asset

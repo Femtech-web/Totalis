@@ -24,7 +24,7 @@ import { createConfig, http, useAccount, WagmiProvider, type Connector } from "w
 import { base, baseSepolia } from "wagmi/chains";
 import { hasNamedWallet } from "@/lib/evm";
 
-export interface PickedWallet {
+interface PickedWallet {
   address: string;
   provider: unknown;
 }

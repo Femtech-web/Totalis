@@ -12,6 +12,7 @@ own account. There is no new wallet, no deposit and nobody holding the money in 
 **Paying on Stellar is gasless.** Totalis covers the network fee, so customers need no spare XLM. From Base, they
 pay Base's own small fee in ETH, and Totalis covers the Stellar side.
 
+[**Watch the film**](https://youtu.be/wwSxULQCQcM) (2 min 40) ·
 [**Make a payment, no wallet needed**](https://totalis.femdev.site) ·
 [Buy a print from Halden, our example shop](https://halden.femdev.site) ·
 [Documentation](https://totalis.femdev.site/docs) ·
@@ -239,7 +240,7 @@ What comes next, and what each step is waiting for:
 
 | Next                        | What it needs                                                                                      |
 | --------------------------- | -------------------------------------------------------------------------------------------------- |
-| Open mainnet to more people | Verified payments between invited accounts, then an independent audit of the contract              |
+| Open mainnet to more people | More real payments between invited accounts, then an independent audit of the contract             |
 | Credit with real assets     | A mainnet lending pool that accepts new loans. The code reads their status live                    |
 | Tokenized shares on mainnet | Buyers on the open market, or a redemption route agreed with the issuer. The code is ready         |
 | Larger bank payouts         | More NGNC for sale, or a provider that pays banks from USDC directly and has approved us to use it |
@@ -305,4 +306,4 @@ Built on [Stellar](https://stellar.org), with [Blend](https://blend.capital) for
 [Circle's transfer protocol](https://developers.circle.com/cctp) for USDC between chains, and test
 treasuries issued by [Etherfuse](https://etherfuse.com).
 
-MIT licensed. The bundled PP Neue Montreal fonts are not included in that; see [LICENSE](LICENSE).
+MIT licensed. The bundled PP Neue Montreal fonts are [not included in that](apps/web/app/fonts/README.md).

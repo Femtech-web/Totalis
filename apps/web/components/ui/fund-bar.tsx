@@ -7,7 +7,7 @@ export interface FundSegment {
   credit?: boolean;
 }
 
-export const TONES = ["bg-ink", "bg-slate", "bg-steel", "bg-mist", "bg-graphite"] as const;
+const TONES = ["bg-ink", "bg-slate", "bg-steel", "bg-mist", "bg-graphite"] as const;
 
 export function toneClass(tone: number, credit = false): string {
   if (credit) return "hatch";

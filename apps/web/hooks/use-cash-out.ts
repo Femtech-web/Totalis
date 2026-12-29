@@ -46,7 +46,7 @@ const REPRICE_MS = 20_000;
 /** For a few network fees, on top of what a new trustline locks. */
 const FEE_ROOM = BASE_RESERVE / 5n;
 
-export type Busy = "connecting" | "signing-in" | "opening" | "buying" | "sending" | null;
+type Busy = "connecting" | "signing-in" | "opening" | "buying" | "sending" | null;
 
 interface Funds {
   payer: Payer;

@@ -58,10 +58,14 @@ currency, and each new asset with a known issuer and real buyers can become a wa
 - Tokenized treasuries and share funds, matched by issuer and sold only with consent. Shares are a practice
   fund on testnet, because the genuine ones have no buyers on Stellar yet
 
+## The film
+
+[Totalis in 2 minutes 40](https://youtu.be/wwSxULQCQcM). [What each part shows](demo.md), with the mainnet
+transactions.
+
 ## What to try
 
-No wallet is needed for these. If you connect Varial instead, it may warn that the site was flagged. We believe
-that is a mistake and are asking for a review.
+No wallet is needed for these.
 
 1. Open the home page and choose "Money split across currencies". Pay. About ten seconds.
 2. Choose "Money in an investment" or "Shares in a fund". Nothing is sold until you agree.
@@ -75,10 +79,11 @@ that is a mistake and are asking for a review.
 
 Open to anyone on testnet, with seventeen scenarios recorded and checked independently. Mainnet prices and
 wallet checks are live. Mainnet payments, from Stellar balances or from USDC on Base, are limited to invited
-accounts and 8 USDC each. Each has carried a
-real payment of 1 USDC, on 29 December 2026: [from XLM](https://stellar.expert/explorer/public/tx/63d7a08bf7007cb62487ecd73a3468ee7b392124c95d0d522fc908be1a2504ad), and from Base, where it [left](https://basescan.org/tx/0x63903747ff143f212a89c0347e035da82772efbf254e6bd3e3274f6af6f7c878) and [arrived](https://stellar.expert/explorer/public/tx/ed07dbfae1130ead37f094a27165bb4819a05f580042e1c62c6310d26eded635) 7 seconds later. Naira withdrawals through LINK follow the same rules, and open only while the market cost is under
-3%. On testnet the cash out uses a provider's sandbox and pays no bank. The contract has not been independently
-audited. Limits are listed in `docs/limitations.md`.
+accounts and 8 USDC each. Each has carried a real payment of 1 USDC, on 29 December 2026: [from XLM](https://stellar.expert/explorer/public/tx/63d7a08bf7007cb62487ecd73a3468ee7b392124c95d0d522fc908be1a2504ad), and from Base, where it [left](https://basescan.org/tx/0x63903747ff143f212a89c0347e035da82772efbf254e6bd3e3274f6af6f7c878) and [arrived](https://stellar.expert/explorer/public/tx/ed07dbfae1130ead37f094a27165bb4819a05f580042e1c62c6310d26eded635) 7 seconds later.
+
+Naira withdrawals through LINK follow the same rules, and open only while the market cost is under 3%. None
+has been made yet. On testnet the cash out uses a provider's sandbox and pays no bank. The contract has not
+been independently audited. [Limits](limitations.md) lists everything Totalis does not do.
 
 ## Links
 
@@ -87,4 +92,4 @@ audited. Limits are listed in `docs/limitations.md`.
 - Documentation: https://totalis.femdev.site/docs
 - Repository: https://github.com/Femtech-web/Totalis
 - Package: https://www.npmjs.com/package/@usetotalis/checkout
-- Video:
+- Film: https://youtu.be/wwSxULQCQcM

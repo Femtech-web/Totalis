@@ -6,7 +6,7 @@ import { NavLinks } from "./nav-links";
 import { NetworkLine, NetworkSwitch } from "./network";
 import { ThemeToggle } from "./theme-toggle";
 
-export function Wordmark() {
+function Wordmark() {
   return (
     <Link
       href="/"

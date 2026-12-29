@@ -49,10 +49,10 @@ import {
   type PracticeProfile,
 } from "@/lib/wallet";
 
-export type Method = "balances" | "credit";
+type Method = "balances" | "credit";
 /** A payment to another chain can need a conversion approved before the payment itself. */
-export type Step = "convert" | "pay";
-export type Stage =
+type Step = "convert" | "pay";
+type Stage =
   | "connect"
   | "connecting"
   | "quoting"

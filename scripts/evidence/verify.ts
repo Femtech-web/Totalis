@@ -44,9 +44,9 @@ interface Operation {
 
 async function read<T>(path: string): Promise<T> {
   for (let attempt = 0; ; attempt++) {
-    const response = await fetch(`${HORIZON}${path}`);
-    if (response.ok) return (await response.json()) as T;
-    if (attempt === 3) throw new Error(`${path} returned ${response.status}`);
+    const response = await fetch(`${HORIZON}${path}`).catch(() => null);
+    if (response?.ok) return (await response.json()) as T;
+    if (attempt === 3) throw new Error(`${path} returned ${response?.status ?? "no answer"}`);
     await new Promise((resolve) => setTimeout(resolve, 1_000 * 2 ** attempt));
   }
 }

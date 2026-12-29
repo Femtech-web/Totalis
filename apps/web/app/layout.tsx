@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   description:
     "Universal asset-funded checkout infrastructure for Stellar. Customers pay with eligible assets they already hold, while merchants receive exactly what they request.",
   openGraph: { type: "website", siteName: "Totalis" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#fbfcfd" };
