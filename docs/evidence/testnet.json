@@ -921,7 +921,7 @@
     },
     {
       "scenario": "storefront",
-      "ranAt": "2026-12-29T05:30:44.353Z",
+      "ranAt": "2026-12-29T07:47:55.602Z",
       "claim": "A separate shop sells a print, confirms it on its own server and resists cheating.",
       "passed": true,
       "request": {
@@ -931,16 +931,16 @@
         "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
         "amount": "11.0000000",
         "title": "Signal Room. Edition of 40, A2",
-        "reference": "HPR-signal-362313",
-        "expiresAt": 1798525845,
-        "nonce": "b263b51ae9aa9c51",
+        "reference": "HPR-signal-529249",
+        "expiresAt": 1798534076,
+        "nonce": "eaf69c9e41edae7c",
         "merchantName": "Halden Print Room"
       },
-      "requestId": "488cb2b40deca6b801a37bd9d2ac15e7bc6fb23b21530e946f8e59d389bb1e7c",
-      "payer": "GADSWOMRZ7DH4WCEQ5R54SVCCQ5F4S3KYHJJO6RHF4EWCEBHHMCEGSGL",
+      "requestId": "91553071d172fa944a32b35b47103e00c43bc812735097974a2fd8b6cbd58fd1",
+      "payer": "GDCE3WN647O75H76LPX7CV2M4GAPD5NCBHGPHSUGZONJDSGJHYW77SPJ",
       "transactions": [
         {
-          "hash": "eca9e52ee06e0ea9c6c27809abecc96a82c0bac19aa98d5c95b06808007e2f10",
+          "hash": "aa51ef3b1cfa31110c7c0582e48947a75e6fa1ea532c2cb592568cb888fb232c",
           "expect": "succeeds",
           "note": "bought through the example storefront"
         }
@@ -948,19 +948,19 @@
       "payerBefore": {
         "EURC": "3.0000000",
         "USDC": "4.0000000",
-        "XLM": "4.5904685"
+        "XLM": "4.5984051"
       },
       "payerAfter": {
-        "EURC": "0.1848262",
+        "EURC": "0.1845604",
         "USDC": "0.0000000",
-        "XLM": "2.0256483"
+        "XLM": "2.0257268"
       },
       "facts": {
-        "order": "HPR-signal-362313",
+        "order": "HPR-signal-529249",
         "shopSays": {
           "status": "paid",
           "received": "11.0000000",
-          "hash": "eca9e52ee06e0ea9c6c27809abecc96a82c0bac19aa98d5c95b06808007e2f10"
+          "hash": "aa51ef3b1cfa31110c7c0582e48947a75e6fa1ea532c2cb592568cb888fb232c"
         },
         "payingTwice": "already_paid",
         "usingACheaperOrdersToken": "This payment does not match the order it was presented for."

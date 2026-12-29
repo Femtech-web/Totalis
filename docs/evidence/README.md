@@ -23,7 +23,7 @@ HTTP and none of Totalis's own code.
 | STAND-IN ASSET: the practice wallet does the same with an investment token we issue ourselves, so anyone can try it. | Yes | [`417bd16a`](https://stellar.expert/explorer/testnet/tx/417bd16ae57d555b00b069f494d2e15ff3ebaca16989f517a406cde9787987da) | 2026-12-29 05:10 |
 | A customer pays with USDC on Base, and the merchant receives the full amount on Stellar, once. | Yes | [`0x511d48b5` on Base Sepolia](https://sepolia.basescan.org/tx/0x511d48b5ea61af243c7264273426d26b23892862f25be68f97f15417f1711c9a), [`c1d8d116`](https://stellar.expert/explorer/testnet/tx/c1d8d116237d2072dc16abff45c0aa2094f14658942b2c27e996ffb001f7be48) | 2026-12-29 05:26 |
 | Money sent but not yet claimed is claimed and spent with one approval. | Yes | [`c57a754b`](https://stellar.expert/explorer/testnet/tx/c57a754b5d5fe8e897de24cd2156c715e3fc5a589036baee0e35da0bba7d0689) | 2026-12-29 00:59 |
-| A separate shop sells a print, confirms it on its own server and resists cheating. | Yes | [`eca9e52e`](https://stellar.expert/explorer/testnet/tx/eca9e52ee06e0ea9c6c27809abecc96a82c0bac19aa98d5c95b06808007e2f10) | 2026-12-29 05:30 |
+| A separate shop sells a print, confirms it on its own server and resists cheating. | Yes | [`aa51ef3b`](https://stellar.expert/explorer/testnet/tx/aa51ef3b1cfa31110c7c0582e48947a75e6fa1ea532c2cb592568cb888fb232c) | 2026-12-29 07:47 |
 
 The failed payments are meant to fail. They are on the ledger as failed transactions with no effects:
 only the sponsor's network fee was used.
