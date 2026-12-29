@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import deployment from "@totalis/core/testnet.json" with { type: "json" };
-import { CreateForm } from "@/components/create-form";
+import { RequestPanel } from "@/components/request/request-panel";
 import { AppHeader, SiteFooter } from "@/components/site/header";
 import { TITLE } from "@/components/site/page";
 
@@ -25,11 +25,11 @@ export default function RequestPage() {
             from what they hold, and you receive what you asked for.
           </p>
           <p className="mt-4 max-w-[42ch] text-slate">
-            The link contains the whole request. There is no account to create, and we store
-            nothing.
+            The link contains the whole request. There is no account to create, and we keep no copy.
+            Your browser remembers the links you make so you can check on them.
           </p>
         </div>
-        <CreateForm samples={{ stellar: deployment.merchant, remote: deployment.baseMerchant }} />
+        <RequestPanel samples={{ stellar: deployment.merchant, remote: deployment.baseMerchant }} />
       </main>
       <SiteFooter />
     </>

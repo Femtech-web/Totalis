@@ -1,5 +1,8 @@
 import type { NetworkName } from "@totalis/core";
 
+/** The most one mainnet payment can ever be, in USDC. Settings can lower it, never raise it. */
+export const PILOT_CEILING = 5;
+
 export interface ServiceStatus {
   network: NetworkName;
   /** Null when payments can be made. */

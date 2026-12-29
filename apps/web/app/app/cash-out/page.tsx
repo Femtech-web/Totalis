@@ -5,6 +5,8 @@ import { NairaRoute } from "@/components/cash-out/naira-route";
 import { AppHeader, SiteFooter } from "@/components/site/header";
 import { OnNetwork } from "@/components/site/on-network";
 import { SHELL, TITLE } from "@/components/site/page";
+import { TextLink } from "@/components/site/text-link";
+import { readNaira } from "@/server/naira";
 
 export const metadata: Metadata = {
   title: "Cash out",
@@ -13,7 +15,8 @@ export const metadata: Metadata = {
 };
 export const revalidate = 300;
 
-export default function CashOutPage() {
+export default async function CashOutPage() {
+  const naira = await readNaira();
   return (
     <>
       <AppHeader />
@@ -26,8 +29,12 @@ export default function CashOutPage() {
               <span className="text-slate">to bank.</span>
             </h1>
             <p className="mt-6 max-w-[42ch] text-slate">
-              For merchants who have been paid. A provider takes your USDC and pays your bank
-              account. It checks who you are on its own pages, and we never see those details.
+              A second step, for money you have already received. A provider takes your USDC and
+              pays your bank account. It checks who you are on its own pages, and we never see those
+              details.
+            </p>
+            <p className="mt-4 max-w-[42ch] text-slate">
+              Not been paid yet? <TextLink href="/app">Request a payment</TextLink>
             </p>
             <p className="mt-4 max-w-[42ch] text-slate mainnet:hidden">
               This page uses the Stellar Development Foundation&apos;s test provider. Every step is
@@ -38,10 +45,10 @@ export default function CashOutPage() {
             <CashOutFlow network="testnet" />
           </OnNetwork>
           <OnNetwork name="mainnet">
-            <MainnetCashOut />
+            <MainnetCashOut terms={naira} />
           </OnNetwork>
         </div>
-        <NairaRoute />
+        <NairaRoute terms={naira} />
       </main>
       <SiteFooter />
     </>

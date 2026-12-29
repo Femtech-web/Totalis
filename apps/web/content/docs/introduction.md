@@ -1,4 +1,6 @@
-Totalis is a checkout for Stellar. You ask for an exact amount. Your customer pays from what they already hold: one balance, several together, part of an investment, or credit. You receive exactly what you asked for, in your own account.
+Totalis is universal asset-funded checkout infrastructure for Stellar. Customers pay using eligible assets they already hold, while merchants receive exactly what they request.
+
+That holds when the customer has a different currency, several small balances, an investment, something they would rather borrow against than sell, or USDC on Base. You add one package, and it works the same way for all of them.
 
 It is not a wallet or an exchange. Nobody deposits anything with us, and we never hold the money in between.
 
@@ -11,17 +13,17 @@ It is not a wallet or an exchange. Nobody deposits anything with us, and we neve
 
 ## What works today
 
-| Capability                                              | Where                        | Notes                                                                    |
-| ------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------ |
-| Pay from one or several balances                        | Testnet                      | One approval                                                             |
-| Pay with money sent to the customer but not yet claimed | Testnet                      | One approval                                                             |
-| Pay without spare XLM                                   | Testnet                      | The checkout pays the network fee                                        |
-| Borrow the missing part                                 | Testnet                      | Through Blend. [Not available on mainnet](/docs/credit)                  |
-| Receive USDC on Base                                    | Testnet                      | Through Circle. [One or two approvals](/docs/cross-chain)                |
-| Pay from USDC on Base                                   | Testnet                      | [With MetaMask or another wallet](/docs/cross-chain)                     |
-| Cash out to a bank                                      | Provider sandbox             | [No bank is paid](/docs/cash-out)                                        |
-| Spend tokenized investments                             | Testnet, live mainnet quotes | [Only with consent. Depends on the asset](/docs/assets)                  |
-| Mainnet payments                                        | Closed                       | [Built as a small, invited pilot](/docs/configuration#the-mainnet-pilot) |
+| Capability                                              | Where                        | Notes                                                                       |
+| ------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------- |
+| Pay from one or several balances                        | Testnet                      | One approval                                                                |
+| Pay with money sent to the customer but not yet claimed | Testnet                      | One approval                                                                |
+| Pay without spare XLM                                   | Testnet                      | The checkout pays the network fee                                           |
+| Borrow the missing part                                 | Testnet                      | Through Blend. [Not available on mainnet](/docs/credit)                     |
+| Receive USDC on Base                                    | Testnet                      | Through Circle. [One or two approvals](/docs/cross-chain)                   |
+| Pay from USDC on Base                                   | Testnet                      | [With MetaMask or another wallet](/docs/cross-chain)                        |
+| Cash out to a bank                                      | Provider sandbox             | [No bank is paid](/docs/cash-out)                                           |
+| Spend tokenized investments                             | Testnet, live mainnet quotes | [Only with consent. Depends on the asset](/docs/assets)                     |
+| Mainnet payments                                        | Invited pilot                | [Up to 5 USDC, listed accounts only](/docs/configuration#the-mainnet-pilot) |
 
 > The settlement contract has not been audited. Use test money.
 

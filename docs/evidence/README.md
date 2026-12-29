@@ -7,6 +7,7 @@ HTTP and none of Totalis's own code.
 
 | What was shown | Passed | Transaction | Run at (UTC) |
 | --- | --- | --- | --- |
+| A customer who holds none of the merchant's currency pays the exact amount in it. | Yes | [`4c412142`](https://stellar.expert/explorer/testnet/tx/4c41214260a435d5eb4b45855f95d9f9df6c81138b5ad39c19828a019f2d6094) | 2026-12-29 05:52 |
 | A payment that no single balance can fund completes by combining balances. | Yes | [`82a1152e`](https://stellar.expert/explorer/testnet/tx/82a1152e0aea75b529d31c619507c0547472f6f2a42f0fb53cbe2cc07514bf5a) | 2026-12-29 00:59 |
 | When one conversion fails, the earlier ones are undone and no balance changes. | Yes | [`6b7cc0b5`](https://stellar.expert/explorer/testnet/tx/6b7cc0b58c2e07835719e0c04bc8fc9d56af9366d04b5828d40674b17433c86f) | 2026-12-29 00:59 |
 | An expired quote is refused by our server and, without it, by Stellar itself. | Yes | Refused before the ledger | 2026-12-29 00:59 |
@@ -21,7 +22,7 @@ HTTP and none of Totalis's own code.
 | STAND-IN ASSET: the practice wallet does the same with an investment token we issue ourselves, so anyone can try it. | Yes | [`417bd16a`](https://stellar.expert/explorer/testnet/tx/417bd16ae57d555b00b069f494d2e15ff3ebaca16989f517a406cde9787987da) | 2026-12-29 05:10 |
 | A customer pays with USDC on Base, and the merchant receives the full amount on Stellar, once. | Yes | [`0x511d48b5` on Base Sepolia](https://sepolia.basescan.org/tx/0x511d48b5ea61af243c7264273426d26b23892862f25be68f97f15417f1711c9a), [`c1d8d116`](https://stellar.expert/explorer/testnet/tx/c1d8d116237d2072dc16abff45c0aa2094f14658942b2c27e996ffb001f7be48) | 2026-12-29 05:26 |
 | Money sent but not yet claimed is claimed and spent with one approval. | Yes | [`c57a754b`](https://stellar.expert/explorer/testnet/tx/c57a754b5d5fe8e897de24cd2156c715e3fc5a589036baee0e35da0bba7d0689) | 2026-12-29 00:59 |
-| A separate shop sells a print, confirms it on its own server and resists cheating. | Yes | [`6d69fe0a`](https://stellar.expert/explorer/testnet/tx/6d69fe0a61bfd3142e63ccb98e629bf4c70a180f00bc28559d3dfb97e037e412) | 2026-12-29 04:57 |
+| A separate shop sells a print, confirms it on its own server and resists cheating. | Yes | [`eca9e52e`](https://stellar.expert/explorer/testnet/tx/eca9e52ee06e0ea9c6c27809abecc96a82c0bac19aa98d5c95b06808007e2f10) | 2026-12-29 05:30 |
 
 The failed payments are meant to fail. They are on the ledger as failed transactions with no effects:
 only the sponsor's network fee was used.

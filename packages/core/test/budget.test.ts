@@ -95,4 +95,18 @@ describe("the sponsor's limits", () => {
       loadSponsorState({ horizonUrl: "https://horizon.example" }, sponsor, now),
     ).rejects.toMatchObject({ code: "sponsorship_denied" });
   });
+
+  it.each(["/transactions", "/accounts"])(
+    "says so when the sponsor's account does not exist, even if %s answers last",
+    async (slow) => {
+      vi.stubGlobal("fetch", async (url: string) => {
+        const last = url.includes("/transactions") === (slow === "/transactions");
+        await new Promise((resolve) => setTimeout(resolve, last ? 20 : 0));
+        return new Response("{}", { status: 404 });
+      });
+      await expect(
+        loadSponsorState({ horizonUrl: "https://ledger.test" }, sponsor),
+      ).rejects.toThrow("The account that pays network fees is empty.");
+    },
+  );
 });

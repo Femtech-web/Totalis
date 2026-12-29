@@ -34,8 +34,10 @@
       const NS = "http://www.w3.org/2000/svg";
 
       const diagrams = {
+        "one-outcome": { width: 1300, height: 800, draw: oneOutcome },
+        study: { width: 1300, height: 560, draw: study },
         "how-it-works": { width: 1300, height: 760, draw: howItWorks },
-        "system-design": { width: 1400, height: 1000, draw: systemDesign },
+        "system-design": { width: 1400, height: 1350, draw: systemDesign },
       };
 
       function canvas(width, height) {
@@ -200,32 +202,126 @@
         );
       }
 
+      function oneOutcome(c) {
+        title(
+          c.svg,
+          "However they hold it, the merchant gets 11 USDC",
+          "Five different customers, one request, one planner and one receipt.",
+        );
+        const customers = [
+          ["Only euros", "EURC, and no USDC at all"],
+          ["A bit of everything", "4 USDC, some XLM, some EURC"],
+          ["An investment", "sells part of a Treasury, if they agree"],
+          ["XLM they want to keep", "borrows against it, if they agree"],
+          ["Money on Base", "USDC on another blockchain"],
+        ];
+        customers.forEach(([name, line], i) => {
+          const y = 140 + i * 125;
+          box(c, 50, y, 430, 100, name, [line], { titleSize: 26 });
+          arrow(c, 484, y + 50, 596, 400 + (i - 2) * 42);
+        });
+        box(
+          c,
+          600,
+          260,
+          280,
+          280,
+          "Totalis",
+          ["finds the exact mix", "shows every limit", "asks for approval"],
+          { fill: BLUE, titleSize: 34 },
+        );
+        arrow(c, 884, 400, 966, 400);
+        box(c, 970, 260, 280, 280, "Merchant", [
+          "asked for 11 USDC",
+          "receives 11 USDC",
+          "in their own account",
+        ]);
+        text(c.svg, 600, 640, "Nothing is sold or borrowed unless the customer says so.", {
+          size: 21,
+          color: MUTED,
+          anchor: "start",
+        });
+        text(c.svg, 600, 672, "If any part of a payment on Stellar fails, all of it fails", {
+          size: 21,
+          color: MUTED,
+          anchor: "start",
+        });
+        text(c.svg, 600, 704, "and the customer keeps everything.", {
+          size: 21,
+          color: MUTED,
+          anchor: "start",
+        });
+      }
+
+      function study(c) {
+        title(
+          c.svg,
+          "Who could pay?",
+          "3,032 accounts that recently paid someone on Stellar mainnet, at live prices.",
+        );
+        const scale = 700 / 1010;
+        const rows = [
+          ["10 USDC invoice", 719, 1010],
+          ["10 EURC invoice", 31, 999],
+        ];
+        rows.forEach(([name, alone, any], i) => {
+          const y = 150 + i * 180;
+          text(c.svg, 50, y + 68, name, { size: 28, weight: 700, anchor: "start" });
+          [
+            [alone, "hold enough of it already", undefined],
+            [any, "can pay with Totalis", BLUE],
+          ].forEach(([count, label, fill], n) => {
+            const top = y + n * 66;
+            c.svg.appendChild(
+              c.rc.rectangle(300, top, count * scale, 46, {
+                stroke: INK,
+                strokeWidth: 2.2,
+                roughness: 1.2,
+                fill,
+                fillStyle: "hachure",
+                hachureGap: 7,
+                fillWeight: 1.6,
+              }),
+            );
+            const x = 300 + count * scale + 16;
+            text(c.svg, x, top + 32, count.toLocaleString("en"), {
+              size: 26,
+              weight: 700,
+              anchor: "start",
+            });
+            text(c.svg, x + (count > 999 ? 74 : count > 99 ? 58 : 44), top + 32, label, {
+              size: 20,
+              color: MUTED,
+              anchor: "start",
+            });
+          });
+        });
+        text(
+          c.svg,
+          50,
+          520,
+          "This is who could pay, not who would. Balances cannot tell us that.",
+          { size: 21, color: MUTED, anchor: "start" },
+        );
+      }
+
       function systemDesign(c) {
         title(
           c.svg,
           "Totalis system design",
           "There is no database. The request lives in its link, and the receipt lives on the ledger.",
         );
-        box(c, 40, 130, 400, 760, null, [], { dashed: true });
-        text(c.svg, 60, 168, "Merchant's own site", {
-          size: 24,
-          weight: 700,
-          anchor: "start",
-          color: MUTED,
-        });
-        box(c, 500, 130, 400, 760, null, [], { dashed: true });
-        text(c.svg, 520, 168, "Totalis (Next.js)", {
-          size: 24,
-          weight: 700,
-          anchor: "start",
-          color: MUTED,
-        });
-        box(c, 960, 130, 400, 760, null, [], { dashed: true });
-        text(c.svg, 980, 168, "Stellar", { size: 24, weight: 700, anchor: "start", color: MUTED });
+        const column = (x, name) => {
+          box(c, x, 130, 400, 890, null, [], { dashed: true });
+          text(c.svg, x + 20, 168, name, { size: 24, weight: 700, anchor: "start", color: MUTED });
+        };
+        column(40, "Merchant's own site");
+        column(500, "Totalis (Next.js)");
+        column(960, "Stellar");
 
         box(c, 70, 200, 340, 150, "Order server", ["@usetotalis/checkout", "createPayment()"]);
         box(c, 70, 440, 340, 130, "Shop page", ["openCheckout()", "or the embed script"]);
-        box(c, 70, 680, 340, 160, "Order server", [
+        box(c, 70, 790, 340, 170, "Order server", [
           "verifyPayment()",
           "compares amount, asset,",
           "account and order number",
@@ -236,28 +332,40 @@
           530,
           200,
           340,
-          250,
+          230,
           "Checkout, in the browser",
           ["@totalis/core", "balances and reserves", "books and pools", "planner · builder"],
           { fill: BLUE, titleSize: 25 },
         );
-        box(c, 530, 530, 340, 130, "Customer wallet", ["signs; keys stay there"]);
+        box(c, 530, 495, 340, 110, "Customer's wallet", ["signs; keys stay there"]);
         box(
           c,
           530,
-          720,
+          670,
           340,
-          140,
+          130,
           "Submit route",
           ["checks it is only this payment", "pays the network fee"],
           { fill: BLUE },
         );
+        box(
+          c,
+          530,
+          860,
+          340,
+          130,
+          "Deliver route",
+          ["finishes it, even if the", "customer has left"],
+          {
+            fill: BLUE,
+          },
+        );
 
-        box(c, 990, 200, 340, 130, "Horizon and RPC", ["accounts, order books, pools"]);
+        box(c, 990, 200, 340, 110, "Horizon and RPC", ["accounts, order books, pools"]);
         box(
           c,
           990,
-          390,
+          375,
           340,
           130,
           "Classic payment",
@@ -267,39 +375,50 @@
         box(
           c,
           990,
-          580,
+          585,
           340,
           150,
           "Settlement contract",
           ["loans, and leaving Stellar", "exact, once per request"],
           { fill: BLUE, titleSize: 26 },
         );
-        box(c, 990, 780, 158, 90, "Blend", ["lends"], { titleSize: 24 });
-        box(c, 1172, 780, 158, 90, "Circle", ["USDC to Base"], { titleSize: 24 });
+        box(c, 990, 860, 200, 130, "Circle", ["moves USDC", "between chains"], { titleSize: 26 });
+        box(c, 1215, 860, 115, 130, "Blend", ["lends"], { titleSize: 24 });
+
+        box(c, 40, 1080, 1320, 160, null, [], { dashed: true });
+        text(c.svg, 60, 1118, "Base", { size: 24, weight: 700, anchor: "start", color: MUTED });
+        text(c.svg, 60, 1158, "USDC can start here", { size: 20, anchor: "start" });
+        text(c.svg, 60, 1188, "or finish here.", { size: 20, anchor: "start" });
+        box(c, 530, 1105, 340, 110, "Customer on Base", ["sends USDC once"]);
+        box(c, 990, 1105, 340, 110, "Merchant on Base", ["receives the exact USDC"]);
 
         arrow(c, 240, 352, 240, 436, "link", { dx: 12, dy: 6, anchor: "start" });
         arrow(c, 412, 490, 526, 380, null);
         text(c.svg, 470, 505, "opens", { size: 20 });
-        arrow(c, 872, 265, 986, 265, "reads");
-        arrow(c, 700, 452, 700, 526, "one approval", { dx: 12, dy: 6, anchor: "start" });
-        arrow(c, 700, 662, 700, 716, "signed", { dx: 12, dy: 6, anchor: "start" });
-        arrow(c, 872, 760, 986, 480, null);
-        arrow(c, 872, 790, 986, 670, null);
-        text(c.svg, 930, 540, "or", { size: 20 });
-        arrow(c, 1069, 732, 1069, 776);
-        arrow(c, 1251, 732, 1251, 776);
+        arrow(c, 872, 255, 986, 255, "reads");
+        arrow(c, 700, 432, 700, 491, "one approval", { dx: 12, dy: 6, anchor: "start" });
+        arrow(c, 700, 607, 700, 666, "signed", { dx: 12, dy: 6, anchor: "start" });
+        arrow(c, 872, 715, 986, 460, null);
+        arrow(c, 872, 745, 986, 670, null);
+        text(c.svg, 930, 652, "or", { size: 20 });
+        arrow(c, 872, 925, 986, 925);
+        arrow(c, 1090, 737, 1090, 856);
+        arrow(c, 1272, 737, 1272, 856);
+        arrow(c, 872, 1140, 1040, 994, null);
+        arrow(c, 1140, 992, 1140, 1101);
+
         text(
           c.svg,
           50,
-          940,
-          "Every payment goes straight to the merchant. Totalis holds a testnet key that pays fees, and it cannot move",
+          1290,
+          "Every payment goes straight to the merchant. Totalis holds a key that pays network fees, and it cannot move anyone's money.",
           { size: 20, color: MUTED, anchor: "start" },
         );
         text(
           c.svg,
           50,
-          968,
-          "anyone's money. The last step, verifyPayment, reads the ledgers directly from the merchant's server.",
+          1318,
+          "The last step, verifyPayment, reads the ledgers directly from the merchant's own server.",
           { size: 20, color: MUTED, anchor: "start" },
         );
       }

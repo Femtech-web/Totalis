@@ -15,6 +15,7 @@ import { Disclosure, Facts } from "../ui/disclosure";
 import { External } from "../ui/external";
 import { Notice } from "../ui/notice";
 import { Steps } from "../ui/steps";
+import { Received } from "./received";
 import { ReturnButton } from "./return-button";
 
 interface Props {
@@ -135,9 +136,8 @@ export function RemoteReceiptStep({ request, delivery, destination, network, ope
     <div>
       <h2 className="text-[40px] leading-none font-medium tracking-[-0.045em]">Paid</h2>
       <p className="mt-3 text-slate">
-        {request.merchantName ?? "The merchant"} received exactly{" "}
-        <span className="text-ink">{exactMoney(arrived.received, request.asset)}</span> on{" "}
-        {chain.name}.
+        {request.merchantName ?? "The merchant"}{" "}
+        <Received request={request} amount={arrived.received} chain={chain.name} />.
       </p>
       <div className="mt-6 border-b border-line">
         <Facts

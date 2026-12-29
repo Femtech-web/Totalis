@@ -37,6 +37,8 @@ Vercel's settings as sensitive variables.
 
 ## Publishing the SDK
 
+Version 0.2.0 is on npm. For the next one, raise `version` in `packages/checkout/package.json`, then:
+
 ```bash
 pnpm sdk:check                                   # packs it and tests it in a new, separate project
 cd packages/checkout
@@ -44,8 +46,6 @@ npm login
 npm publish --access public
 cd ../.. && pnpm sdk:check @usetotalis/checkout  # the same test against what is on npm now
 ```
-
-The `@usetotalis` scope has to exist first. Create a free organization called `usetotalis` on npmjs.com.
 
 ## Keeping the demo alive
 
@@ -56,30 +56,59 @@ When it asks for more, run `pnpm testnet:setup`.
 ## Stopping payments
 
 ```bash
-TOTALIS_SPONSOR=S... pnpm ops:pause testnet "Paused while we check something."
-TOTALIS_SPONSOR=S... pnpm ops:pause testnet --resume
+pnpm ops:pause testnet "Paused while we check something."
+pnpm ops:pause testnet --resume
 ```
 
 It takes effect on every server within seconds, without a deploy. The checkout shows the message.
-Payments already sent still settle.
+Payments already sent still settle. The key is read from `.secrets`. On another machine, pass it as
+`TOTALIS_SPONSOR`.
 
 ## The mainnet pilot
 
-It is off, and nothing below should be done without deciding to risk real money.
+This uses real money. It is for accounts you control or have invited, up to 5 USDC a payment.
 
-1. Create a new mainnet account that only sponsors. Fund it with about 60 XLM. Never reuse a key.
-2. Add to the checkout project, as sensitive variables:
+**1. Prepare three separate accounts.**
 
-   | Variable                         | Value                                                        |
-   | -------------------------------- | ------------------------------------------------------------ |
-   | `TOTALIS_MAINNET_SPONSOR_SECRET` | That account's key                                           |
-   | `TOTALIS_PILOT_ACCOUNTS`         | Public addresses of each payer and merchant, comma separated |
-   | `TOTALIS_PILOT_MAX`              | Optional. At most 5, which is also the default               |
-   | `TOTALIS_MAINNET_PILOT`          | `on`. Set this last                                          |
+| Account  | What it needs                                                                                                        |
+| -------- | -------------------------------------------------------------------------------------------------------------------- |
+| Sponsor  | 15 XLM. Create its key with `pnpm mainnet:key`, which prints only the address. Use it for nothing else               |
+| Payer    | Something to pay with, such as 15 XLM. A wallet you control                                                          |
+| Merchant | 3 XLM, and it must accept Circle's USDC. The Request payment page can add that with the wallet, once 3 XLM are there |
 
-3. Deploy, then open `/api/service?network=mainnet`. `closed` must be `null` and `pilot.maximum` the
-   limit you expect.
-4. Switch to Mainnet at the top of the app, request 1 USDC to a listed account and pay it from another.
-5. To stop: `pnpm ops:pause mainnet "..."` with that account's key. Then remove `TOTALIS_MAINNET_PILOT`.
+15 XLM covers about five payments at once. Each sets aside 1.5 XLM until its request expires, and the
+server stops when 5 XLM are left.
 
-Only balance payments in Circle's USDC on Stellar are accepted. Credit and Base settlement stay off.
+**2. Add these to the checkout project** as sensitive variables, for Production only:
+
+| Variable                         | Value                                                     |
+| -------------------------------- | --------------------------------------------------------- |
+| `TOTALIS_MAINNET_SPONSOR_SECRET` | The sponsor's key. The command below copies it, unseen    |
+| `TOTALIS_PILOT_ACCOUNTS`         | The payer's and the merchant's addresses, comma separated |
+| `TOTALIS_PILOT_MAX`              | Optional. At most 5, which is also the default            |
+| `TOTALIS_MAINNET_PILOT`          | `on`. Add this last                                       |
+
+```bash
+# macOS. Copies the key without showing it. Paste it into Vercel, then copy something else.
+node -p "JSON.parse(fs.readFileSync('.secrets/mainnet-sponsor.json')).sponsor" | tr -d '\n' | pbcopy
+```
+
+**3. Redeploy, then check.** This reads and calculates. It sends nothing:
+
+```bash
+pnpm mainnet:check <payer address> <merchant address>
+```
+
+Every line should say OK. It confirms the accounts, the trustline, the funds, the network fee and that
+the live site has the pilot on with the limit you expect.
+
+**4. Pay.** Switch to Mainnet at the top of the site. On Request payment, ask for 1 USDC to the merchant's
+address. Open the link, connect the payer's wallet and read the amounts before you approve.
+
+**5. Afterwards.** `pnpm ops:release mainnet` returns the 1.5 XLM of each expired request.
+
+**To stop:** `pnpm ops:pause mainnet "Paused."`, then remove `TOTALIS_MAINNET_PILOT` and redeploy.
+
+Only balance payments in Circle's USDC on Stellar are accepted. Credit, and payments to or from Base, stay
+closed. So does the naira cash out, until the provider's minimum fits the pilot limit and the exchange
+loses less than 3%.

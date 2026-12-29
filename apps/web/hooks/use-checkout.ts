@@ -231,6 +231,15 @@ export function useCheckout(request: PaymentRequest, token: string) {
       try {
         await assertMerchant();
         const connected = await connect();
+        if (network.access === "pilot") {
+          const { invited } = await loadService(network.name, connected.address);
+          if (invited === false) {
+            throw new TotalisError(
+              "sponsorship_denied",
+              "This wallet is not in the mainnet pilot. Nothing was charged.",
+            );
+          }
+        }
         setWallet(connected);
         setStage("quoting");
         await refresh(connected.address);
@@ -243,7 +252,7 @@ export function useCheckout(request: PaymentRequest, token: string) {
         setStage("connect");
       }
     },
-    [assertMerchant, loadCredit, refresh],
+    [assertMerchant, loadCredit, network, refresh],
   );
 
   const connect = useCallback(() => open(() => connectWallet(network)), [network, open]);

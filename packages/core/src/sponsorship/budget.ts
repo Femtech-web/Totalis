@@ -2,7 +2,7 @@ import { parseAmount, type Stroops } from "../amounts";
 import { TotalisError } from "../errors";
 import { BASE_RESERVE, type HorizonAccount } from "../accounts/account";
 import { NATIVE } from "../assets/asset";
-import { getJson } from "../http";
+import { getJson, HttpError } from "../http";
 import type { NetworkConfig } from "../network";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -52,7 +52,11 @@ export async function loadSponsorState(
       `${network.horizonUrl}/accounts/${sponsor}`,
     ),
     recentTransactions(network, sponsor, now - DAY_MS),
-  ]);
+  ]).catch((error: unknown) => {
+    // Both answer 404 when the account does not exist, in either order.
+    if (!(error instanceof HttpError) || error.status !== 404) throw error;
+    throw new TotalisError("sponsorship_denied", "The account that pays network fees is empty.");
+  });
   const note = account.data?.[PAUSE_ENTRY];
   const perPayer = new Map<string, number>();
   let feesToday = 0n;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { holdsThroughout } from "../src/accounts/claimable";
 import { ONE } from "../src/amounts";
 import type { SupportedAsset } from "../src/assets/registry";
-import { MINIMUM_HEALTH, planCredit, TARGET_HEALTH } from "../src/credit/plan";
+import { borrowingCapacity, MINIMUM_HEALTH, planCredit, TARGET_HEALTH } from "../src/credit/plan";
 import type { CreditMarket, CreditReserve } from "../src/credit/types";
 
 const units = (value: number) => BigInt(Math.round(value * 1e7));
@@ -62,6 +62,31 @@ describe("credit planning", () => {
     ["no loan is needed", market(), wallet(10, 1_000)],
   ])("offers nothing when %s", (_, state, sources) => {
     expect(planCredit(state, sources, "USDC", units(10)).ok).toBe(false);
+  });
+});
+
+describe("borrowing capacity", () => {
+  it("is never more than checkout would lend, and close to it", () => {
+    const [pool, held] = [market(), wallet(0, 1_000)];
+    const capacity = borrowingCapacity(pool, held, "USDC")!;
+    expect(capacity.collateral).toBe("native");
+    expect(planCredit(pool, held, "USDC", (capacity.amount * 99n) / 100n).ok).toBe(true);
+    expect(planCredit(pool, held, "USDC", (capacity.amount * 101n) / 100n).ok).toBe(false);
+  });
+
+  it("stops at what the pool has left", () => {
+    const pool = market({
+      reserves: [
+        reserve("USDC", { available: units(3) }),
+        reserve("native", { price: 0.1, collateralFactor: 0.75 }),
+      ],
+    });
+    expect(borrowingCapacity(pool, wallet(0, 1_000), "USDC")!.amount).toBe(units(3));
+  });
+
+  it("is nothing without security, and unavailable while the pool is closed", () => {
+    expect(borrowingCapacity(market(), wallet(4, 0), "USDC")!.amount).toBe(0n);
+    expect(borrowingCapacity(market({ lending: false }), wallet(0, 1_000), "USDC")).toBeNull();
   });
 });
 

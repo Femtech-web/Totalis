@@ -41,12 +41,12 @@ Two servers that accept payments in the same second can pass a limit by those fe
 Each payment sets aside 1.5 XLM of the sponsor's money. It comes back after the request expires, when you run:
 
 ```bash Terminal
-pnpm testnet:maintain
+pnpm ops:release testnet
 ```
 
 ## The mainnet pilot
 
-Mainnet payments are closed. The code for a small pilot is there, and it stays off unless an operator sets all three of these on purpose:
+Mainnet payments are only for a small group of invited accounts. The pilot stays off unless an operator sets all three of these on purpose:
 
 | Variable                         | Meaning                                                |
 | -------------------------------- | ------------------------------------------------------ |
@@ -59,18 +59,20 @@ Even then:
 - The payer and the merchant must both be on the list.
 - A payment can be 5 USDC at most. `TOTALIS_PILOT_MAX` can lower that, never raise it.
 - Only balances can be used. Credit and payments to or from Base stay off.
-- Listed accounts can also open a naira cash out with LINK. That is between them and LINK: the money goes from their wallet to LINK, and the limit above does not apply to it.
+- The naira cash out opens only when LINK's minimum fits under this limit and the exchange loses less than 3%. [Neither was true](/docs/cash-out#nigerian-naira) on 29 December 2026.
 - A testnet key can never sign for mainnet.
 
-We have not run a payment through it. The contract is not part of the pilot and has not been audited.
+`pnpm mainnet:rehearse` runs the same server code and limits with testnet money. `pnpm mainnet:check` says what a real payment between two accounts still needs, without sending anything. [Every step](https://github.com/Femtech-web/Totalis/blob/main/docs/deploy.md#the-mainnet-pilot).
+
+No real payment has gone through it yet. The contract is not part of the pilot and has not been audited.
 
 ## Stop everything
 
 This stops new payments on every server at once, without a deploy:
 
 ```bash Terminal
-TOTALIS_SPONSOR=S... pnpm ops:pause testnet "Paused while we check something."
-TOTALIS_SPONSOR=S... pnpm ops:pause testnet --resume
+pnpm ops:pause testnet "Paused while we check something."
+pnpm ops:pause testnet --resume
 ```
 
 It writes a note on the sponsor's Stellar account, and servers refuse payments while the note is there. Customers see your message. Payments already sent will still settle.

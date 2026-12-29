@@ -1,8 +1,9 @@
 # What Totalis does not do
 
-**Payments are testnet only.** Mainnet is used for live quotes, wallet checks and the study. A small
-invited pilot is built and switched off. No payment has been run through it, and the settlement contract
-has not been audited.
+**Mainnet payments are an invited pilot.** Anyone can use mainnet for live prices and wallet checks. Paying
+is limited to listed accounts, 5 USDC and balances only. We rehearsed it with the real server code on
+testnet money. No real payment has gone through it yet. The settlement contract is not part of it and has
+not been audited.
 
 **Failed payments cost a fee.** No assets move, but Stellar still charges for a failed transaction. The
 sponsor pays it.
@@ -38,7 +39,11 @@ asks the market each minute.
 - We have not run a payment backed by a tokenized investment as **collateral**. The testnet pool does
   not accept any, and the mainnet pools that do were not lending on 29 December 2026.
 - GILTS, EUROB and KTB had too few buyers. BENJI can only be redeemed through its issuer.
-- We do not list tokenized shares. Every such asset we found had an issuer we could not verify.
+- Nobody can pay with tokenized shares here today. Three genuine funds exist on Stellar mainnet, issued by
+  WisdomTree: SPXU, TECH and EQTY. WisdomTree approves each holder, and on 29 December 2026 nobody was
+  offering to buy any of them on Stellar's market. We list them as redeemed through the issuer.
+- Every single-company token we found, such as TSLA, NVDA or AAPL, had an issuer we could not verify. We do
+  not list those.
 
 ## Credit
 
@@ -54,26 +59,31 @@ $0.11. The checkout says so in the loan details.
 - It is not one atomic step. A customer without enough USDC approves twice, and the merchant is paid
   when Base confirms, about 20 seconds later in our runs.
 - It depends on Circle to sign and deliver. If delivery does not happen, anyone can finish it from the
-  payment page with a wallet on Base. We tested the call's contents, not that button with a real wallet.
+  payment page with a wallet on Base. We made a delivery fail on purpose and finished
+  it with that button, using a scripted wallet rather than a wallet extension.
 - Money that has left Stellar cannot be called back.
 
 ## Payments from Base
 
-- **Not yet run end to end.** Circle's live contract on Base Sepolia accepts our transaction in simulation,
-  and our receipts are tested against a message Circle really signed. A full payment still has to be made.
 - Only USDC on Base, and only to a merchant paid in Circle's USDC on Stellar.
-- Base cannot refuse a second payment of the same request. The checkout looks for one first, and
-  `verifyPayment` reports extras.
-- Our server sends the last transaction. If the customer closes the page before Circle signs, it waits
-  until they open the link again. After about a day Circle has to sign again, which we do not automate.
+- Base cannot refuse a second payment of the same request. The checkout looks on Stellar for one first, so
+  it cannot see one that is still on its way. `verifyPayment` reports extras.
+- Our server sends the last transaction. It keeps going if the customer closes the page: we closed it
+  within two seconds, twice, and the merchant was paid 12 and 15 seconds after the money left Base. If the
+  page closes before our server hears about the payment, or Circle takes longer than about 40 seconds, it
+  waits until the same link is opened again. After about a day Circle has to sign again, which we do not
+  automate.
 - The customer needs a little ETH on Base for gas.
 
 ## Local currency
 
 - The working cash out uses the Stellar Development Foundation's test provider. It reports a completed
   payout and pays no bank.
-- The same steps are built for LINK, which pays Nigerian banks, and it accepts our sign-in. They open only
-  to accounts in the mainnet pilot. We have not run a payout: it needs LINK's identity check and real money.
+- The same steps are built for LINK, which pays Nigerian banks, and it accepts our sign-in. They are
+  closed. On 29 December 2026 its smallest payout was 10,000 naira, about 7.11 USDC, which is above the
+  pilot's 5 USDC limit. Converting to its token would also have lost 5.9%, and we refuse more than 3%. The
+  cash-out page checks both live and opens only when both fit.
+- We have not run a payout with LINK. It would also need LINK's identity check and real money.
 - A provider's status is its own word. The ledger proves the provider was sent USDC, not that a bank
   was paid.
 

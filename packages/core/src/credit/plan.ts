@@ -113,6 +113,45 @@ export function planCredit(
   }
 }
 
+export interface BorrowingCapacity {
+  amount: Stroops;
+  /** The one asset that would back it. Null when an existing position already does. */
+  collateral: AssetId | null;
+}
+
+/**
+ * The most a wallet could borrow at the margin `planCredit` insists on. It backs a loan with one
+ * new asset at most, as that plan does, so a screen never promises more than checkout offers.
+ */
+export function borrowingCapacity(
+  market: CreditMarket,
+  sources: readonly FundingSource[],
+  settlement: AssetId,
+): BorrowingCapacity | null {
+  const debt = market.reserves.find((reserve) => reserve.asset?.id === settlement);
+  if (!market.lending || !debt?.enabled) return null;
+  const { collateralValue, debtValue } = market.position;
+  const perUnit = debt.price * debt.liabilityFactor;
+  const borrowable = (value: number, health: number): Stroops => {
+    const exact = Math.max(0, (value / health - debtValue) / perUnit);
+    const amount = BigInt(Math.floor(exact * Number(ONE)));
+    return amount < debt.available ? amount : debt.available;
+  };
+  let best: BorrowingCapacity = {
+    amount: borrowable(collateralValue, MINIMUM_HEALTH),
+    collateral: null,
+  };
+  for (const { asset, spendable } of sources) {
+    const reserve = market.reserves.find((item) => item.asset?.id === asset);
+    if (!reserve?.enabled || asset === settlement || reserve.collateralFactor <= 0) continue;
+    const usable = spendable < reserve.supplyRoom ? spendable : reserve.supplyRoom;
+    const added = units(usable) * reserve.price * reserve.collateralFactor;
+    const amount = borrowable(collateralValue + added, TARGET_HEALTH);
+    if (amount > best.amount) best = { amount, collateral: asset };
+  }
+  return best;
+}
+
 /** Rounded up to a hundredth of a unit, so the customer approves a readable number. */
 function collateralNeeded(reserve: CreditReserve, value: number): Stroops {
   const perUnit = reserve.price * reserve.collateralFactor;

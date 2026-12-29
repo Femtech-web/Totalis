@@ -12,6 +12,7 @@ import {
   type SponsorLimits,
   type Stroops,
 } from "@totalis/core";
+import { PILOT_CEILING } from "@/lib/service";
 
 export const testnet = NETWORKS.testnet;
 
@@ -55,8 +56,7 @@ const MAINNET_LIMITS: SponsorLimits = {
   lockedReserve: XLM(45),
   floor: XLM(5),
 };
-/** The environment can lower the pilot's cap, never raise it. */
-const PILOT_CEILING = 5n * ONE;
+const CEILING = BigInt(PILOT_CEILING) * ONE;
 
 /**
  * Mainnet needs three separate things to be set, and its own key. Any one missing keeps it off,
@@ -81,7 +81,7 @@ export function serviceFor(name: NetworkName): Service {
     network: NETWORKS.mainnet,
     sponsor: key("TOTALIS_MAINNET_SPONSOR_SECRET"),
     limits: MAINNET_LIMITS,
-    pilot: { accounts: listed, maximum: cap < PILOT_CEILING ? cap : PILOT_CEILING },
+    pilot: { accounts: listed, maximum: cap < CEILING ? cap : CEILING },
   };
 }
 

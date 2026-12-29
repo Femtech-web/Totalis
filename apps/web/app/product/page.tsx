@@ -24,12 +24,15 @@ const PAY: Row[] = [
   },
   {
     title: "Part of an investment",
-    body: "Tokenized government debt, such as Etherfuse's USTRY and CETES, can be sold for just the missing amount. It is off until the customer agrees, and refused when the market is too thin for a fair price.",
-    status: "read",
+    body: "Tokenized government debt, such as Etherfuse's USTRY and CETES, can be sold for just the missing amount. It is off until the customer agrees, and refused when the market is too thin for a fair price. The test payment uses a stand-in token.",
+    status: "testnet",
     action: (
-      <NetworkLink name="mainnet" href="/assets">
-        See which ones can pay right now
-      </NetworkLink>
+      <span className="flex flex-wrap gap-x-6 gap-y-1">
+        <TextLink href="/try?wallet=investment">Sell part of an investment</TextLink>
+        <NetworkLink name="mainnet" href="/assets">
+          See which real ones could pay now
+        </NetworkLink>
+      </span>
     ),
   },
   {
@@ -66,13 +69,13 @@ const SETTLE: Row[] = [
   },
   {
     title: "In a bank account",
-    body: "The merchant cashes out through a licensed Stellar anchor, which checks their identity and pays the bank. Our demonstration uses the Stellar Development Foundation's test anchor, so no real bank is paid.",
+    body: "A separate step after being paid. A payout provider checks who the merchant is, takes their USDC and pays the bank. Our demonstration uses the Stellar Development Foundation's test provider, so no real bank is paid.",
     status: "sandbox",
     action: <TextLink href="/app/cash-out">Try a cash out</TextLink>,
   },
   {
     title: "In naira",
-    body: "A price can be set in NGNC, a naira token that LINK redeems to Nigerian bank accounts from 10,000 NGN. Totalis reads its live market today. Paying with it waits for our mainnet launch.",
+    body: "A price can be set in NGNC, a naira token that LINK redeems to Nigerian bank accounts from 10,000 NGN. Totalis reads its live market today. The smallest payout is above our pilot's limit, so it is not open.",
     status: "closed",
   },
 ];

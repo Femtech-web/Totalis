@@ -6,22 +6,29 @@ Totalis
 
 ## One line
 
-Pay with the value you already own: checkout for Stellar that turns whatever a customer holds into the
-exact amount a merchant asked for.
+Totalis is universal asset-funded checkout infrastructure for Stellar. Customers pay using eligible assets
+they already hold, while merchants receive exactly what they request.
 
 ## Description
 
 Many people on Stellar can afford a purchase but do not hold the currency the merchant wants. They have
 to stop, exchange something, and come back.
 
-Totalis is a checkout that does it in one approval. It reads the customer's balances, works out what
-each is really worth right now, and builds a single Stellar transaction that delivers the exact amount to
-the merchant. If any part fails, nothing moves. Customers can agree to sell part of a tokenized
-investment, or keep an asset and borrow the gap from Blend, with every term shown first. Merchants can be
-paid on Stellar, or in USDC on Base, and a customer whose USDC is on Base can pay a merchant on Stellar.
+Totalis does it on the payment page. It reads the customer's balances, works out what each is really worth
+right now, and delivers the exact amount to the merchant in one Stellar transaction. If any part fails,
+nothing moves.
 
-Merchants install one package. They create a payment, open the checkout and confirm the result by reading
-the ledger. There is no account to open with us and we never hold money.
+The merchant receives the asset they asked for even when the customer:
+
+- holds a different currency
+- holds several assets, none of them enough
+- holds an eligible investment, and agrees to sell part of it
+- wants to keep an asset, and explicitly accepts a loan against it
+- holds USDC on another blockchain, Base
+
+All five use the same payment link, the same checkout and the same receipt. Merchants get them from one npm
+package: create a payment, open the checkout, and confirm the result by reading the ledger. There is no
+account to open with us and we never hold money.
 
 ## Why it matters
 
@@ -29,6 +36,9 @@ We sampled 3,032 recently active mainnet accounts. 719 could pay a 10 USDC invoi
 could with Totalis. For a 10 EURC invoice it was 31 and 999. This measures ability to pay, not demand,
 and most of the gain comes from paying with one other balance. The study and its limits are in the
 repository.
+
+More currencies, treasuries and funds keep arriving on Stellar. With Totalis a shop keeps one price in one
+currency, and each new asset with a known issuer and real buyers can become a way to pay it.
 
 ## How it uses Stellar
 
@@ -39,23 +49,28 @@ repository.
 - Claimable balances, claimed and spent in the same transaction
 - A Soroban contract that joins the customer's balance and a Blend loan in one atomic call, and sends USDC
   to Base through Circle's CCTP
+- Circle's forwarder on Stellar, to pay a merchant from USDC that started on Base
 - SEP-10 and SEP-24, to cash out through an anchor
 - Tokenized treasuries, matched by issuer and sold only with consent
 
 ## What to try
 
+No wallet is needed for these.
+
 1. Open the home page and choose "Money split across currencies". Pay. About ten seconds.
-2. Choose "XLM you would rather keep" and compare paying with borrowing.
-3. Choose "A shop that wants its money on Base" and watch it arrive. About twenty seconds.
-4. Choose "Money in an investment". Nothing is sold until you agree.
+2. Choose "Money in an investment". Nothing is sold until you agree.
+3. Choose "XLM you would rather keep" and compare paying with borrowing.
+4. Choose "A shop that wants its money on Base" and watch it arrive. About twenty seconds.
 5. Buy a print from the separate shop.
-6. Switch to Mainnet at the top and open Assets, to see which real investments could pay right now.
+6. Open Purchasing power and try an example wallet, to see what can be spent and what cannot.
+7. Switch to Mainnet at the top and open Assets, to see which real investments could pay right now.
 
 ## Status
 
-Working on testnet, with fourteen scenarios recorded and checked independently. Mainnet is read only. The
-cash out is a provider's sandbox and pays no bank. The contract is not audited. Limits are listed in
-`docs/limitations.md`.
+Open to anyone on testnet, with sixteen scenarios recorded and checked independently. Mainnet prices and
+wallet checks are live. Mainnet payments are an invited pilot of up to 5 USDC. It has been rehearsed on
+testnet, and no real payment has gone through it yet. The cash out is a provider's sandbox and pays no
+bank. The contract is not audited. Limits are listed in `docs/limitations.md`.
 
 ## Links
 

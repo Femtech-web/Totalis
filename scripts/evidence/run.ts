@@ -268,6 +268,36 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString("hex");
 
 const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt">>> = {
+  async otherCurrency() {
+    const payer = await openWallet("shop");
+    const euro = network.assets.find(({ code }) => code === "EURC")!.id;
+    const request = newRequest("Evidence: another currency", "5", euro);
+    const quote = await quotePayment(network, payer.publicKey(), euro, request.amount, {
+      sponsored: true,
+    });
+    const payerBefore = await balances(payer.publicKey());
+    const transaction = buildPayment(network, request, planOf(quote), quote.wallet.payer, {
+      sponsor,
+    });
+    transaction.sign(payer);
+    const { hash } = await submitSponsored(request, transaction);
+    const verified = await verifyTransaction(network, request, hash);
+    return {
+      claim: "A customer who holds none of the merchant's currency pays the exact amount in it.",
+      passed:
+        verified.status === "paid" &&
+        payerBefore.EURC === undefined &&
+        parseAmount(verified.receipt.received) === quote.amount,
+      request,
+      requestId: requestId(request),
+      payer: payer.publicKey(),
+      transactions: [{ hash, expect: "succeeds", note: "USDC in, exact EURC out" }],
+      payerBefore,
+      payerAfter: await balances(payer.publicKey()),
+      facts: { receipt: verified.status === "paid" ? verified.receipt : verified },
+    };
+  },
+
   async combined() {
     const payer = await openWallet("split");
     const request = newRequest("Evidence: combined balances");

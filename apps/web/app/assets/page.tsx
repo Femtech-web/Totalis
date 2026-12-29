@@ -59,10 +59,10 @@ export default function AssetsPage() {
             Copies are common
           </h2>
           <p className="mt-4 max-w-[62ch] text-slate">
-            Anyone can issue a Stellar asset called USDC, TSLA or NVDA, and many have. Every share
-            token with a famous ticker that we found on mainnet came from an issuer we could not
-            verify, some using look-alike domains. Totalis matches the issuer&apos;s account, never
-            the name, so a copy counts for nothing at checkout.
+            Anyone can issue a Stellar asset called USDC, TSLA or NVDA, and many have. Every token
+            named after a single company&apos;s shares that we found on mainnet came from an issuer
+            we could not verify, some using look-alike domains. Totalis matches the issuer&apos;s
+            account, never the name, so a copy counts for nothing at checkout.
           </p>
           <p className="mt-4 max-w-[62ch] text-slate">
             A tokenized fund is a claim on its issuer. It is not the underlying bond or share, and
@@ -79,7 +79,7 @@ const INVESTMENTS: Record<NetworkName, string> = {
   mainnet:
     "A customer has to agree before any of these is sold, every time. Borrowing against one is a separate choice, and depends on a lending pool that is open.",
   testnet:
-    "Etherfuse's own sandbox tokens. They trade on testnet's public market at prices that mean nothing. A customer still has to agree before any is sold.",
+    "TBILL is a stand-in we issue, so you can try this. The rest are Etherfuse's own sandbox tokens, at prices that mean nothing. A customer still has to agree before any is sold.",
 };
 
 async function Live({ network }: { network: NetworkName }) {
@@ -133,7 +133,7 @@ async function Live({ network }: { network: NetworkName }) {
       <p className="mt-6 text-[14px] text-slate">
         Checked {checked} UTC on Stellar {network}. A route that loses more than 3% is refused.{" "}
         {network === "mainnet"
-          ? "Mainnet payments are not open, so these are prices, not offers."
+          ? "These are prices, not offers. Mainnet payments are limited to a private pilot in USDC."
           : "Testnet prices are invented."}
       </p>
     </>
@@ -255,7 +255,9 @@ function Spend({ item: { asset, cost, depth, priced } }: { item: AssetStatus }) 
       detail={
         priced
           ? "The only buyers offer far below its value."
-          : "Nobody is buying it on Stellar's market."
+          : asset.restricted
+            ? "Nobody is buying it on Stellar's market. Holders redeem it with the issuer."
+            : "Nobody is buying it on Stellar's market."
       }
     />
   );
@@ -289,7 +291,7 @@ function Recognised() {
       <h2 id="recognised" className={HEADING}>
         Real, but not for checkout
       </h2>
-      <dl className="mt-10 grid gap-x-16 gap-y-8 md:grid-cols-2">
+      <dl className="mt-10 grid gap-x-16 gap-y-10 md:grid-cols-2">
         <div>
           <dt className="text-[20px] font-medium tracking-[-0.02em]">Tokenized Nasdaq 100 fund</dt>
           <dd className="mt-2 text-slate">
@@ -302,11 +304,29 @@ function Recognised() {
           </dd>
         </div>
         <div>
+          <dt className="text-[20px] font-medium tracking-[-0.02em]">Tokenized US shares</dt>
+          <dd className="mt-2 text-slate">
+            DTCC, which holds most US securities, plans to bring tokenized shares to Stellar in the
+            first half of 2027. We will list them if they arrive with buyers.{" "}
+            <External href="https://www.coindesk.com/business/2026/05/27/dtcc-plans-to-bring-tokenized-assets-to-stellar-in-latest-wall-street-blockchain-push">
+              Read the report
+            </External>
+          </dd>
+        </div>
+        <div>
           <dt className="text-[20px] font-medium tracking-[-0.02em]">Approved-holder funds</dt>
           <dd className="mt-2 text-slate">
-            Funds such as BENJI can move only between holders their issuer has approved, and are
-            redeemed through the issuer. They are listed above so a wallet&apos;s holdings are
-            explained, not because they can be spent.
+            BENJI and WisdomTree&apos;s share funds, SPXU, TECH and EQTY, are genuine. They move
+            only between holders their issuer has approved, and are redeemed through the issuer.
+            They are listed above so a wallet&apos;s holdings are explained, not because they can be
+            spent.
+          </dd>
+        </div>
+        <div>
+          <dt className="text-[20px] font-medium tracking-[-0.02em]">Selling or borrowing</dt>
+          <dd className="mt-2 text-slate">
+            Selling ends your claim on the part you sell. Borrowing keeps it, and adds a debt that
+            can cost you the asset if its price falls. Checkout never picks either for you.
           </dd>
         </div>
       </dl>

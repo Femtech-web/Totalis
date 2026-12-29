@@ -96,13 +96,20 @@ write(
 export const pay = (url: string): Promise<CheckoutOutcome> => openCheckout(url);
 `,
 );
-write("evidence.json", JSON.stringify({ stellar: paid("combined"), base: paid("crossChain") }));
+write(
+  "evidence.json",
+  JSON.stringify({
+    stellar: paid("combined"),
+    base: paid("crossChain"),
+    arrived: paid("fromBase"),
+  }),
+);
 write(
   "server.ts",
   `import { readFileSync } from "node:fs";
 import { baseAccount, fulfilOnce, memoryStore, Totalis, TotalisError, type PaymentResult } from "@usetotalis/checkout";
 
-const { stellar, base } = JSON.parse(readFileSync("evidence.json", "utf8"));
+const { stellar, base, arrived } = JSON.parse(readFileSync("evidence.json", "utf8"));
 const encode = (r: any) =>
   Buffer.from(JSON.stringify([r.version, r.network, r.to, r.asset, r.amount, r.title, r.reference, r.expiresAt, r.nonce, r.merchantName ?? null, r.returnUrl ?? null])).toString("base64url");
 const check = (label: string, good: boolean) => {
@@ -136,6 +143,10 @@ check("writes Base addresses the same way", baseAccount("testnet", address) === 
 const onBase = new Totalis({ network: "testnet", account: base.request.to });
 const delivered = await onBase.verifyPayment(encode(base.request), { amount: base.request.amount, reference: base.request.reference });
 check("finds a real payment delivered on Base Sepolia", delivered.status === "paid" && delivered.settledOn === "Base Sepolia");
+
+const fromBase = await shop.verifyPayment(encode(arrived.request), { amount: arrived.request.amount, reference: arrived.request.reference });
+check("finds a real payment that a customer sent from Base",
+  fromBase.status === "paid" && fromBase.hash === arrived.hash && fromBase.payer.startsWith("eip155:84532:"));
 
 const mainnet = new Totalis({ network: "mainnet", account: stellar.request.to });
 check("keeps mainnet and testnet apart",

@@ -1,40 +1,9 @@
-import {
-  candidatePaths,
-  cheapestRoute,
-  DEFAULT_MAX_LOSS_BPS,
-  fairRate,
-  formatAmount,
-  loadAnchor,
-  loadMarket,
-  NETWORKS,
-  ONE,
-  PAYOUT_PROVIDERS,
-} from "@totalis/core";
 import { HEADING, SECTION, Status } from "@/components/site/page";
 import { Facts } from "@/components/ui/disclosure";
 import { percent } from "@/lib/format";
-import { cached } from "@/server/cached";
+import { MOST_LOSS, type NairaTerms } from "@/lib/payout";
 
-const network = NETWORKS.mainnet;
-const link = PAYOUT_PROVIDERS.find(({ id }) => id === "link")!;
-
-/** Asks LINK and the mainnet market the real questions, and stops there. */
-async function readNaira() {
-  const [anchor, market] = await Promise.all([
-    loadAnchor(network, link).catch(() => null),
-    loadMarket(network, [network.circleUsdc], link.asset).catch(() => null),
-  ]);
-  const smallest = anchor?.minimum ?? 10_000n * ONE;
-  const usdc = network.circleUsdc;
-  const route =
-    market && cheapestRoute(market, candidatePaths(usdc, link.asset, network.hubs), smallest);
-  const best = market && fairRate(market, usdc, link.asset, network.hubs);
-  const loss = route && best ? 1 - Number(smallest) / (Number(route.cost) * best) : 0;
-  return { open: anchor?.open ?? null, smallest, cost: route?.cost ?? null, loss };
-}
-
-export async function NairaRoute() {
-  const { open, smallest, cost, loss } = await cached("naira", 300, readNaira);
+export function NairaRoute({ terms: { open, smallest, cost, rate, loss } }: { terms: NairaTerms }) {
   return (
     <section
       className={`${SECTION} grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]`}
@@ -49,8 +18,9 @@ export async function NairaRoute() {
           speaks the same open standard as the provider above, so the steps are the same.
         </p>
         <p className="mt-4 max-w-[46ch] text-slate">
-          The steps are built and LINK accepts our sign-in, but it is not switched on. LINK works
-          only with real money and checks each merchant itself, so we have not run a payout yet.
+          The steps are built and LINK accepts our sign-in. It works only with real money and checks
+          each merchant itself, and its smallest payout is above our pilot&apos;s limit. So we have
+          not run one.
         </p>
       </div>
       <div>
@@ -61,24 +31,33 @@ export async function NairaRoute() {
               label: "LINK accepts cash outs",
               value: open === null ? "No answer" : open ? "Yes, says LINK today" : "Not today",
             },
-            { label: "Smallest payout", value: `${formatAmount(smallest, 0)} NGN` },
+            { label: "Smallest payout", value: `${smallest.toLocaleString("en")} NGN` },
             {
               label: "USDC to buy that much NGNC now",
-              value: cost ? `${formatAmount(cost)} USDC` : "Nobody is selling",
+              value: cost === null ? "Nobody is selling" : `${cost.toFixed(2)} USDC`,
             },
-            ...(cost
-              ? [
+            ...(rate === null
+              ? []
+              : [
+                  {
+                    label: "Rate at that size",
+                    value: `1 USDC for ${Math.round(rate).toLocaleString("en")} NGN`,
+                  },
+                ]),
+            ...(loss === null
+              ? []
+              : [
                   {
                     label: "Lost to a thin market",
-                    value: `${percent(loss)}${loss * 10_000 > DEFAULT_MAX_LOSS_BPS ? ", so our checkout would refuse it" : ""}`,
+                    value: `${percent(loss)}${loss > MOST_LOSS ? ", so our checkout would refuse it" : ""}`,
                   },
-                ]
-              : []),
+                ]),
+            { label: "Identity check", value: "By LINK, on its own pages" },
           ]}
         />
         <p className="border-t border-line pt-3 text-[13px] text-slate">
           Read from LINK and the Stellar mainnet market within the last five minutes. LINK&apos;s
-          own fee is not included.
+          own fee is shown on its page and not included here.
         </p>
       </div>
     </section>

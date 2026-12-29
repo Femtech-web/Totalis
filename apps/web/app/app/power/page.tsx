@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { CheckForm } from "@/components/check-form";
+import { PowerPanel } from "@/components/power/power-panel";
 import { AppHeader, SiteFooter } from "@/components/site/header";
 import { TITLE } from "@/components/site/page";
 
 export const metadata: Metadata = {
   title: "Purchasing power",
-  description: "See what a Stellar wallet could really pay right now, using live mainnet prices.",
+  description:
+    "See what a Stellar wallet could really pay right now, and why the rest of it cannot.",
 };
 
 export default function PowerPage() {
@@ -25,10 +26,10 @@ export default function PowerPage() {
           </p>
           <p className="mt-4 max-w-[42ch] text-slate">
             This runs the same planner as the checkout against live Stellar markets. It cannot move
-            anything.
+            anything, and you do not need a wallet to try it.
           </p>
         </div>
-        <CheckForm />
+        <PowerPanel />
       </main>
       <SiteFooter />
     </>

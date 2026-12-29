@@ -5,7 +5,7 @@ import { SiteFooter, SiteHeader } from "@/components/site/header";
 import { HEADING, PageIntro, SECTION, SHELL } from "@/components/site/page";
 import { TextLink } from "@/components/site/text-link";
 import { ButtonLink } from "@/components/ui/button";
-import { FEEDBACK_URL, GITHUB_URL, SHOP_URL } from "@/lib/links";
+import { FEEDBACK_URL, GITHUB_URL, NPM_URL, SHOP_URL } from "@/lib/links";
 
 export const metadata: Metadata = {
   title: "Developers",
@@ -93,6 +93,9 @@ export default function DevelopersPage() {
         <div className="mt-8 flex flex-wrap gap-3">
           <ButtonLink href="/docs" tone="primary" mark="→">
             Get started
+          </ButtonLink>
+          <ButtonLink href={NPM_URL} tone="quiet" mark="↗">
+            Package on npm
           </ButtonLink>
           <ButtonLink href={GITHUB_URL} tone="quiet" mark="↗">
             Read the source

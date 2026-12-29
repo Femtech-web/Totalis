@@ -1,6 +1,6 @@
 # How Totalis is built
 
-![System design: the merchant's site, the Totalis checkout and Stellar](media/system-design.png)
+![System design: the merchant's site, the Totalis checkout, Stellar and Base](media/system-design.png)
 
 ## The request is the record
 
@@ -21,6 +21,24 @@ Two consequences:
 - A link proves nothing about price. A customer could write their own for less. This is why
   `verifyPayment` requires the amount and order number from the merchant's records.
 
+### Why no database
+
+We looked at where one could help, and each case already had a better record:
+
+| What must be remembered                | Where it is                                                          |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| The terms of a request                 | In its link, sealed by its id                                        |
+| Whether it was paid                    | On the ledger, readable without us                                   |
+| What the sponsor has spent today       | In the sponsor's own history on the ledger                           |
+| Whether payments are paused            | A note on the sponsor's account                                      |
+| A payment on its way from Base         | On Base and at Circle. The customer's browser also keeps its hash    |
+| Links made on the Request payment page | In their browser only, as a convenience                              |
+| Whether an order was shipped           | In the merchant's database, where it belongs. `fulfilOnce` claims it |
+
+A database would add customer data to protect and a second answer to "was this paid?". It becomes worth
+having for merchant accounts, webhooks or delivery that must continue for hours. None of these exist
+today.
+
 ## From balances to a plan
 
 1. **What can be spent.** Balances minus the XLM reserve, amounts tied up in offers, frozen
@@ -31,6 +49,10 @@ Two consequences:
 3. **Which to use.** Every combination of up to eight assets is priced. Market depth used by one asset
    is not available to the next. Money already in the merchant's asset goes first, then the plan that
    loses least, with one conversion preferred over several.
+
+Before any of this, the merchant's account is checked: that it exists, accepts the asset, is not frozen,
+has room for the amount and does not need a memo. The Request payment page runs the same checks while the
+link is being made.
 
 An asset is only used while it converts within 3% of its fair price. Wallet totals often include value
 that nobody would buy at that price, and that part is left out.
@@ -58,7 +80,7 @@ second payment of the same request fails at that step and takes its conversions 
 
 Anyone can derive that key, so the account is locked as it is created: its own key is removed and the
 sponsor becomes its only signer. The sponsor pays its 1.5 XLM reserve and gets it back after the request
-expires, by closing the account with `pnpm testnet:maintain`.
+expires, by closing the account with `pnpm ops:release`.
 
 It is also an index. The payment's transaction is the marker's first, so a merchant with thousands of
 later payments can still find it in one lookup.
@@ -106,7 +128,9 @@ The reverse uses no contract of ours. The customer's own wallet burns USDC throu
 Base, naming Circle's forwarder on Stellar as the receiver. What Circle signs also carries the
 merchant's Stellar account and the request id.
 
-`/api/deliver` waits for that signature, then sends one Stellar transaction to the forwarder. It mints
+The page gives `/api/deliver` the hash as soon as the wallet returns it. From then on the server works
+alone for up to 40 seconds, several times what Circle usually needs, so the customer can close the page. It
+waits for that signature, then sends one Stellar transaction to the forwarder. It mints
 the USDC and passes it to the merchant in the same step. Anyone could send it, because the account to
 pay is fixed inside the signed message.
 
@@ -133,6 +157,10 @@ Testnet and mainnet have separate asset lists, addresses, keys and limits. A req
 and the name is part of its id. Mainnet refuses payments unless an operator turns on a pilot, lists the
 accounts and supplies a separate key. It then allows 5 USDC at most, from balances only. The contract is
 not deployed there.
+
+`pnpm mainnet:rehearse` runs the pilot's real routes and limits with testnet money. It pays exactly 5
+USDC, then shows that a second payment, a larger one, an unlisted payer, an unlisted merchant and
+payments to or from other chains are all refused, and that the stop switch works.
 
 ## When something goes wrong
 

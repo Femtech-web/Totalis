@@ -5,6 +5,61 @@
   "sponsor": "GDRBTFMJ5MEILJ3IGYPPPDYKJLCRZCW47NTUVHUDVXMZFKSFWIVGFUKK",
   "evidence": [
     {
+      "scenario": "otherCurrency",
+      "ranAt": "2026-12-29T05:52:56.763Z",
+      "claim": "A customer who holds none of the merchant's currency pays the exact amount in it.",
+      "passed": true,
+      "request": {
+        "version": 1,
+        "network": "testnet",
+        "to": "GD4D6CGHHFEASKVYGJBLZUDSGGIDGXPCT3OORHW7PHOPJ27KC26XCGZH",
+        "asset": "EURC:GD62MB76JSQDT2ITDCYURZM4EXSCJTPIHRELJ4WWRX3RVWJPBYFYGVIU",
+        "amount": "5.0000000",
+        "title": "Evidence: another currency",
+        "reference": "b74cc95bfa3d7c22",
+        "expiresAt": 1798609982,
+        "nonce": "b74cc95bfa3d7c22"
+      },
+      "requestId": "f534457db9a612b90cccdd04a7fd9f4535acdccaa7d1c388abacee9ade43c6f6",
+      "payer": "GDKNZC2TKB4ZA2MG4Z6E2WSXD5CPNOPI25B2W6PWLRWZU5I3YSQ2L54I",
+      "transactions": [
+        {
+          "hash": "4c41214260a435d5eb4b45855f95d9f9df6c81138b5ad39c19828a019f2d6094",
+          "expect": "succeeds",
+          "note": "USDC in, exact EURC out"
+        }
+      ],
+      "payerBefore": {
+        "USDC": "10.0000000",
+        "XLM": "3.0000000"
+      },
+      "payerAfter": {
+        "USDC": "4.6751610",
+        "XLM": "3.0000000"
+      },
+      "facts": {
+        "receipt": {
+          "requestId": "f534457db9a612b90cccdd04a7fd9f4535acdccaa7d1c388abacee9ade43c6f6",
+          "hash": "4c41214260a435d5eb4b45855f95d9f9df6c81138b5ad39c19828a019f2d6094",
+          "ledger": 6499985,
+          "paidAt": "2026-12-29T05:53:06Z",
+          "payer": "GDKNZC2TKB4ZA2MG4Z6E2WSXD5CPNOPI25B2W6PWLRWZU5I3YSQ2L54I",
+          "feePaidBy": "GDRBTFMJ5MEILJ3IGYPPPDYKJLCRZCW47NTUVHUDVXMZFKSFWIVGFUKK",
+          "feeCharged": "0.0000600",
+          "method": "balances",
+          "received": "5.0000000",
+          "legs": [
+            {
+              "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+              "spent": "5.3248390",
+              "delivered": "5.0000000"
+            }
+          ],
+          "locked": []
+        }
+      }
+    },
+    {
       "scenario": "combined",
       "ranAt": "2026-12-29T00:59:04.112Z",
       "claim": "A payment that no single balance can fund completes by combining balances.",
@@ -798,7 +853,7 @@
     },
     {
       "scenario": "storefront",
-      "ranAt": "2026-12-29T04:57:38.151Z",
+      "ranAt": "2026-12-29T05:30:44.353Z",
       "claim": "A separate shop sells a print, confirms it on its own server and resists cheating.",
       "passed": true,
       "request": {
@@ -808,16 +863,16 @@
         "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
         "amount": "11.0000000",
         "title": "Signal Room. Edition of 40, A2",
-        "reference": "HPR-signal-827022",
-        "expiresAt": 1798523859,
-        "nonce": "d1840f91df1d81d3",
+        "reference": "HPR-signal-362313",
+        "expiresAt": 1798525845,
+        "nonce": "b263b51ae9aa9c51",
         "merchantName": "Halden Print Room"
       },
-      "requestId": "18ce886319eb1d385a91bdb47f9aef3f7e4ed81780035eb47f309e82102ba9a6",
-      "payer": "GDPENXAAM27PH4KGO6RS7TZ5XFNKA5QDPM4HNWSUKU6FT7GABI4ZIUD7",
+      "requestId": "488cb2b40deca6b801a37bd9d2ac15e7bc6fb23b21530e946f8e59d389bb1e7c",
+      "payer": "GADSWOMRZ7DH4WCEQ5R54SVCCQ5F4S3KYHJJO6RHF4EWCEBHHMCEGSGL",
       "transactions": [
         {
-          "hash": "6d69fe0a61bfd3142e63ccb98e629bf4c70a180f00bc28559d3dfb97e037e412",
+          "hash": "eca9e52ee06e0ea9c6c27809abecc96a82c0bac19aa98d5c95b06808007e2f10",
           "expect": "succeeds",
           "note": "bought through the example storefront"
         }
@@ -825,19 +880,19 @@
       "payerBefore": {
         "EURC": "3.0000000",
         "USDC": "4.0000000",
-        "XLM": "4.5903851"
+        "XLM": "4.5904685"
       },
       "payerAfter": {
-        "EURC": "0.1867759",
+        "EURC": "0.1848262",
         "USDC": "0.0000000",
-        "XLM": "2.0256474"
+        "XLM": "2.0256483"
       },
       "facts": {
-        "order": "HPR-signal-827022",
+        "order": "HPR-signal-362313",
         "shopSays": {
           "status": "paid",
           "received": "11.0000000",
-          "hash": "6d69fe0a61bfd3142e63ccb98e629bf4c70a180f00bc28559d3dfb97e037e412"
+          "hash": "eca9e52ee06e0ea9c6c27809abecc96a82c0bac19aa98d5c95b06808007e2f10"
         },
         "payingTwice": "already_paid",
         "usingACheaperOrdersToken": "This payment does not match the order it was presented for."

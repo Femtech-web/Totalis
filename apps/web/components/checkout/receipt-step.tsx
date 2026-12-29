@@ -12,6 +12,7 @@ import { dateTime, exactMoney, shortAddress } from "@/lib/format";
 import { Disclosure, Facts } from "../ui/disclosure";
 import { External } from "../ui/external";
 import { FundBar } from "../ui/fund-bar";
+import { Received } from "./received";
 import { ReturnButton } from "./return-button";
 
 export function ReceiptStep({
@@ -37,8 +38,8 @@ export function ReceiptStep({
     <div>
       <h2 className="text-[40px] leading-none font-medium tracking-[-0.045em]">Paid</h2>
       <p className="mt-3 text-slate">
-        {request.merchantName ?? "The merchant"} received exactly{" "}
-        <span className="text-ink">{exactMoney(receipt.received, request.asset)}</span>.
+        {request.merchantName ?? "The merchant"}{" "}
+        <Received request={request} amount={receipt.received} />.
       </p>
       <div className="mt-6">
         <FundBar

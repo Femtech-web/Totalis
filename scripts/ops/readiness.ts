@@ -1,0 +1,137 @@
+/**
+ * Says whether a mainnet pilot payment would work, and what is missing. It reads and calculates.
+ * It never signs with a customer's key and never sends anything.
+ *
+ *   pnpm mainnet:check <payer G…> <merchant G…>
+ */
+import {
+  buildPayment,
+  createRequest,
+  findReceiverProblem,
+  formatAmount,
+  getJson,
+  inspectPayment,
+  loadAccount,
+  loadSponsorState,
+  NETWORKS,
+  ONE,
+  parseAmount,
+  quotePayment,
+  TotalisError,
+} from "@totalis/core";
+import { sponsorKey } from "./keys";
+
+const network = NETWORKS.mainnet;
+const SITE = process.env.TOTALIS_CHECKOUT_URL ?? "https://totalis-checkout.vercel.app";
+/** Kept in step with the server's own limits in apps/web/server/config.ts. */
+const FLOOR = 5n * ONE;
+const PER_PAYMENT = (ONE * 3n) / 2n;
+const WANTED_PAYMENTS = 5n;
+const OUR_BASE_FEE = 10_000;
+
+const [payer, merchant] = process.argv.slice(2);
+if (!payer || !merchant) {
+  console.error("Usage: pnpm mainnet:check <payer G…> <merchant G…>");
+  process.exit(1);
+}
+
+let missing = 0;
+const say = (ok: boolean, text: string) => {
+  if (!ok) missing++;
+  console.log(`${ok ? "OK     " : "MISSING"} ${text}`);
+};
+
+const sponsor = sponsorKey("mainnet").publicKey();
+say(new Set([sponsor, payer, merchant]).size === 3, "three different accounts");
+
+const [horizon, rpc, fees, issuer] = await Promise.all([
+  getJson<{ network_passphrase: string }>(network.horizonUrl),
+  fetch(network.rpcUrl, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getNetwork" }),
+  }).then((response) => response.json() as Promise<{ result?: { passphrase: string } }>),
+  getJson<{ last_ledger_base_fee: string; ledger_capacity_usage: string }>(
+    `${network.horizonUrl}/fee_stats`,
+  ),
+  loadAccount(network, network.circleUsdc.split(":")[1]!),
+]);
+say(
+  horizon.network_passphrase === network.passphrase &&
+    rpc.result?.passphrase === network.passphrase,
+  "both of Stellar's servers are mainnet",
+);
+say(issuer?.home_domain === "circle.com", `USDC is issued by ${issuer?.home_domain ?? "nobody"}`);
+say(
+  Number(fees.last_ledger_base_fee) <= OUR_BASE_FEE,
+  `network fee ${fees.last_ledger_base_fee} stroops per operation, and we offer up to ${OUR_BASE_FEE}`,
+);
+
+const state = await loadSponsorState(network, sponsor).catch((error: unknown) => {
+  if (error instanceof TotalisError) return null;
+  throw error;
+});
+if (state) {
+  const room = (state.balance - state.lockedReserve - FLOOR) / (PER_PAYMENT + ONE / 100n);
+  say(
+    room >= WANTED_PAYMENTS,
+    `sponsor holds ${formatAmount(state.balance)} XLM, enough for ${room < 0n ? 0 : room} payments`,
+  );
+  say(state.paused === null, state.paused ? `paused: ${state.paused}` : "payments are not paused");
+} else {
+  say(false, `sponsor ${sponsor} has no XLM yet. Send it 15 XLM`);
+}
+
+const problem = await findReceiverProblem(network, merchant, network.circleUsdc, 5n * ONE);
+say(problem === null, `merchant can receive USDC${problem ? `: ${problem}` : ""}`);
+
+for (const amount of ["1", "5"]) {
+  try {
+    const quote = await quotePayment(network, payer, network.circleUsdc, amount, {
+      sponsored: true,
+    });
+    if (!quote.result.ok) {
+      say(false, `payer covers ${amount} USDC: it can reach ${formatAmount(quote.reachable)}`);
+      continue;
+    }
+    const { plan } = quote.result;
+    const from = plan.legs
+      .map(({ asset, expected }) => `${formatAmount(expected)} ${asset.split(":")[0]}`)
+      .join(" + ");
+    const request = createRequest({
+      network: "mainnet",
+      to: merchant,
+      asset: network.circleUsdc,
+      amount,
+      title: "Readiness check",
+    });
+    const transaction = buildPayment(network, request, plan, quote.wallet.payer, { sponsor });
+    inspectPayment(network, request, transaction.toXDR(), { sponsor });
+    say(
+      parseAmount(request.amount) === plan.legs.reduce((sum, leg) => sum + leg.delivers, 0n),
+      `payer covers ${amount} USDC from ${from}. Built and checked, not signed, not sent`,
+    );
+  } catch (error) {
+    say(false, `payer covers ${amount} USDC: ${(error as Error).message}`);
+  }
+}
+
+interface Service {
+  closed: string | null;
+  sponsor: string | null;
+  pilot: { maximum: string } | null;
+  invited?: boolean;
+}
+const ask = (account: string) =>
+  getJson<Service>(`${SITE}/api/service?network=mainnet&account=${account}`);
+const [forPayer, forMerchant] = await Promise.all([ask(payer), ask(merchant)]);
+say(
+  forPayer.closed === null,
+  `${SITE.replace("https://", "")} ${forPayer.closed === null ? `is open, up to ${Number(forPayer.pilot?.maximum)} USDC` : `is closed: ${forPayer.closed}`}`,
+);
+if (forPayer.closed === null) {
+  say(forPayer.sponsor === sponsor, "the live site uses this sponsor");
+  say(Boolean(forPayer.invited && forMerchant.invited), "both accounts are invited");
+}
+console.log(missing ? `\n${missing} still missing.` : "\nReady for a payment you approve.");
+process.exitCode = missing ? 1 : 0;

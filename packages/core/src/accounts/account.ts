@@ -90,46 +90,59 @@ export function readHoldings(
   return holdings;
 }
 
+/** Holdings the reader above leaves out, so a screen can say that it did. */
+export function countUnlisted(account: HorizonAccount, assets: readonly SupportedAsset[]): number {
+  return account.balances.filter((line) => {
+    const id = balanceId(line);
+    return id !== null && parseAmount(line.balance) > 0n && !findAsset(assets, id);
+  }).length;
+}
+
 /**
- * Confirms the merchant can be paid before the customer is asked for anything. An account that
- * requires a memo is refused, because the memo field carries the request id.
+ * no_account     nobody has opened it on this network
+ * needs_memo     a shared deposit address, whose memo we would overwrite with the request id
+ * no_trustline   it has not agreed to hold the asset yet, which its owner can do at any time
+ * frozen         the issuer has not approved it, or has withdrawn approval
+ * full           the amount would pass the limit its owner set
  */
+export type ReceiverProblem = "no_account" | "needs_memo" | "no_trustline" | "frozen" | "full";
+
+const RECEIVER_PROBLEMS: Record<ReceiverProblem, string> = {
+  no_account: "The merchant's account does not exist on this network.",
+  needs_memo: "The merchant's address is a shared deposit address that needs its own memo.",
+  no_trustline: "The merchant's account is not set up to receive this asset.",
+  frozen: "The merchant's account is not allowed to hold this asset.",
+  full: "The merchant's account cannot accept this amount right now.",
+};
+
+/** Whether an account could be paid this amount right now. Null when it can. */
+export async function findReceiverProblem(
+  network: NetworkConfig,
+  merchant: string,
+  asset: AssetId,
+  amount: Stroops,
+): Promise<ReceiverProblem | null> {
+  const account = await loadAccount(network, merchant);
+  if (!account) return "no_account";
+  if (account.data?.["config.memo_required"]) return "needs_memo";
+  if (asset === NATIVE) return null;
+  const line = account.balances.find((balance) => balanceId(balance) === asset);
+  if (!line) return "no_trustline";
+  if (line.is_authorized === false) return "frozen";
+  const room =
+    parseAmount(line.limit ?? "0") -
+    parseAmount(line.balance) -
+    parseAmount(line.buying_liabilities ?? "0");
+  return room < amount ? "full" : null;
+}
+
+/** Confirms the merchant can be paid before the customer is asked for anything. */
 export async function assertCanReceive(
   network: NetworkConfig,
   merchant: string,
   asset: AssetId,
   amount: Stroops,
-): Promise<HorizonAccount> {
-  const account = await loadAccount(network, merchant);
-  if (!account) {
-    throw new TotalisError(
-      "merchant_cannot_receive",
-      "The merchant's account does not exist on this network.",
-    );
-  }
-  if (account.data?.["config.memo_required"]) {
-    throw new TotalisError(
-      "merchant_cannot_receive",
-      "The merchant's address is a shared deposit address that needs its own memo.",
-    );
-  }
-  if (asset === NATIVE) return account;
-  const line = account.balances.find((balance) => balanceId(balance) === asset);
-  if (!line) {
-    throw new TotalisError(
-      "merchant_cannot_receive",
-      "The merchant's account is not set up to receive this asset.",
-    );
-  }
-  const room =
-    parseAmount(line.limit ?? "0") -
-    parseAmount(line.balance) -
-    parseAmount(line.buying_liabilities ?? "0");
-  if (line.is_authorized === false || room < amount) {
-    throw new TotalisError(
-      "merchant_cannot_receive",
-      "The merchant's account cannot accept this amount right now.",
-    );
-  }
-  return account;
+): Promise<void> {
+  const problem = await findReceiverProblem(network, merchant, asset, amount);
+  if (problem) throw new TotalisError("merchant_cannot_receive", RECEIVER_PROBLEMS[problem]);
 }

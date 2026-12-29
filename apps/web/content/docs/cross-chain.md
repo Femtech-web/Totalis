@@ -59,6 +59,8 @@ When you ask for Circle's USDC on Stellar, the checkout also offers **Pay with U
 2. Circle signs for the USDC that left Base.
 3. We send the last transaction on Stellar and pay its fee. Circle's contract there issues the USDC to your account in the same step.
 
+In our recorded run, the money was in the merchant's account 13 seconds after it left Base.
+
 The customer pays Circle's fee of about 0.013% and a little ETH for gas. You receive the full amount, and sometimes a tiny fraction of a cent of the fee that Circle did not need.
 
 `verifyPayment` returns `paid` once the money is in your Stellar account. `payer` is then the customer's Base address, and `receipt.method` is `"bridge"`. Until that moment the order stays `open`, because nothing about it is on Stellar yet.
@@ -67,7 +69,7 @@ Your account and the order's id are inside what Circle signs, so the money canno
 
 ### What to know
 
-- **Paying twice is possible.** Stellar refuses a second payment for the same request, but Base does not know about it. The checkout looks for an earlier payment first. `verifyPayment` lists anything extra under `duplicates`, so you can return it.
+- **Paying twice is possible.** Stellar refuses a second payment for the same request, but Base does not know about it. The checkout looks for an earlier payment first, and cannot see one that is still on its way. `verifyPayment` lists anything extra under `duplicates`, so you can return it.
 - **Late still counts.** Money that has left Base cannot be called back, so it is accepted even if the request expired on the way. Compare `paidAt` if that matters to you.
-- **Closing the page early** pauses the last step. Opening the same link in the same browser, or connecting the same wallet, continues it.
+- **Closing the page is fine.** Our server finishes the payment by itself. When we closed the page within two seconds, the merchant was still paid 12 seconds after the money left Base. If something does interrupt it, opening the same link in the same browser, or connecting the same wallet, continues it.
 - Install version 0.2.0 or newer of the SDK. Version 0.1.0 does not recognise these payments.

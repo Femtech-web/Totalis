@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { FEEDBACK_URL, GITHUB_URL } from "@/lib/links";
+import { FEEDBACK_URL, GITHUB_URL, NPM_URL, SHOP_URL } from "@/lib/links";
 import { NavLinks } from "./nav-links";
 import { NetworkLine, NetworkSwitch } from "./network";
 import { ThemeToggle } from "./theme-toggle";
@@ -29,7 +29,7 @@ const SITE_LINKS = [
 ];
 
 const APP_LINKS = [
-  { href: "/app", label: "Request" },
+  { href: "/app", label: "Request payment" },
   { href: "/app/power", label: "Purchasing power" },
   { href: "/app/settlement", label: "Settlement" },
   { href: "/app/cash-out", label: "Cash out" },
@@ -101,23 +101,35 @@ export function CheckoutHeader({ children }: { children?: ReactNode }) {
   );
 }
 
+const FOOTER_LINKS = [
+  { href: "/docs", label: "Docs" },
+  ...(SHOP_URL ? [{ href: SHOP_URL, label: "Example shop" }] : []),
+  { href: NPM_URL, label: "npm" },
+  { href: GITHUB_URL, label: "GitHub" },
+  { href: FEEDBACK_URL, label: "Give feedback" },
+];
+
 export function SiteFooter() {
-  const link = "underline decoration-mist underline-offset-4 hover:decoration-slate";
   return (
     <footer className="mx-auto mt-24 max-w-[1160px] px-5 pb-10 sm:px-10">
       <div className="flex flex-wrap justify-between gap-x-10 gap-y-4 border-t border-line pt-6 text-[13px] text-slate">
         <p className="max-w-[58ch]">
-          Payments run on Stellar testnet with test money. On mainnet, prices and balances are read
-          live and payments are switched off. The contract has not been audited.
+          Anyone can pay on Stellar testnet, with test money. On mainnet, prices and balances are
+          live, and payments are limited to a private pilot. The contract has not been audited.
         </p>
-        <p className="flex gap-5">
-          <a href={GITHUB_URL} target="_blank" rel="noreferrer" className={link}>
-            Source
-          </a>
-          <a href={FEEDBACK_URL} target="_blank" rel="noreferrer" className={link}>
-            Give feedback
-          </a>
-        </p>
+        <ul className="flex flex-wrap gap-x-5">
+          {FOOTER_LINKS.map(({ href, label }) => (
+            <li key={label}>
+              <Link
+                href={href}
+                {...(href.startsWith("/") ? {} : { target: "_blank", rel: "noreferrer" })}
+                className="flex min-h-11 items-center underline decoration-mist underline-offset-4 hover:decoration-slate sm:min-h-0"
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </footer>
   );

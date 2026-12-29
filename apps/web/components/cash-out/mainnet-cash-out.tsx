@@ -2,18 +2,29 @@
 
 import { UseNetwork, useService } from "@/components/site/network";
 import { Notice } from "@/components/ui/notice";
+import { PILOT_CEILING } from "@/lib/service";
+import { payoutProblems, type NairaTerms } from "@/lib/payout";
 import { CashOutFlow } from "./cash-out-flow";
 
-/** Real payouts exist only inside the invited pilot. Everyone else sees why, and what works. */
-export function MainnetCashOut() {
+/** Real payouts open only when they fit inside the pilot's own limits. */
+export function MainnetCashOut({ terms }: { terms: NairaTerms }) {
   const service = useService();
-  if (service?.network === "mainnet" && !service.closed) return <CashOutFlow network="mainnet" />;
+  const pilot = service?.closed === null ? service.pilot : null;
+  const problems = payoutProblems(terms, pilot ? Number(pilot.maximum) : PILOT_CEILING);
+  if (pilot && problems.length === 0) return <CashOutFlow network="mainnet" />;
   return (
     <div className="space-y-5 border border-line bg-surface p-5 sm:p-8">
       <Notice title="Real payouts are not open">
-        They need an invited pilot account and an identity check by the provider. The naira route
-        below shows its terms today.
+        <ul className="space-y-1.5">
+          {!pilot && service && <li>Mainnet payments are closed, and a payout is part of them.</li>}
+          {problems.map((problem) => (
+            <li key={problem}>{problem}</li>
+          ))}
+        </ul>
       </Notice>
+      <p className="text-[14px] text-slate">
+        These are our own safety limits, so we are not lifting them to make a payout work.
+      </p>
       <UseNetwork name="testnet">Try the test provider on testnet</UseNetwork>
     </div>
   );

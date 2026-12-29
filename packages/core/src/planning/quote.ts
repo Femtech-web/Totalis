@@ -1,4 +1,4 @@
-import { loadAccount, readHoldings, type Holding } from "../accounts/account";
+import { countUnlisted, loadAccount, readHoldings, type Holding } from "../accounts/account";
 import { loadClaimables, type Claimable } from "../accounts/claimable";
 import { maximum, parseAmount, type Stroops } from "../amounts";
 import { NATIVE, type AssetId } from "../assets/asset";
@@ -19,6 +19,8 @@ export interface Wallet {
   payer: Payer;
   holdings: Holding[];
   claimables: Claimable[];
+  /** Balances in assets we do not recognise. They are never priced or spent. */
+  unlisted?: number;
 }
 
 export interface PricedHolding extends Holding {
@@ -61,7 +63,12 @@ export async function loadWallet(network: NetworkConfig, address: string): Promi
     new Set(holdings.map(({ asset }) => asset.id)),
     { from: now, until: now + QUOTE_SECONDS },
   );
-  return { payer: { address, sequence: account.sequence }, holdings, claimables };
+  return {
+    payer: { address, sequence: account.sequence },
+    holdings,
+    claimables,
+    unlisted: countUnlisted(account, network.assets),
+  };
 }
 
 /** Pure given its inputs: the same wallet and market always produce the same quote. */

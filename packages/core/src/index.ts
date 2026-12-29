@@ -10,6 +10,7 @@ export * from "./errors";
 export * from "./execution/build";
 export * from "./execution/once";
 export * from "./execution/submit";
+export * from "./execution/trustline";
 export * from "./http";
 export * from "./market/horizon";
 export * from "./market/routes";

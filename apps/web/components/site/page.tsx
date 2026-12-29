@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Facts } from "@/components/ui/disclosure";
 
 /** Page titles everywhere except the home page. */
 export const TITLE = "text-[clamp(34px,4.6vw,52px)] leading-[1.04] font-medium tracking-[-0.05em]";
@@ -54,6 +55,8 @@ export interface Row {
   title: string;
   body: ReactNode;
   status: Availability;
+  /** Fees, limits and timing, for rows that are a route money can take. */
+  facts?: { label: string; value: ReactNode }[];
   action?: ReactNode;
 }
 
@@ -66,7 +69,7 @@ export function Rows({
 }) {
   return (
     <ul className="mt-10 border-b border-line">
-      {rows.map(({ title, body, status, action }) => (
+      {rows.map(({ title, body, status, facts, action }) => (
         <li
           key={title}
           className="grid gap-x-10 gap-y-2 border-t border-line py-6 md:grid-cols-[minmax(0,4fr)_minmax(0,6fr)_150px]"
@@ -76,6 +79,11 @@ export function Rows({
           </Heading>
           <div className="space-y-3 text-slate">
             <p>{body}</p>
+            {facts && (
+              <div className="border-b border-line text-ink">
+                <Facts rows={facts} />
+              </div>
+            )}
             {action}
           </div>
           <p className="md:text-right">

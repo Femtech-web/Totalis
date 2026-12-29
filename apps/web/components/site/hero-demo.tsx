@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { SHOP_URL } from "@/lib/links";
 import { ButtonLink } from "../ui/button";
+import { External } from "../ui/external";
 import { FundBar, toneClass } from "../ui/fund-bar";
 
 const DUE = 10;
@@ -77,9 +79,16 @@ export function HeroDemo() {
             ? "None of these is enough alone. Together they pay it exactly."
             : `${remaining.toFixed(2)} USDC short. Turn a balance back on.`}
         </p>
-        <ButtonLink href="/try?wallet=split" tone="primary" mark="→" className="w-full sm:w-auto">
-          Make this payment on testnet
-        </ButtonLink>
+        <div className="flex w-full flex-wrap items-center gap-x-6 gap-y-3 sm:w-auto">
+          {SHOP_URL && (
+            <span className="order-last text-[15px] sm:order-none">
+              <External href={SHOP_URL}>Or buy from a separate shop</External>
+            </span>
+          )}
+          <ButtonLink href="/try?wallet=split" tone="primary" mark="→" className="w-full sm:w-auto">
+            Make this payment, no wallet needed
+          </ButtonLink>
+        </div>
       </div>
     </div>
   );

@@ -19,27 +19,32 @@ Some Stellar assets represent government bonds or funds. There are two separate 
 
 **Borrow against it.** The investment stays theirs and is locked as collateral. No lending pool on mainnet currently accepts new loans, so this [cannot be done today](/docs/credit).
 
-| Asset                 | Issuer             | For a 5 USDC payment, on 29 December 2026              |
-| --------------------- | ------------------ | ------------------------------------------------------ |
-| USTRY, CETES, TESOURO | Etherfuse          | Could be spent, up to roughly 40 to 130 USDC at a time |
-| USDY                  | Ondo               | Could be spent. Not offered to US persons              |
-| GILTS, EUROB, KTB     | Etherfuse          | Too few buyers. Left out                               |
-| BENJI                 | Franklin Templeton | No open market. Redeemed through the issuer            |
+| Asset                 | Issuer             | For a 5 USDC payment, on 29 December 2026                     |
+| --------------------- | ------------------ | ------------------------------------------------------------- |
+| USTRY, CETES, TESOURO | Etherfuse          | Could be spent, up to roughly 40 to 130 USDC at a time        |
+| USDY                  | Ondo               | Could be spent. Not offered to US persons                     |
+| GILTS, EUROB, KTB     | Etherfuse          | Too few buyers. Left out                                      |
+| BENJI                 | Franklin Templeton | No open market. Redeemed through the issuer                   |
+| SPXU, TECH, EQTY      | WisdomTree         | Nobody is buying them on Stellar. Redeemed through the issuer |
 
 You hold a token from the issuer, not the bond or the share itself. The issuer's terms apply.
 
 The mainnet results are quotes, not payments. On testnet we have run one payment from start to finish that sold part of a TESOURO balance, using the sandbox token Etherfuse issues itself. Nobody sells enough of it there for everyone to try, so the "Money in an investment" practice wallet holds TBILL, a stand-in we issue and price like USTRY. [See it on the ledger](https://stellar.expert/explorer/testnet/tx/f3f5af0a120fdb3d6f6d72dea909ef407735e00c27b9ac39cff8ffa2f847f8ba).
 
-> We do not support tokenized company shares or index funds. Every asset we found on Stellar using the codes TSLA, AAPL, NVDA, SPY or QQQ came from an issuer we could not verify.
+### Tokenized shares
+
+WisdomTree's three funds hold company shares and are genuine. WisdomTree approves every holder, and there were no offers to buy them on Stellar's market when we looked, so they cannot pay for anything here today. If buyers appear, the same checks apply to them as to any other investment.
+
+> We do not list tokens of single companies. Every one we found on Stellar using codes such as TSLA, AAPL or NVDA came from an issuer we could not verify.
 
 ## Networks
 
-| Network         | Payments                                        | What it is for                                   |
-| --------------- | ----------------------------------------------- | ------------------------------------------------ |
-| Stellar testnet | Open                                            | Test money. Balances, credit and Base settlement |
-| Stellar mainnet | [Closed](/docs/configuration#the-mainnet-pilot) | Live prices and balances, read only              |
-| Base Sepolia    | Open                                            | Where you receive test USDC                      |
-| Base            | Closed                                          |                                                  |
+| Network         | Payments                                               | What it is for                                                      |
+| --------------- | ------------------------------------------------------ | ------------------------------------------------------------------- |
+| Stellar testnet | Open                                                   | Test money. Balances, credit and Base settlement                    |
+| Stellar mainnet | [Invited pilot](/docs/configuration#the-mainnet-pilot) | Live prices and balances for everyone. Payments for listed accounts |
+| Base Sepolia    | Open                                                   | Where you receive test USDC                                         |
+| Base            | Closed                                                 |                                                                     |
 
 Testnet assets are worthless copies. The checkout always shows which network it is on.
 
