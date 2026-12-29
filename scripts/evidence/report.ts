@@ -4,17 +4,22 @@ import type { Evidence } from "./run";
 
 const file = (name: string) => new URL(`../../docs/evidence/${name}`, import.meta.url);
 const EXPLORER = "https://stellar.expert/explorer/testnet";
+const BASE_EXPLORER = "https://sepolia.basescan.org";
 
 export function writeReport(): void {
   const { settlementContract, evidence } = JSON.parse(
     readFileSync(file("testnet.json"), "utf8"),
   ) as { settlementContract: string; evidence: Evidence[] };
-  const rows = evidence.map(({ claim, passed, ranAt, transactions }) => {
-    const proof = transactions.length
-      ? transactions
-          .map(({ hash }) => `[\`${hash.slice(0, 8)}\`](${EXPLORER}/tx/${hash})`)
-          .join(", ")
-      : "Refused before the ledger";
+  const rows = evidence.map(({ claim, passed, ranAt, transactions, remote }) => {
+    const links = [
+      ...transactions.map(({ hash }) => `[\`${hash.slice(0, 8)}\`](${EXPLORER}/tx/${hash})`),
+      ...(remote
+        ? [
+            `[\`${remote.hash.slice(0, 10)}\` on ${remote.chain}](${BASE_EXPLORER}/tx/${remote.hash})`,
+          ]
+        : []),
+    ];
+    const proof = links.join(", ") || "Refused before the ledger";
     return `| ${claim} | ${passed ? "Yes" : "**No**"} | ${proof} | ${ranAt.slice(0, 16).replace("T", " ")} |`;
   });
   writeFileSync(
@@ -23,7 +28,8 @@ export function writeReport(): void {
 
 Every row is a real run on Stellar testnet, recorded by \`pnpm evidence\` in
 [testnet.json](testnet.json) with balances before and after. \`pnpm evidence:verify\` then checks each
-transaction against the public ledger using plain HTTP and none of Totalis's own code.
+transaction against the public ledger, and Base's where the merchant is paid there, using plain
+HTTP and none of Totalis's own code.
 
 | What was shown | Passed | Transaction | Run at (UTC) |
 | --- | --- | --- | --- |

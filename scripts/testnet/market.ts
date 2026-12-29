@@ -24,19 +24,28 @@ async function mainnetMid(base: string, counter: string): Promise<number> {
 
 const price = (value: number) => value.toFixed(7);
 
+export interface TestAssets {
+  usdc: string;
+  euro: string;
+  /** Blend's own test dollar. It has no other market, and credit payments are made in it. */
+  blendUsdc: string;
+}
+
 /**
- * Quotes testnet markets at today's mainnet prices, so a test payment behaves like a real one.
- * Existing offers by other people are never crossed.
+ * Makes markets only where testnet has none: the stand-in euro, and Blend's test dollar. Both are
+ * quoted at today's mainnet prices. Circle's USDC trades against XLM in a deep public pool that
+ * belongs to nobody here, so its testnet price is whatever that pool says.
  */
-export async function refreshMarket(maker: Keypair, euro: string, usdc: string): Promise<void> {
+export async function refreshMarket(maker: Keypair, assets: TestAssets): Promise<void> {
+  const { usdc, euro, blendUsdc } = assets;
   const [xlmUsd, eurUsd] = await Promise.all([
     mainnetMid(NATIVE, mainnet.assets[1]!.id),
     mainnetMid(mainnet.assets[2]!.id, mainnet.assets[1]!.id),
   ]);
   const pairs = [
-    { base: NATIVE, counter: usdc, mid: xlmUsd, baseSize: 9_000, counterSize: 900 },
     { base: euro, counter: usdc, mid: eurUsd, baseSize: 900, counterSize: 900 },
-    { base: NATIVE, counter: euro, mid: xlmUsd / eurUsd, baseSize: 5_000, counterSize: 500 },
+    { base: euro, counter: blendUsdc, mid: eurUsd, baseSize: 900, counterSize: 600 },
+    { base: NATIVE, counter: blendUsdc, mid: xlmUsd, baseSize: 9_000, counterSize: 900 },
   ];
 
   const open = await getJson<{
@@ -44,8 +53,8 @@ export async function refreshMarket(maker: Keypair, euro: string, usdc: string):
   }>(`${network.horizonUrl}/accounts/${maker.publicKey()}/offers?limit=200`);
   const cancel: xdr.Operation[] = open._embedded.records.map((offer) =>
     Operation.manageSellOffer({
-      selling: asset(offer.selling),
-      buying: asset(offer.buying),
+      selling: assetOf(offer.selling),
+      buying: assetOf(offer.buying),
       amount: "0",
       price: "1",
       offerId: offer.id,
@@ -78,10 +87,41 @@ export async function refreshMarket(maker: Keypair, euro: string, usdc: string):
   });
   if (cancel.length) {
     await send(maker, cancel);
-    return refreshMarket(maker, euro, usdc);
+    return refreshMarket(maker, assets);
   }
   const hash = await send(maker, place);
   console.log(`market refreshed at XLM $${xlmUsd.toFixed(4)}, EURC $${eurUsd.toFixed(4)}: ${hash}`);
+}
+
+/**
+ * Buys Etherfuse's own sandbox TESOURO for the faucet from whoever sells it on testnet's public
+ * market. Very little is for sale, so expect this to fail once it is gone.
+ */
+export async function buyInvestment(
+  faucet: Keypair,
+  tesouro: string,
+  amount: string,
+): Promise<string> {
+  const destAsset = toSdkAsset(tesouro);
+  const { _embedded } = await getJson<{
+    _embedded: { records: { source_amount: string; path: HorizonAsset[] }[] };
+  }>(
+    `${network.horizonUrl}/paths/strict-receive?source_assets=native&destination_amount=${amount}&destination_asset_type=${destAsset.getAssetType()}&destination_asset_code=${destAsset.getCode()}&destination_asset_issuer=${destAsset.getIssuer()}`,
+  );
+  const [best] = _embedded.records.sort((a, b) => +a.source_amount - +b.source_amount);
+  if (!best) throw new Error("Nobody is selling TESOURO on testnet right now");
+  const sendMax = (Number(best.source_amount) * 1.05).toFixed(7);
+  return send(faucet, [
+    Operation.changeTrust({ asset: destAsset }),
+    Operation.pathPaymentStrictReceive({
+      sendAsset: Asset.native(),
+      sendMax,
+      destination: faucet.publicKey(),
+      destAsset,
+      destAmount: amount,
+      path: best.path.map(assetOf),
+    }),
+  ]);
 }
 
 interface HorizonAsset {
@@ -90,7 +130,7 @@ interface HorizonAsset {
   asset_issuer?: string;
 }
 
-const asset = (record: HorizonAsset) =>
+const assetOf = (record: HorizonAsset) =>
   record.asset_type === "native"
     ? Asset.native()
     : new Asset(record.asset_code!, record.asset_issuer!);

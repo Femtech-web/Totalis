@@ -4,11 +4,19 @@ import { StrKey } from "@stellar/stellar-sdk";
 import { parsePositiveAmount, toDecimal } from "../amounts";
 import { parseAssetId, type AssetId } from "../assets/asset";
 import { TotalisError } from "../errors";
+import { NETWORKS } from "../network";
+import { isRemote, parseRemoteAccount, remoteAccount } from "../remote/chain";
+
+/** CCTP carries USDC with six decimals, Stellar with seven. */
+const REMOTE_UNIT = 10n;
 
 export interface PaymentRequest {
   version: 1;
   network: "testnet" | "mainnet";
-  /** The merchant account that must receive the money. */
+  /**
+   * Who must receive the money: a Stellar account, or an account on another chain written as
+   * `eip155:<chain id>:0x…`, which is paid in USDC there.
+   */
   to: string;
   asset: AssetId;
   /** Exact decimal amount, always seven places. */
@@ -38,7 +46,7 @@ export interface NewPaymentRequest {
 
 const DOMAIN = "totalis:request:v1:";
 const DEFAULT_LIFETIME = 24 * 60 * 60;
-const MAX_LIFETIME = 90 * 24 * 60 * 60;
+export const MAX_LIFETIME = 90 * 24 * 60 * 60;
 const MAX_TOKEN_LENGTH = 2_048;
 
 const FIELDS = [
@@ -93,10 +101,19 @@ export function validateRequest(value: unknown): PaymentRequest {
 
   if (input.version !== 1) fail("This payment request uses an unknown version.");
   if (input.network !== "testnet" && input.network !== "mainnet") fail("Unknown network.");
-  const to = text("to", 56);
-  if (!StrKey.isValidEd25519PublicKey(to)) fail("The merchant address is not valid.");
   const asset = parseAssetId(text("asset", 80));
-  if (asset.endsWith(`:${to}`)) fail("The merchant cannot be the asset's own issuer.");
+  const amount = parsePositiveAmount(text("amount", 24));
+  let to = text("to", 70);
+  if (isRemote(to)) {
+    const { bridge, circleUsdc } = NETWORKS[input.network as PaymentRequest["network"]];
+    const { chain, address } = parseRemoteAccount(bridge.chains, to);
+    to = remoteAccount(chain, address);
+    if (asset !== circleUsdc) fail("Payments to another chain settle in Circle's USDC only.");
+    if (amount % REMOTE_UNIT !== 0n) fail("USDC on another chain has at most six decimals.");
+  } else {
+    if (!StrKey.isValidEd25519PublicKey(to)) fail("The merchant address is not valid.");
+    if (asset.endsWith(`:${to}`)) fail("The merchant cannot be the asset's own issuer.");
+  }
   const expiresAt = input.expiresAt;
   if (typeof expiresAt !== "number" || !Number.isSafeInteger(expiresAt) || expiresAt <= 0) {
     return fail("The payment request has an invalid expiry.");
@@ -112,7 +129,7 @@ export function validateRequest(value: unknown): PaymentRequest {
     network: input.network as PaymentRequest["network"],
     to,
     asset,
-    amount: toDecimal(parsePositiveAmount(text("amount", 24))),
+    amount: toDecimal(amount),
     title: text("title", 120),
     reference: text("reference", 64),
     expiresAt,

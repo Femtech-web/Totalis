@@ -8,7 +8,8 @@ export default defineConfig([
     entry: { index: "src/index.ts", browser: "src/browser.ts" },
     format: "esm",
     target: "es2022",
-    dts: { resolve: ["@totalis/core"] },
+    // Reads our private package as source, so its types are written out instead of imported.
+    dts: { compilerOptions: { paths: { "@totalis/core": ["../core/src/index.ts"] } } },
     noExternal: ["@totalis/core"],
     clean: true,
   },

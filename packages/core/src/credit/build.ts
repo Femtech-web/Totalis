@@ -11,7 +11,8 @@ import {
 import { parseAmount } from "../amounts";
 import { toSdkAsset } from "../assets/asset";
 import { TotalisError } from "../errors";
-import { QUOTE_SECONDS, quoteDeadline, type Payer } from "../execution/build";
+import { quoteDeadline, type Payer } from "../execution/build";
+import { onceKey } from "../execution/once";
 import type { NetworkConfig } from "../network";
 import { requestId, type PaymentRequest } from "../requests/request";
 import type { CreditPlan } from "./plan";
@@ -21,7 +22,7 @@ const i128 = (value: bigint) => nativeToScVal(value, { type: "i128" });
 const address = (value: string) => new Address(value).toScVal();
 
 /** Soroban structs are maps with their keys in alphabetical order. */
-function struct(fields: Record<string, xdr.ScVal>): xdr.ScVal {
+export function struct(fields: Record<string, xdr.ScVal>): xdr.ScVal {
   return xdr.ScVal.scvMap(
     Object.keys(fields)
       .sort()
@@ -29,7 +30,10 @@ function struct(fields: Record<string, xdr.ScVal>): xdr.ScVal {
   );
 }
 
-export function paymentArgument(network: NetworkConfig, request: PaymentRequest): xdr.ScVal {
+export function paymentArgument(
+  network: Pick<NetworkConfig, "passphrase">,
+  request: PaymentRequest,
+): xdr.ScVal {
   return struct({
     request_id: xdr.ScVal.scvBytes(Buffer.from(requestId(request), "hex")),
     merchant: address(request.to),
@@ -62,6 +66,7 @@ export function settleArguments(
       borrow: i128(plan.borrow),
       collateral: xdr.ScVal.scvVec(collateral),
     }),
+    address(onceKey(request).publicKey()),
     nativeToScVal(deadline, { type: "u64" }),
   ];
 }
@@ -101,8 +106,6 @@ export async function buildCreditPayment(
   if (rpc.Api.isSimulationError(simulation)) throw explainSimulation(simulation.error);
   return rpc.assembleTransaction(transaction, simulation).build();
 }
-
-export { QUOTE_SECONDS };
 
 export function explainSimulation(detail: string): TotalisError {
   // Our AlreadySettled. Blend uses 12xx, and the asset contract never raises 3 on a transfer.

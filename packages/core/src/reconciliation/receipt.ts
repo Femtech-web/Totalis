@@ -2,7 +2,14 @@ import { Address, xdr } from "@stellar/stellar-sdk";
 import { parseAmount, toDecimal, type Stroops } from "../amounts";
 import { getJson, HttpError } from "../http";
 import type { NetworkConfig } from "../network";
-import { requestId, type PaymentRequest } from "../requests/request";
+import { MAX_LIFETIME, requestId, type PaymentRequest } from "../requests/request";
+import { paymentArgument } from "../credit/build";
+import { findOncePayment, findPayerOperation, readContractPayer } from "./records";
+
+type ReceiptNetwork = Pick<
+  NetworkConfig,
+  "horizonUrl" | "rpcUrl" | "passphrase" | "settlementContract"
+>;
 
 export interface ReceiptLeg {
   asset: string;
@@ -28,7 +35,12 @@ export interface PaymentReceipt {
 }
 
 export type Verification =
-  | { status: "paid"; receipt: PaymentReceipt }
+  | {
+      status: "paid";
+      receipt: PaymentReceipt;
+      /** Later payments of the same request. Owed back to whoever sent them. */
+      duplicates?: PaymentReceipt[];
+    }
   | { status: "not_found" }
   | { status: "mismatch"; reason: string };
 
@@ -76,8 +88,8 @@ interface Page<T> {
   _links: { next?: { href: string } };
 }
 
-const PAGE_SIZE = 100;
-const MAX_PAGES = 10;
+const PAGE_SIZE = 200;
+const MAX_PAGES = 5;
 
 function identify(type?: string, code?: string, issuer?: string): string {
   return type === "native" ? "native" : `${code}:${issuer}`;
@@ -221,13 +233,51 @@ export async function verifyTransaction(
   }
 }
 
-/** Finds a payment for a request without knowing its hash, by reading the merchant's account. */
+/**
+ * Finds the payment of a request without knowing its hash.
+ *
+ * A payment from balances is found through the account it had to create, a loan through the
+ * settlement contract's record. The merchant's own history is read as well, to notice money sent
+ * for the same request some other way. The earliest payment is *the* payment and the rest are
+ * duplicates: ledger order is the same for everyone, so any number of servers asking at the same
+ * time get the same answer.
+ */
 export async function findPayment(
-  network: Pick<NetworkConfig, "horizonUrl" | "settlementContract">,
+  network: ReceiptNetwork,
   request: PaymentRequest,
-  since?: number,
 ): Promise<Verification> {
+  const once = await findOncePayment(network, request);
+  const known = once ? await verifyTransaction(network, request, once) : null;
+  const first = known?.status === "paid" ? known.receipt : null;
+
+  const since = first ? Date.parse(first.paidAt) / 1000 : request.expiresAt - MAX_LIFETIME;
+  const scan = await scanMerchant(network, request, since);
+  const hashes = new Set([...(first ? [first.hash] : []), ...scan.hashes]);
+  if (hashes.size === 0 && !scan.complete) {
+    const loan = await findLoan(network, request);
+    if (loan) hashes.add(loan);
+  }
+
+  const candidates = await Promise.all(
+    [...hashes].map((hash) =>
+      hash === first?.hash ? known! : verifyTransaction(network, request, hash),
+    ),
+  );
+  const [receipt, ...duplicates] = candidates.flatMap((candidate) =>
+    candidate.status === "paid" ? [candidate.receipt] : [],
+  );
+  if (!receipt) return { status: "not_found" };
+  return { status: "paid", receipt, ...(duplicates.length ? { duplicates } : {}) };
+}
+
+/** Transactions into the merchant's account that carry the request's id, oldest first. */
+async function scanMerchant(
+  network: ReceiptNetwork,
+  request: PaymentRequest,
+  since: number,
+): Promise<{ hashes: string[]; complete: boolean }> {
   const id = requestId(request);
+  const hashes = new Set<string>();
   let url: string | undefined =
     `${network.horizonUrl}/accounts/${request.to}/payments?order=desc&limit=${PAGE_SIZE}&join=transactions`;
   for (let page = 0; url && page < MAX_PAGES; page++) {
@@ -235,22 +285,32 @@ export async function findPayment(
     try {
       result = await getJson<Page<HorizonOperation>>(url);
     } catch (error) {
-      if (error instanceof HttpError && error.status === 404) return { status: "not_found" };
+      if (error instanceof HttpError && error.status === 404) return { hashes: [], complete: true };
       throw error;
     }
-    const records = result._embedded.records;
+    const { records } = result._embedded;
     for (const operation of records) {
-      const transaction = operation.transaction;
+      const { transaction } = operation;
       if (!transaction) continue;
-      if (memoHex(transaction) === id || carriesId(operation, id)) {
-        const verified = await verifyTransaction(network, request, transaction.hash);
-        if (verified.status === "paid") return verified;
-      }
+      if (memoHex(transaction) === id || carriesId(operation, id)) hashes.add(transaction.hash);
     }
     const oldest = records.at(-1)?.transaction?.created_at;
-    if (records.length < PAGE_SIZE) break;
-    if (since && oldest && Date.parse(oldest) / 1000 < since) break;
+    const reached = oldest !== undefined && Date.parse(oldest) / 1000 < since;
+    if (records.length < PAGE_SIZE || reached) {
+      return { hashes: [...hashes].reverse(), complete: true };
+    }
     url = result._links.next?.href;
   }
-  return { status: "not_found" };
+  return { hashes: [...hashes].reverse(), complete: false };
+}
+
+async function findLoan(network: ReceiptNetwork, request: PaymentRequest): Promise<string | null> {
+  const payer = await readContractPayer(network, "receipt", paymentArgument(network, request));
+  if (!payer) return null;
+  const operation = await findPayerOperation<HorizonOperation>(
+    network,
+    payer,
+    (item) => item.transaction_successful && carriesId(item, requestId(request)),
+  );
+  return operation?.transaction_hash ?? null;
 }

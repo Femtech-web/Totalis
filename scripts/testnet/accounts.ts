@@ -12,6 +12,7 @@ import {
 } from "@stellar/stellar-sdk";
 import { loadAccount, NETWORKS, submitClassic, type HorizonAccount } from "@totalis/core";
 import { Account } from "@stellar/stellar-sdk";
+import { faucetChannels } from "../../apps/web/server/demo-wallet";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SECRETS = resolve(root, ".secrets/testnet.json");
@@ -64,6 +65,19 @@ export async function send(
   const transaction = builder.build();
   transaction.sign(source, ...signers);
   return (await submitClassic(network, transaction, deadline)).hash;
+}
+
+/** Opens the faucet's helper accounts, so several visitors can be served in the same ledger. */
+export async function ensureChannels(faucet: Keypair): Promise<void> {
+  const channels = faucetChannels(faucet).map((key) => key.publicKey());
+  const existing = await Promise.all(channels.map((address) => loadAccount(network, address)));
+  const missing = channels.filter((_, index) => !existing[index]);
+  if (!missing.length) return;
+  await send(
+    faucet,
+    missing.map((destination) => Operation.createAccount({ destination, startingBalance: "20" })),
+  );
+  console.log(`Opened ${missing.length} faucet channels.`);
 }
 
 export function balanceOf(account: HorizonAccount, asset: Asset): number {

@@ -1,75 +1,75 @@
 {
   "network": "testnet",
-  "settlementContract": "CBRBRLUSJ5QGVPI74TYH3GJ26GQ4U7K2Z4Z2GKTBY3XJWK3HAZROHHZH",
+  "settlementContract": "CANOJ25XBHVVKQNLJ2I772KKWU4NKJBWOFGCF5CJHTA6G46RCBUVD2TM",
   "merchant": "GD4D6CGHHFEASKVYGJBLZUDSGGIDGXPCT3OORHW7PHOPJ27KC26XCGZH",
   "sponsor": "GDRBTFMJ5MEILJ3IGYPPPDYKJLCRZCW47NTUVHUDVXMZFKSFWIVGFUKK",
   "evidence": [
     {
       "scenario": "combined",
-      "ranAt": "2026-12-28T21:44:08.149Z",
+      "ranAt": "2026-12-29T00:59:04.112Z",
       "claim": "A payment that no single balance can fund completes by combining balances.",
       "passed": true,
       "request": {
         "version": 1,
         "network": "testnet",
         "to": "GD4D6CGHHFEASKVYGJBLZUDSGGIDGXPCT3OORHW7PHOPJ27KC26XCGZH",
-        "asset": "USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56",
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
         "amount": "10.0000000",
         "title": "Evidence: combined balances",
-        "reference": "b99650b0c383198a",
-        "expiresAt": 1798580652,
-        "nonce": "b99650b0c383198a"
+        "reference": "03b80351537d3a9c",
+        "expiresAt": 1798592347,
+        "nonce": "03b80351537d3a9c"
       },
-      "requestId": "87add586275800b9101e574693d406fb1370c9a1a7b1f18f313d4c7f6ad06f3a",
-      "payer": "GBAOORREJ7WX5G57Y2MDUVDJER2HEKM4LL6DXYAORPR6INU22QKWUPMW",
+      "requestId": "73d63c5fff0fbc16279055273ee1952fe1cc6511a47c60446d5f47cc3805c9b5",
+      "payer": "GCNNYAPLKW4TLX32FQJHLNAIFWGERNWDAJCRNSK4VIUVYZ7ZVUA566TC",
       "transactions": [
         {
-          "hash": "34c9b8a70c64af0638987de1d633b5eed32b142c2c85751506ffa585279d5d7a",
+          "hash": "82a1152e0aea75b529d31c619507c0547472f6f2a42f0fb53cbe2cc07514bf5a",
           "expect": "succeeds",
-          "note": "paid and submitted by the customer"
+          "note": "several balances, one transaction"
         }
       ],
       "payerBefore": {
         "EURC": "3.0000000",
         "USDC": "4.0000000",
-        "XLM": "38.5000000"
+        "XLM": "4.5791130"
       },
       "payerAfter": {
-        "EURC": "1.0929520",
+        "EURC": "1.1226164",
         "USDC": "0.0000000",
-        "XLM": "2.3643268"
+        "XLM": "2.0285061"
       },
       "facts": {
         "mostEachBalanceCouldDeliverAlone": {
-          "EURC": "3.1572306",
+          "EURC": "3.1591382",
           "USDC": "4.0000000",
-          "XLM": "3.9729333"
+          "XLM": "4.0032588"
         },
         "receipt": {
-          "requestId": "87add586275800b9101e574693d406fb1370c9a1a7b1f18f313d4c7f6ad06f3a",
-          "hash": "34c9b8a70c64af0638987de1d633b5eed32b142c2c85751506ffa585279d5d7a",
-          "ledger": 6494119,
-          "paidAt": "2026-12-28T21:44:16Z",
-          "payer": "GBAOORREJ7WX5G57Y2MDUVDJER2HEKM4LL6DXYAORPR6INU22QKWUPMW",
-          "feePaidBy": "GBAOORREJ7WX5G57Y2MDUVDJER2HEKM4LL6DXYAORPR6INU22QKWUPMW",
-          "feeCharged": "0.0000300",
+          "requestId": "73d63c5fff0fbc16279055273ee1952fe1cc6511a47c60446d5f47cc3805c9b5",
+          "hash": "82a1152e0aea75b529d31c619507c0547472f6f2a42f0fb53cbe2cc07514bf5a",
+          "ledger": 6496458,
+          "paidAt": "2026-12-29T00:59:11Z",
+          "payer": "GCNNYAPLKW4TLX32FQJHLNAIFWGERNWDAJCRNSK4VIUVYZ7ZVUA566TC",
+          "feePaidBy": "GDRBTFMJ5MEILJ3IGYPPPDYKJLCRZCW47NTUVHUDVXMZFKSFWIVGFUKK",
+          "feeCharged": "0.0000800",
           "method": "balances",
           "received": "10.0000000",
           "legs": [
             {
-              "asset": "USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56",
+              "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
               "spent": "4.0000000",
               "delivered": "4.0000000"
             },
             {
               "asset": "native",
-              "spent": "36.1356432",
-              "delivered": "3.9729333"
+              "spent": "2.5506069",
+              "delivered": "4.0032588"
             },
             {
               "asset": "EURC:GD62MB76JSQDT2ITDCYURZM4EXSCJTPIHRELJ4WWRX3RVWJPBYFYGVIU",
-              "spent": "1.9070480",
-              "delivered": "2.0270667"
+              "spent": "1.8773836",
+              "delivered": "1.9967412"
             }
           ],
           "locked": []
@@ -78,25 +78,25 @@
     },
     {
       "scenario": "atomicFailure",
-      "ranAt": "2026-12-28T21:44:08.150Z",
+      "ranAt": "2026-12-29T00:59:04.114Z",
       "claim": "When one conversion fails, the earlier ones are undone and no balance changes.",
       "passed": true,
       "request": {
         "version": 1,
         "network": "testnet",
         "to": "GD4D6CGHHFEASKVYGJBLZUDSGGIDGXPCT3OORHW7PHOPJ27KC26XCGZH",
-        "asset": "USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56",
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
         "amount": "10.0000000",
         "title": "Evidence: failed payment",
-        "reference": "9a3c7e2ac6482c5b",
-        "expiresAt": 1798580657,
-        "nonce": "9a3c7e2ac6482c5b"
+        "reference": "119da48f5cd777c1",
+        "expiresAt": 1798592352,
+        "nonce": "119da48f5cd777c1"
       },
-      "requestId": "c0ee309e073ff21816f783476449631e2aef501474de8c0bee2c2c24a332b65f",
-      "payer": "GBIPKBEW76N7G73WSXSDPTKSLYXPQUWVD7QKMJKNSSZ67CRUUARZXM7N",
+      "requestId": "471b17a3422c988a40390698b5c1df1759b5559243d75763669e862e89c777bb",
+      "payer": "GBTSSFM5D7TVMRPO5U3LG7LHBU3XYGOM3CWHUHEM3H7G3NZ23IXU4MPS",
       "transactions": [
         {
-          "hash": "1c7f3ddd657c9cd71e15728966fdd236d60ae9dcdd9b9009ef40687b98825042",
+          "hash": "6b7cc0b58c2e07835719e0c04bc8fc9d56af9366d04b5828d40674b17433c86f",
           "expect": "fails",
           "note": "all legs but the last were affordable; the sponsor paid the fee"
         }
@@ -104,12 +104,12 @@
       "payerBefore": {
         "EURC": "3.0000000",
         "USDC": "4.0000000",
-        "XLM": "38.5000000"
+        "XLM": "4.5791130"
       },
       "payerAfter": {
         "EURC": "3.0000000",
         "USDC": "4.0000000",
-        "XLM": "38.5000000"
+        "XLM": "4.5791130"
       },
       "facts": {
         "shownToCustomer": "price_moved: The price moved past the limit you approved. Nothing was exchanged or paid.",
@@ -118,32 +118,32 @@
     },
     {
       "scenario": "expiredQuote",
-      "ranAt": "2026-12-28T21:44:08.150Z",
+      "ranAt": "2026-12-29T00:59:04.114Z",
       "claim": "An expired quote is refused by our server and, without it, by Stellar itself.",
       "passed": true,
       "request": {
         "version": 1,
         "network": "testnet",
         "to": "GD4D6CGHHFEASKVYGJBLZUDSGGIDGXPCT3OORHW7PHOPJ27KC26XCGZH",
-        "asset": "USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56",
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
         "amount": "10.0000000",
         "title": "Evidence: expired quote",
-        "reference": "ca7267662a8acdf9",
-        "expiresAt": 1798580661,
-        "nonce": "ca7267662a8acdf9"
+        "reference": "a74f860b63f463fe",
+        "expiresAt": 1798592357,
+        "nonce": "a74f860b63f463fe"
       },
-      "requestId": "55b9786436f3c31c05bb7b9bc3661863cf5d939a30dee4094bdd93d28f3b7fa6",
-      "payer": "GAQ5CPHAGPZ2UCGYQCAG2HFMHH4FMN3J55C6E5VWOKOSO2X62EVEU6OH",
+      "requestId": "28bf54b2fdbc294f2a995cff9e9964af3018e44c7498cbeddf82471337538794",
+      "payer": "GBFLQUNVNJBTX6ATALF42FDC7EAG6VC73MZHATMLXS6P6FRNZLX5WEEK",
       "transactions": [],
       "payerBefore": {
         "EURC": "3.0000000",
         "USDC": "4.0000000",
-        "XLM": "38.5000000"
+        "XLM": "4.5798409"
       },
       "payerAfter": {
         "EURC": "3.0000000",
         "USDC": "4.0000000",
-        "XLM": "38.5000000"
+        "XLM": "4.5798409"
       },
       "facts": {
         "ourServer": "quote_expired",
@@ -152,25 +152,25 @@
     },
     {
       "scenario": "sponsored",
-      "ranAt": "2026-12-28T21:44:08.151Z",
+      "ranAt": "2026-12-29T00:59:04.114Z",
       "claim": "A customer with no spendable XLM can pay, because the fee is sponsored.",
       "passed": true,
       "request": {
         "version": 1,
         "network": "testnet",
         "to": "GD4D6CGHHFEASKVYGJBLZUDSGGIDGXPCT3OORHW7PHOPJ27KC26XCGZH",
-        "asset": "USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56",
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
         "amount": "7.0000000",
         "title": "Evidence: sponsored fee",
-        "reference": "bd38996f1cefca72",
-        "expiresAt": 1798580672,
-        "nonce": "bd38996f1cefca72"
+        "reference": "349f40b561406e9a",
+        "expiresAt": 1798592367,
+        "nonce": "349f40b561406e9a"
       },
-      "requestId": "dc4dc079973fec162000400547d957ca1fa260d7e917ccaea75d43b2c0f507ce",
-      "payer": "GD6J4WF7W4NQYCWZ6A7Q4PN5KIM6C64UMGBETWFXOY27SVJIGCYWYCGW",
+      "requestId": "a2932fe4568204ae3b968cd8f4b260baa26209587f1e7726d1629f9ae0929564",
+      "payer": "GB3Q7E3WENFKWIOYJESKZJYLSLIKVY5VA4NHSV2TVFBNBYO2SFFBBZV2",
       "transactions": [
         {
-          "hash": "f030aabaf6e7804ed79a9b57f6e1552150f312c5d7ba2d6b3ef0b956343e158c",
+          "hash": "3c24fea02600d11306a4f8a6bfcb6249ad0ad16b1e1c61eac231c96d3dacdd80",
           "expect": "succeeds",
           "note": "fee paid by the sponsor account"
         }
@@ -181,31 +181,31 @@
         "XLM": "2.0009900"
       },
       "payerAfter": {
-        "EURC": "0.1776243",
+        "EURC": "0.1793286",
         "USDC": "0.0000000",
         "XLM": "2.0009900"
       },
       "facts": {
         "spendableXlm": "0.0009900",
         "receipt": {
-          "requestId": "dc4dc079973fec162000400547d957ca1fa260d7e917ccaea75d43b2c0f507ce",
-          "hash": "f030aabaf6e7804ed79a9b57f6e1552150f312c5d7ba2d6b3ef0b956343e158c",
-          "ledger": 6494123,
-          "paidAt": "2026-12-28T21:44:36Z",
-          "payer": "GD6J4WF7W4NQYCWZ6A7Q4PN5KIM6C64UMGBETWFXOY27SVJIGCYWYCGW",
+          "requestId": "a2932fe4568204ae3b968cd8f4b260baa26209587f1e7726d1629f9ae0929564",
+          "hash": "3c24fea02600d11306a4f8a6bfcb6249ad0ad16b1e1c61eac231c96d3dacdd80",
+          "ledger": 6496462,
+          "paidAt": "2026-12-29T00:59:31Z",
+          "payer": "GB3Q7E3WENFKWIOYJESKZJYLSLIKVY5VA4NHSV2TVFBNBYO2SFFBBZV2",
           "feePaidBy": "GDRBTFMJ5MEILJ3IGYPPPDYKJLCRZCW47NTUVHUDVXMZFKSFWIVGFUKK",
-          "feeCharged": "0.0000300",
+          "feeCharged": "0.0000700",
           "method": "balances",
           "received": "7.0000000",
           "legs": [
             {
-              "asset": "USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56",
+              "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
               "spent": "4.0000000",
               "delivered": "4.0000000"
             },
             {
               "asset": "EURC:GD62MB76JSQDT2ITDCYURZM4EXSCJTPIHRELJ4WWRX3RVWJPBYFYGVIU",
-              "spent": "2.8223757",
+              "spent": "2.8206714",
               "delivered": "3.0000000"
             }
           ],
@@ -215,7 +215,7 @@
     },
     {
       "scenario": "credit",
-      "ranAt": "2026-12-28T21:44:08.151Z",
+      "ranAt": "2026-12-29T00:59:04.114Z",
       "claim": "A customer pays with their USDC plus a loan against XLM they keep, and cannot settle the same request twice.",
       "passed": true,
       "request": {
@@ -225,15 +225,15 @@
         "asset": "USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56",
         "amount": "10.0000000",
         "title": "Evidence: collateral-backed payment",
-        "reference": "2d972fe35b6c801c",
-        "expiresAt": 1798580671,
-        "nonce": "2d972fe35b6c801c"
+        "reference": "6739c2d3b1f68c86",
+        "expiresAt": 1798592367,
+        "nonce": "6739c2d3b1f68c86"
       },
-      "requestId": "a7b5666f0c66a6d48993c4ef79d1a4d37b592ba445c0e92292862eed31fa804e",
-      "payer": "GCD24M72MLNYKFJTVM6HP5GMYV3NY3LOIKIC3SC7UMD32EYR7BAJTW4X",
+      "requestId": "3e79ec8e300737636177d06ae7fd8fb737d4a844b3763d3d2dd521f643e27ab1",
+      "payer": "GATKCRSRVIBMANKADB6AFHKCUSBE2OPVJY6JJ3L6H6CK22XO3ZLD4KVA",
       "transactions": [
         {
-          "hash": "d968f220249870bfc3a179567368124b15f8b72514f1e1c69fc66a77ea893363",
+          "hash": "232f80c0e0339a309a5f1a07348097389cd6cec07e13dc5805548b4d2756ecee",
           "expect": "succeeds",
           "note": "one call to the settlement contract"
         }
@@ -260,13 +260,13 @@
         "debtAfter": "6.0000002",
         "secondAttempt": "already_paid",
         "receipt": {
-          "requestId": "a7b5666f0c66a6d48993c4ef79d1a4d37b592ba445c0e92292862eed31fa804e",
-          "hash": "d968f220249870bfc3a179567368124b15f8b72514f1e1c69fc66a77ea893363",
-          "ledger": 6494123,
-          "paidAt": "2026-12-28T21:44:36Z",
-          "payer": "GCD24M72MLNYKFJTVM6HP5GMYV3NY3LOIKIC3SC7UMD32EYR7BAJTW4X",
+          "requestId": "3e79ec8e300737636177d06ae7fd8fb737d4a844b3763d3d2dd521f643e27ab1",
+          "hash": "232f80c0e0339a309a5f1a07348097389cd6cec07e13dc5805548b4d2756ecee",
+          "ledger": 6496462,
+          "paidAt": "2026-12-29T00:59:31Z",
+          "payer": "GATKCRSRVIBMANKADB6AFHKCUSBE2OPVJY6JJ3L6H6CK22XO3ZLD4KVA",
           "feePaidBy": "GDRBTFMJ5MEILJ3IGYPPPDYKJLCRZCW47NTUVHUDVXMZFKSFWIVGFUKK",
-          "feeCharged": "0.2497568",
+          "feeCharged": "0.2649321",
           "method": "credit",
           "received": "10.0000000",
           "legs": [
@@ -292,7 +292,7 @@
     },
     {
       "scenario": "creditFailure",
-      "ranAt": "2026-12-28T21:44:08.151Z",
+      "ranAt": "2026-12-29T00:59:04.114Z",
       "claim": "A credit payment that fails leaves no loan, no locked collateral and no payment.",
       "passed": true,
       "request": {
@@ -302,15 +302,15 @@
         "asset": "USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56",
         "amount": "10.0000000",
         "title": "Evidence: failed credit payment",
-        "reference": "52d0d87d1214ee4d",
-        "expiresAt": 1798580676,
-        "nonce": "52d0d87d1214ee4d"
+        "reference": "8a495ba4c6cc2d94",
+        "expiresAt": 1798592372,
+        "nonce": "8a495ba4c6cc2d94"
       },
-      "requestId": "5721152828878af7a14cb8b619114a9b445cd2ffbdc29e0d9609dff73ac900b4",
-      "payer": "GCFCSBTXVEVVXPPEOVIWQBTKANZCVPNN2OWHG6PIRM2ABOJFHPXP2GRS",
+      "requestId": "a99dd14e938abd77b3509fb5f7cf651f24330aa9c9180664cbd960cd3bf723f6",
+      "payer": "GBGVYY2RSJ4LRFDY76OSRHXBW6ZLVK3SHMHRN4GT3KFYSYQS5VQ2WPW3",
       "transactions": [
         {
-          "hash": "8ba0f0b3a3a4201a6bdf7fb8482a914a975be34caa480915e78be8ad042f28f0",
+          "hash": "51de6c34b638635bfc7276abdfeddc2aea1c7132c1e16f19d0cf5751c13b62b0",
           "expect": "fails",
           "note": "the customer's USDC no longer covered their share"
         }
@@ -330,26 +330,310 @@
       }
     },
     {
-      "scenario": "claimAndSpend",
-      "ranAt": "2026-12-28T21:44:08.151Z",
-      "claim": "Money sent but not yet claimed is claimed and spent with one approval.",
+      "scenario": "paidTwice",
+      "ranAt": "2026-12-29T00:59:04.114Z",
+      "claim": "Two customers pay the same request in the same moment. The ledger takes one and returns the other whole.",
+      "passed": true,
+      "request": {
+        "version": 1,
+        "network": "testnet",
+        "to": "GD4D6CGHHFEASKVYGJBLZUDSGGIDGXPCT3OORHW7PHOPJ27KC26XCGZH",
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "amount": "10.0000000",
+        "title": "Evidence: paid twice at once",
+        "reference": "ce7c2ecb5582c169",
+        "expiresAt": 1798592382,
+        "nonce": "ce7c2ecb5582c169"
+      },
+      "requestId": "b1a6815db980d54741ae94f8b2edcd2d3b45819f83e795eba1367fede49f4f1f",
+      "payer": "GD4CNDNV5FSMKRLGTVG4VZ4VCMANVT6LOJX4P6IHIO4EKUZ7PXM462AS",
+      "transactions": [
+        {
+          "hash": "ecef3afdab441ea69f9716476679ddff93920c1ff9619022b33676ea9aef8747",
+          "expect": "succeeds",
+          "note": "the payment that counted"
+        },
+        {
+          "hash": "96f6e88585af84e18bf849385a2bd6ec8ae4563dd165ece5731f125dc196e139",
+          "expect": "fails",
+          "note": "the second payment, refused by Stellar itself",
+          "payer": "GAQ4GSR5FTQHLESMFZY4HTT6FXEEHGWPPEG4WRADWLJNJWGXCS6JXS47"
+        }
+      ],
+      "payerBefore": {
+        "EURC": "3.0000000",
+        "USDC": "4.0000000",
+        "XLM": "4.5805697"
+      },
+      "payerAfter": {
+        "EURC": "1.1269999",
+        "USDC": "0.0000000",
+        "XLM": "2.0255502"
+      },
+      "facts": {
+        "shownToSecondCustomer": "already_paid",
+        "secondCustomerUnchanged": true
+      }
+    },
+    {
+      "scenario": "borrowAfterPaid",
+      "ranAt": "2026-12-29T00:59:04.114Z",
+      "claim": "A request already paid from a balance cannot be paid again with a loan.",
       "passed": true,
       "request": {
         "version": 1,
         "network": "testnet",
         "to": "GD4D6CGHHFEASKVYGJBLZUDSGGIDGXPCT3OORHW7PHOPJ27KC26XCGZH",
         "asset": "USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56",
-        "amount": "10.0000000",
-        "title": "Evidence: claim and spend",
-        "reference": "990f3566017cb364",
-        "expiresAt": 1798580682,
-        "nonce": "990f3566017cb364"
+        "amount": "3.0000000",
+        "title": "Evidence: already paid from balance",
+        "reference": "1815954279ce1049",
+        "expiresAt": 1798592387,
+        "nonce": "1815954279ce1049"
       },
-      "requestId": "4eb5a79f0c24ed42d22dde012b92bf032ea3984c0b4445cf5cf27ce854d50bdb",
-      "payer": "GCU3HEGAAT7R3QVGXTLXV7ORTHPSTGV62FOCXWQKXJMXVSNDKLHU2RMX",
+      "requestId": "90db3f2edc5a31eb49da4e0d1fdfc0a23c1714608e3693382a40ca6efe74b644",
+      "payer": "GC3KAYD52WGHQ33FN2Y3HGYOZNFEAM4TUMZYRXNBPE5S4OGUURCESLUI",
       "transactions": [
         {
-          "hash": "f8115d517b8a852f2f750056ba1594586c6afed4b0039f68565b0daed080869f",
+          "hash": "78c95a57351d9a72ff2df4421ad71be841a8006782386c8e57e9595f326224dc",
+          "expect": "succeeds",
+          "note": "paid from balance"
+        }
+      ],
+      "payerBefore": {
+        "USDC": "4.0000000",
+        "XLM": "122.0000000"
+      },
+      "payerAfter": {
+        "USDC": "1.0000000",
+        "XLM": "122.0000000"
+      },
+      "facts": {
+        "settlementContractSays": "already_paid"
+      }
+    },
+    {
+      "scenario": "crossChain",
+      "ranAt": "2026-12-29T00:59:04.114Z",
+      "claim": "A customer pays with several Stellar balances and the merchant receives exact USDC on Base.",
+      "passed": true,
+      "request": {
+        "version": 1,
+        "network": "testnet",
+        "to": "eip155:84532:0xb28d37B0CaA4693430a31Ea147Ad230a9366F44B",
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "amount": "6.0000000",
+        "title": "Evidence: merchant paid on Base",
+        "reference": "493412cacfb5eb00",
+        "expiresAt": 1798592392,
+        "nonce": "493412cacfb5eb00"
+      },
+      "requestId": "55d99328f9dded2d5d817a257d2a1c0c1eaaab1d86a1d85cdeac475c731399be",
+      "payer": "GBFRQUBM7HPAVB26NYY36ZUCHXFIB2LBIHITOSS4P6GFT4UAM5QA47OO",
+      "transactions": [
+        {
+          "hash": "be31e406c36f79c3c363208e2e694cf2abb822f8999f3031e2b860f8ca36bcc2",
+          "expect": "succeeds",
+          "note": "converts to USDC",
+          "role": "prepares"
+        },
+        {
+          "hash": "ffad559d8df80df4f48ab8920940612db162b2565e5ed5ba1c3bd05d7fcdea04",
+          "expect": "succeeds",
+          "note": "burns it for Base",
+          "role": "departs"
+        }
+      ],
+      "remote": {
+        "chain": "Base Sepolia",
+        "hash": "0x22943fb0dad67cbe60d399fb308120ac742893e8a2338e87fd2c04240fbe1453",
+        "merchant": "0xb28d37B0CaA4693430a31Ea147Ad230a9366F44B",
+        "received": "6.0000000"
+      },
+      "payerBefore": {
+        "EURC": "3.0000000",
+        "USDC": "4.0000000",
+        "XLM": "4.5805698"
+      },
+      "payerAfter": {
+        "EURC": "3.0000000",
+        "USDC": "0.0000000",
+        "XLM": "3.2663981"
+      },
+      "facts": {
+        "stages": [
+          "departed",
+          "attested",
+          "settled"
+        ],
+        "secondsFromStellarToBase": 9,
+        "foundAgainWithoutAHash": "settled",
+        "secondAttempt": "already_paid",
+        "receipt": {
+          "stage": "settled",
+          "requestId": "55d99328f9dded2d5d817a257d2a1c0c1eaaab1d86a1d85cdeac475c731399be",
+          "payer": "GBFRQUBM7HPAVB26NYY36ZUCHXFIB2LBIHITOSS4P6GFT4UAM5QA47OO",
+          "source": {
+            "hash": "ffad559d8df80df4f48ab8920940612db162b2565e5ed5ba1c3bd05d7fcdea04",
+            "ledger": 6496468,
+            "at": "2026-12-29T01:00:01Z",
+            "burned": "6.0614700",
+            "deliveryFee": "0.0614700"
+          },
+          "message": {
+            "nonce": "0x0124571b46c8b8c575bcaa9c083bd802ae95c295000e4a3ebfc5275c9e50c226",
+            "body": "0x000000010000001b000000060124571b46c8b8c575bcaa9c083bd802ae95c295000e4a3ebfc5275c9e50c226da6f9ee0786c812344d82817ef19b648b4af120f8bd10bf658e6b99eacff24b80000000000000000000000008fe6b999dc680ccfdd5bf7eb0974218be2542daa0000000000000000000000000000000000000000000000000000000000000000000007d0000007d0000000015045cd5ec0729a768fd5ad02505852df4f028dce830e5ac52209ba48483b2f01000000000000000000000000b28d37b0caa4693430a31ea147ad230a9366f44b00000000000000000000000000000000000000000000000000000000005c7d9e4b18502cf9de0a875e6e31bf66823dca80e96141d1374a5c7f8c59f28067600e000000000000000000000000000000000000000000000000000000000000f01e000000000000000000000000000000000000000000000000000000000000f01e0000000000000000000000000000000000000000000000000000000000000000636374702d666f7277617264000000000000000000000000000000000000000055d99328f9dded2d5d817a257d2a1c0c1eaaab1d86a1d85cdeac475c731399be",
+            "attestation": "0xf64ca75a3a45eecfb7d747044a5393ee290e8f601d767d5b2696590dffd3a4ee16852171ec9c04f9456d2f0168a0690d43d749b91b0e6c8389f2657a55f48bfb1ce8d289648dedfc3ff214cefb4489e8b45b2eda61acec1135fd3b70caa76e199b4c94721427c529d4524ebf8497cb39f6bd8d610851fc1014f7ab5220aefcb7a61c"
+          },
+          "destination": {
+            "hash": "0x22943fb0dad67cbe60d399fb308120ac742893e8a2338e87fd2c04240fbe1453",
+            "block": 77920706,
+            "at": "2026-12-29T01:00:10.000Z",
+            "received": "6.0000000",
+            "final": false
+          }
+        }
+      }
+    },
+    {
+      "scenario": "cashOut",
+      "ranAt": "2026-12-29T00:59:04.114Z",
+      "claim": "SANDBOX: a merchant cashes out USDC through the Stellar test anchor, which reports the payout complete. No bank is paid.",
+      "passed": true,
+      "payer": "GCIGTHSAZVRXI6B4D23UVZDFZG6OTOOLIBDZLPBFOVVBKKVVYN62YEQW",
+      "transactions": [
+        {
+          "hash": "0d96846c3044f565dc56b18c7c1a9307e6f1276614b9e29ee9dc050d83fc8791",
+          "expect": "succeeds",
+          "note": "USDC sent to the provider with its memo",
+          "role": "cashes"
+        }
+      ],
+      "payout": {
+        "provider": "testanchor.stellar.org",
+        "sandbox": true,
+        "account": "GBN4NNCDGJO4XW4KQU3CBIESUJWFVBUZPOKUZHT7W7WRB7CWOA7BXVQF",
+        "memo": "8430222606798491048",
+        "memoType": "id",
+        "sent": "5"
+      },
+      "payerBefore": {
+        "USDC": "10.0000000",
+        "XLM": "3.0000000"
+      },
+      "payerAfter": {
+        "USDC": "5.0000000",
+        "XLM": "2.9999900"
+      },
+      "facts": {
+        "reportedByProvider": {
+          "id": "ff90c716-8202-4637-84f0-e7a9e477b2c8",
+          "stage": "completed",
+          "status": "completed",
+          "startedAt": "2026-12-29T00:59:59.584348Z",
+          "completedAt": "2026-12-29T01:00:07.694806Z",
+          "amountIn": "5.0000000",
+          "fee": "0.5",
+          "amountOut": "4.5",
+          "amountOutAsset": "iso4217:USD",
+          "payTo": {
+            "address": "GBN4NNCDGJO4XW4KQU3CBIESUJWFVBUZPOKUZHT7W7WRB7CWOA7BXVQF",
+            "memo": "8430222606798491048",
+            "memoType": "id"
+          },
+          "detailsUrl": null,
+          "message": "pending external transfer",
+          "matchedPayment": "0d96846c3044f565dc56b18c7c1a9307e6f1276614b9e29ee9dc050d83fc8791"
+        }
+      }
+    },
+    {
+      "scenario": "investment",
+      "ranAt": "2026-12-29T00:53:20.911Z",
+      "claim": "SANDBOX ASSET: a customer pays partly by selling some of a tokenized treasury, issued by Etherfuse's own sandbox, and keeps the rest.",
+      "passed": true,
+      "request": {
+        "version": 1,
+        "network": "testnet",
+        "to": "GD4D6CGHHFEASKVYGJBLZUDSGGIDGXPCT3OORHW7PHOPJ27KC26XCGZH",
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "amount": "10.0000000",
+        "title": "Evidence: part of an investment",
+        "reference": "51f22246ff1d3df2",
+        "expiresAt": 1798592012,
+        "nonce": "51f22246ff1d3df2"
+      },
+      "requestId": "0f2fcbaf606e784206e564df7db9da0609099ff55efc7c0cdccfeacab2ee8c83",
+      "payer": "GDPUOSK4CJVN6OWOE4KOWVEMOW2OCWQC2XIQ4Y6L5DZPRT5SCXUYP7HA",
+      "transactions": [
+        {
+          "hash": "f3f5af0a120fdb3d6f6d72dea909ef407735e00c27b9ac39cff8ffa2f847f8ba",
+          "expect": "succeeds",
+          "note": "sells part of the investment and pays, together"
+        }
+      ],
+      "payerBefore": {
+        "TESOURO": "5.0000000",
+        "USDC": "8.0000000",
+        "XLM": "3.0000000"
+      },
+      "payerAfter": {
+        "TESOURO": "0.7086813",
+        "USDC": "0.0000000",
+        "XLM": "3.0000000"
+      },
+      "facts": {
+        "soldWithoutConsent": false,
+        "mostWithoutSelling": "9.5546680",
+        "investment": "TESOURO:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",
+        "investmentSource": "Bought on testnet's public market. Test money, backed by nothing.",
+        "receipt": {
+          "requestId": "0f2fcbaf606e784206e564df7db9da0609099ff55efc7c0cdccfeacab2ee8c83",
+          "hash": "f3f5af0a120fdb3d6f6d72dea909ef407735e00c27b9ac39cff8ffa2f847f8ba",
+          "ledger": 6496391,
+          "paidAt": "2026-12-29T00:53:36Z",
+          "payer": "GDPUOSK4CJVN6OWOE4KOWVEMOW2OCWQC2XIQ4Y6L5DZPRT5SCXUYP7HA",
+          "feePaidBy": "GDRBTFMJ5MEILJ3IGYPPPDYKJLCRZCW47NTUVHUDVXMZFKSFWIVGFUKK",
+          "feeCharged": "0.0000700",
+          "method": "balances",
+          "received": "10.0000000",
+          "legs": [
+            {
+              "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+              "spent": "8.0000000",
+              "delivered": "8.0000000"
+            },
+            {
+              "asset": "TESOURO:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",
+              "spent": "4.2913187",
+              "delivered": "2.0000000"
+            }
+          ],
+          "locked": []
+        }
+      }
+    },
+    {
+      "scenario": "claimAndSpend",
+      "ranAt": "2026-12-29T00:59:04.114Z",
+      "claim": "Money sent but not yet claimed is claimed and spent with one approval.",
+      "passed": true,
+      "request": {
+        "version": 1,
+        "network": "testnet",
+        "to": "GD4D6CGHHFEASKVYGJBLZUDSGGIDGXPCT3OORHW7PHOPJ27KC26XCGZH",
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "amount": "10.0000000",
+        "title": "Evidence: claim and spend",
+        "reference": "5d8cd6bdb01c4937",
+        "expiresAt": 1798592402,
+        "nonce": "5d8cd6bdb01c4937"
+      },
+      "requestId": "b0a47791caa338c564f4e65ab514cc1089469a082d7a7280bb0005b06d937e88",
+      "payer": "GCVU4LCRY3UE2HDGXLENJASNYJTN3JXJUOZPQSDC3J4OFCLATOQFHVJV",
+      "transactions": [
+        {
+          "hash": "c57a754b5d5fe8e897de24cd2156c715e3fc5a589036baee0e35da0bba7d0689",
           "expect": "succeeds",
           "note": "claim and payment in one transaction"
         }
@@ -365,23 +649,23 @@
       "facts": {
         "claimed": [
           {
-            "id": "000000003cc555497fd3867f5b9146e8ec3c84582e5eeaf5285304e2d4f9509b5c8ea20f",
+            "id": "00000000ac86d05ace01e434b57de79afd9b14480b24b83c53a7dd5c7d5638ecfb01318c",
             "amount": "8.0000000"
           }
         ],
         "receipt": {
-          "requestId": "4eb5a79f0c24ed42d22dde012b92bf032ea3984c0b4445cf5cf27ce854d50bdb",
-          "hash": "f8115d517b8a852f2f750056ba1594586c6afed4b0039f68565b0daed080869f",
-          "ledger": 6494125,
-          "paidAt": "2026-12-28T21:44:46Z",
-          "payer": "GCU3HEGAAT7R3QVGXTLXV7ORTHPSTGV62FOCXWQKXJMXVSNDKLHU2RMX",
+          "requestId": "b0a47791caa338c564f4e65ab514cc1089469a082d7a7280bb0005b06d937e88",
+          "hash": "c57a754b5d5fe8e897de24cd2156c715e3fc5a589036baee0e35da0bba7d0689",
+          "ledger": 6496469,
+          "paidAt": "2026-12-29T01:00:06Z",
+          "payer": "GCVU4LCRY3UE2HDGXLENJASNYJTN3JXJUOZPQSDC3J4OFCLATOQFHVJV",
           "feePaidBy": "GDRBTFMJ5MEILJ3IGYPPPDYKJLCRZCW47NTUVHUDVXMZFKSFWIVGFUKK",
-          "feeCharged": "0.0000300",
+          "feeCharged": "0.0000700",
           "method": "balances",
           "received": "10.0000000",
           "legs": [
             {
-              "asset": "USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56",
+              "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
               "spent": "10.0000000",
               "delivered": "10.0000000"
             }
@@ -392,26 +676,26 @@
     },
     {
       "scenario": "storefront",
-      "ranAt": "2026-12-28T21:44:08.151Z",
+      "ranAt": "2026-12-29T00:59:04.114Z",
       "claim": "A separate shop sells a print, confirms it on its own server and resists cheating.",
       "passed": true,
       "request": {
         "version": 1,
         "network": "testnet",
         "to": "GD4D6CGHHFEASKVYGJBLZUDSGGIDGXPCT3OORHW7PHOPJ27KC26XCGZH",
-        "asset": "USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56",
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
         "amount": "11.0000000",
         "title": "Signal Room. Edition of 40, A2",
-        "reference": "HPR-signal-696429",
-        "expiresAt": 1798497848,
-        "nonce": "aa6954637a9b805d",
+        "reference": "HPR-signal-461663",
+        "expiresAt": 1798509544,
+        "nonce": "86e64d65f9fa9716",
         "merchantName": "Halden Print Room"
       },
-      "requestId": "544267fd36a24301b1cbaf649e2d06b20b86df0174fbad0e64d546a4bb7de5b7",
-      "payer": "GCETTOL6ZSVVDPINYHJ7XEHIIYXP3ZS2UJGHBUOBBOKDWKRSSYBKGW6R",
+      "requestId": "b015fb59ea9803c342a89604bc2332c5fad17e4906c21965d46ac138bdd86e50",
+      "payer": "GB3XJUYKGA6XLO5QUSMOWCU3BD5ISJPUFCTPMZYVRIK4XWKPWOQR7IQ5",
       "transactions": [
         {
-          "hash": "df2df602d19f217ee5cfc331299fc1d2154524171fc20e48a49319989163edfc",
+          "hash": "c261bddd4c18efa58468bacefb815d670754b471cb94afc66e17fe410c5062bf",
           "expect": "succeeds",
           "note": "bought through the example storefront"
         }
@@ -419,19 +703,19 @@
       "payerBefore": {
         "EURC": "3.0000000",
         "USDC": "4.0000000",
-        "XLM": "38.5000000"
+        "XLM": "4.5805699"
       },
       "payerAfter": {
-        "EURC": "0.1524674",
+        "EURC": "0.1867761",
         "USDC": "0.0000000",
-        "XLM": "2.3613862"
+        "XLM": "2.0255502"
       },
       "facts": {
-        "order": "HPR-signal-696429",
+        "order": "HPR-signal-461663",
         "shopSays": {
           "status": "paid",
           "received": "11.0000000",
-          "hash": "df2df602d19f217ee5cfc331299fc1d2154524171fc20e48a49319989163edfc"
+          "hash": "c261bddd4c18efa58468bacefb815d670754b471cb94afc66e17fe410c5062bf"
         },
         "payingTwice": "already_paid",
         "usingACheaperOrdersToken": "This payment does not match the order it was presented for."

@@ -42,10 +42,26 @@ One classic transaction, signed once:
 - `payment` for the merchant's own asset
 - `pathPaymentStrictReceive` for each conversion, sent directly to the merchant
 - `claimClaimableBalance` first, when unclaimed money is needed
+- four operations that create the request's marker account, described below
 
 Each conversion states the exact amount the merchant receives and the most it may cost, 1% above the
 quote. The transaction is valid for 180 seconds. Stellar applies all of its operations or none, so no
 contract is needed and there is no partial state to clean up.
+
+Investments are left out of the plan until the customer agrees to sell them.
+
+## Paid once
+
+Classic Stellar has no "only if this was not paid before". It does refuse to create an account that
+already exists. So every payment also creates an account whose key is derived from the request id. A
+second payment of the same request fails at that step and takes its conversions with it.
+
+Anyone can derive that key, so the account is locked as it is created: its own key is removed and the
+sponsor becomes its only signer. The sponsor pays its 1.5 XLM reserve and gets it back after the request
+expires, by closing the account with `pnpm testnet:maintain`.
+
+It is also an index. The payment's transaction is the marker's first, so a merchant with thousands of
+later payments can still find it in one lookup.
 
 ## Settling with credit
 
@@ -64,13 +80,45 @@ The loan is planned to leave a health factor of 1.6, where Blend liquidates belo
 selected for the customer. They see the rate, the collateral, the total owed and the price drop that
 would put them at risk, and tick a separate consent.
 
+## Settling on Base
+
+`settle_remote` in the same contract takes the payer's USDC and burns it through Circle's CCTP, naming the
+merchant's Base address, the exact amount and the request id. Circle signs for the burn and delivers it.
+
+A contract call cannot sit beside conversions, so a customer without enough USDC makes two transactions:
+convert into their own account, then send. The first one leaves them holding USDC, so stopping there
+loses nothing, and the same link continues from that point.
+
+The payment has its own stages, and only the last one means the merchant was paid:
+
+```
+departed      burned on Stellar
+attested      signed by Circle, being delivered
+undelivered   signed, but not delivered. Anyone can deliver it, only to the merchant
+settled       minted to the merchant, read from Base itself
+```
+
+`verifyPayment` reports the first three as `in_transit`.
+
 ## Paying the network fee
 
-The submit route wraps the signed payment in a fee bump. Before it does, it checks that the
-transaction pays this merchant exactly this amount, for this request, from its signer, expires soon and
-contains nothing else. It then reads the result back from the ledger before calling it paid.
+The submit route wraps the signed payment in a fee bump. Before it does, it checks that the transaction
+pays this merchant exactly this amount, for this request, from its signer, expires soon and contains
+nothing else. It then reads the result back from the ledger before calling it paid.
 
-The sponsor key can spend its own XLM on fees. It cannot change or redirect a payment.
+The sponsor key can spend its own XLM on fees and marker reserves. It cannot change or redirect a
+payment.
+
+What it may spend is limited per day, per wallet and in total. Those limits are computed from the
+sponsor's own history on the ledger, so they survive restarts and hold across servers without a
+database. A note on the sponsor's account stops every server at once.
+
+## Networks
+
+Testnet and mainnet have separate asset lists, addresses, keys and limits. A request names its network
+and the name is part of its id. Mainnet refuses payments unless an operator turns on a pilot, lists the
+accounts and supplies a separate key. It then allows 5 USDC at most, from balances only. The contract is
+not deployed there.
 
 ## When something goes wrong
 
@@ -82,6 +130,8 @@ The sponsor key can spend its own XLM on fees. It cannot change or redirect a pa
 | Pool refuses the loan             | Found in simulation, before the customer signs                       |
 | Connection drops after approval   | The page asks the ledger until the time limit makes the answer final |
 | Merchant cannot receive the asset | Shown before a wallet is connected                                   |
+| Circle is slow to deliver         | Shown as on its way, never as paid. Can be finished by hand          |
+| Payments are paused               | The checkout says so before anyone signs                             |
 
 The connection case relies on a property of Stellar: a transaction cannot be included after its time
 limit. Reading the ledger after that moment is a certain answer, so nobody is asked to pay twice.

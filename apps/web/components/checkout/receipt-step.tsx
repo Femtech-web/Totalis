@@ -8,7 +8,9 @@ import {
 } from "@totalis/core";
 import { dateTime, exactMoney, shortAddress } from "@/lib/format";
 import { Disclosure, Facts } from "../ui/disclosure";
+import { External } from "../ui/external";
 import { FundBar } from "../ui/fund-bar";
+import { ReturnButton } from "./return-button";
 
 export function ReceiptStep({
   request,
@@ -25,7 +27,6 @@ export function ReceiptStep({
     .filter((leg) => leg.asset === "credit")
     .reduce((sum, leg) => sum + parseAmount(leg.delivered), 0n);
   const sponsored = receipt.feePaidBy !== receipt.payer;
-  const back = returnAddress(request, receipt);
 
   return (
     <div>
@@ -70,14 +71,12 @@ export function ReceiptStep({
             {
               label: "Transaction",
               value: (
-                <a
+                <External
                   href={`${network.explorerUrl}/tx/${receipt.hash}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-mono text-[13px] text-blue underline decoration-mist underline-offset-4 hover:decoration-blue"
+                  className="font-mono text-[13px]"
                 >
                   {shortAddress(receipt.hash)} ↗
-                </a>
+                </External>
               ),
             },
           ]}
@@ -87,26 +86,10 @@ export function ReceiptStep({
         <p className="mt-5 text-[14px] text-graphite">
           You owe Blend {formatAmount(borrowed)} {assetCode(request.asset)} plus interest. Your
           collateral unlocks when you repay it in{" "}
-          <a
-            href="https://testnet.blend.capital"
-            target="_blank"
-            rel="noreferrer"
-            className="text-blue underline decoration-mist underline-offset-4 hover:decoration-blue"
-          >
-            Blend
-          </a>
-          .
+          <External href="https://testnet.blend.capital">Blend</External>.
         </p>
       )}
-      {(back || opener) && (
-        <button
-          type="button"
-          onClick={() => (opener && window.opener ? window.close() : (location.href = back!))}
-          className="mt-7 flex min-h-12 w-full items-center justify-between border border-ink bg-ink px-5 text-white transition-colors hover:bg-graphite"
-        >
-          Return to {request.merchantName ?? "the shop"} <span aria-hidden="true">→</span>
-        </button>
-      )}
+      <ReturnButton request={request} hash={receipt.hash} opener={opener} />
       <Disclosure summary="Check this receipt yourself" className="mt-3">
         <p className="text-[14px] text-slate">
           This page read the result from Stellar, not from our records. We keep none. The
@@ -117,11 +100,4 @@ export function ReceiptStep({
       </Disclosure>
     </div>
   );
-}
-
-function returnAddress(request: PaymentRequest, receipt: PaymentReceipt): string | null {
-  if (!request.returnUrl) return null;
-  const url = new URL(request.returnUrl);
-  url.searchParams.set("totalis_tx", receipt.hash);
-  return url.toString();
 }

@@ -11,6 +11,10 @@ const config: NextConfig = {
   transpilePackages: ["@totalis/core"],
   poweredByHeader: false,
   agentRules: false,
+  redirects: async () => [
+    { source: "/create", destination: "/app", permanent: true },
+    { source: "/check", destination: "/app/power", permanent: true },
+  ],
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
 };
 

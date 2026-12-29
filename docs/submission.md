@@ -6,20 +6,22 @@ Totalis
 
 ## One line
 
-Pay with the value you already own: one exact Stellar payment from whatever balances a customer holds.
+Pay with the value you already own: checkout for Stellar that turns whatever a customer holds into the
+exact amount a merchant asked for.
 
 ## Description
 
-Many people on Stellar can afford a purchase but do not hold the currency the merchant wants. They
-have to stop, exchange something, and come back.
+Many people on Stellar can afford a purchase but do not hold the currency the merchant wants. They have
+to stop, exchange something, and come back.
 
 Totalis is a checkout that does it in one approval. It reads the customer's balances, works out what
-each is really worth right now, and builds a single Stellar transaction that delivers the exact amount
-to the merchant. If any part fails, nothing moves. Customers who would rather keep an asset can choose
-to borrow the gap from Blend instead, with every term shown first.
+each is really worth right now, and builds a single Stellar transaction that delivers the exact amount to
+the merchant. If any part fails, nothing moves. Customers can agree to sell part of a tokenized
+investment, or keep an asset and borrow the gap from Blend, with every term shown first. Merchants can be
+paid on Stellar, or in USDC on Base.
 
-Merchants install one package. They create a payment, open the checkout and confirm the result by
-reading Stellar. There is no account to open with us and we never hold money.
+Merchants install one package. They create a payment, open the checkout and confirm the result by reading
+the ledger. There is no account to open with us and we never hold money.
 
 ## Why it matters
 
@@ -32,25 +34,33 @@ repository.
 
 - Several `pathPaymentStrictReceive` operations in one transaction, each paying the merchant directly
 - Order books and liquidity pools, priced locally so shared depth is never counted twice
-- Fee bumps, so a customer with no spendable XLM can still pay
+- An account created once per request, so the ledger itself refuses a second payment
+- Fee bumps and sponsored reserves, so a customer with no spendable XLM can still pay
 - Claimable balances, claimed and spent in the same transaction
-- A Soroban contract that joins the customer's balance and a Blend loan in one atomic call
-- Memo hashes that tie each payment to the exact request it settles
+- A Soroban contract that joins the customer's balance and a Blend loan in one atomic call, and sends USDC
+  to Base through Circle's CCTP
+- SEP-10 and SEP-24, to cash out through an anchor
+- Tokenized treasuries, matched by issuer and sold only with consent
 
 ## What to try
 
 1. Open the home page and choose "Money split across currencies". Pay. About ten seconds.
 2. Choose "XLM you would rather keep" and compare paying with borrowing.
-3. Buy a print from the separate shop.
-4. Open the receipt's transaction and see each balance pay the merchant.
+3. Choose "A shop that wants its money on Base" and watch it arrive. About twenty seconds.
+4. Buy a print from the separate shop.
+5. Switch to Mainnet at the top and open Assets, to see which real investments could pay right now.
 
 ## Status
 
-Working on testnet. The contract is not audited. Limits are listed in `docs/limitations.md`.
+Working on testnet, with thirteen scenarios recorded and checked independently. Mainnet is read only. The
+cash out is a provider's sandbox and pays no bank. The contract is not audited. Limits are listed in
+`docs/limitations.md`.
 
-## Links to fill in
+## Links
 
-- Checkout:
-- Shop:
-- Repository:
+- Checkout: https://totalis-checkout.vercel.app
+- Shop: https://totalis-storefront.vercel.app
+- Documentation: https://totalis-checkout.vercel.app/docs
+- Repository: https://github.com/Femtech-web/Totalis
+- Package: https://www.npmjs.com/package/@totalis/checkout
 - Video:

@@ -33,7 +33,7 @@ export function FundBar({
     <div
       role="img"
       aria-label={segments.length ? `Funded by ${label}` : "Not funded yet"}
-      className={`flex w-full gap-px border border-steel bg-white p-1 ${height}`}
+      className={`flex w-full gap-px border border-steel bg-surface p-1 ${height}`}
     >
       {segments.map((segment, index) => (
         <span

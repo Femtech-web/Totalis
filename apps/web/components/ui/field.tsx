@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
 
 const CONTROL =
-  "min-h-12 w-full min-w-0 border border-mist bg-white px-3.5 py-3 text-[16px] text-ink placeholder:text-steel focus-visible:outline-offset-0";
+  "min-h-12 w-full min-w-0 border border-mist bg-surface px-3.5 py-3 text-[16px] text-ink placeholder:text-slate focus-visible:outline-offset-0";
 
 export function Field({
   label,

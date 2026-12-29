@@ -3,7 +3,7 @@ node_modules
 dist
 target
 pnpm-lock.yaml
-docs/evidence/*.json
+docs/evidence
 analysis/results
 next-env.d.ts
 apps/web/public

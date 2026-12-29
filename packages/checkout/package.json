@@ -1,7 +1,24 @@
 {
   "name": "@totalis/checkout",
   "version": "0.1.0",
-  "description": "Accept exact payments on Stellar from whatever balances your customer holds.",
+  "description": "Accept exact payments on Stellar from whatever your customer holds.",
+  "keywords": [
+    "stellar",
+    "payments",
+    "checkout",
+    "usdc",
+    "soroban",
+    "stablecoin"
+  ],
+  "homepage": "https://totalis-checkout.vercel.app/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Femtech-web/Totalis.git",
+    "directory": "packages/checkout"
+  },
+  "bugs": {
+    "url": "https://github.com/Femtech-web/Totalis/issues"
+  },
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -15,23 +32,26 @@
       "import": "./dist/browser.js"
     }
   },
+  "types": "./dist/index.d.ts",
   "files": [
-    "dist",
-    "README.md"
+    "dist"
   ],
   "engines": {
     "node": ">=22"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsup",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "prepublishOnly": "pnpm build"
   },
   "dependencies": {
     "@noble/hashes": "1.8.0",
     "@stellar/stellar-sdk": "17.4.0"
   },
   "devDependencies": {
-    "@totalis/core": "workspace:*",
     "tsup": "^8.5.0",
     "typescript": "5.9.3"
   }

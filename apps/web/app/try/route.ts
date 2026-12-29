@@ -1,19 +1,29 @@
 import { redirect } from "next/navigation";
-import { createRequest, encodeRequest, NETWORKS } from "@totalis/core";
+import {
+  BLEND_TESTNET_USDC,
+  createRequest,
+  encodeRequest,
+  NETWORKS,
+  remoteAccount,
+} from "@totalis/core";
 import deployment from "@totalis/core/testnet.json" with { type: "json" };
 import { isDemoProfile } from "@/server/demo-wallet";
 
 export const dynamic = "force-dynamic";
 
-/** Opens a fresh 10 USDC request with a stocked practice wallet. */
+const { circleUsdc, bridge } = NETWORKS.testnet;
+
+/** Opens a fresh request with a stocked practice wallet. `to=base` pays the shop on Base. */
 export function GET(incoming: Request): never {
-  const wanted = new URL(incoming.url).searchParams.get("wallet");
+  const query = new URL(incoming.url).searchParams;
+  const wanted = query.get("wallet");
   const profile = isDemoProfile(wanted) ? wanted : "split";
+  const across = query.get("to") === "base";
   const request = createRequest({
     network: "testnet",
-    to: deployment.merchant,
-    asset: NETWORKS.testnet.assets[1]!.id,
-    amount: "10",
+    to: across ? remoteAccount(bridge.chains[0]!, deployment.baseMerchant) : deployment.merchant,
+    asset: profile === "credit" && !across ? BLEND_TESTNET_USDC : circleUsdc,
+    amount: across ? "8" : "10",
     title: "One A3 risograph print",
     reference: `HPR-${Math.floor(1_000 + Math.random() * 9_000)}`,
     merchantName: "Halden Print Room",

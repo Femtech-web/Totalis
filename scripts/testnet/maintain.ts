@@ -4,9 +4,15 @@
  *
  *   pnpm testnet:maintain
  */
-import { Asset } from "@stellar/stellar-sdk";
-import { toSdkAsset } from "@totalis/core";
-import { balanceOf, ensureFunded, loadKeys, network } from "./accounts";
+import { Asset, Operation } from "@stellar/stellar-sdk";
+import {
+  BLEND_TESTNET_USDC,
+  getJson,
+  onceUntil,
+  toSdkAsset,
+  type HorizonAccount,
+} from "@totalis/core";
+import { balanceOf, ensureChannels, ensureFunded, loadKeys, network, send } from "./accounts";
 import { refreshMarket } from "./market";
 
 /** What one practice wallet takes from the faucet, rounded up. */
@@ -14,7 +20,42 @@ const PER_WALLET = { XLM: 130, USDC: 12, EURC: 3 };
 
 const keys = loadKeys();
 const [, usdc, euro] = network.assets.map(({ id }) => id);
-await refreshMarket(keys.maker, euro!, usdc!);
+await refreshMarket(keys.maker, { usdc: usdc!, euro: euro!, blendUsdc: BLEND_TESTNET_USDC });
+await ensureChannels(keys.faucet);
+await releaseSettledRequests();
+
+/**
+ * Each payment leaves an account behind that stops the request being paid twice. Once the request
+ * has expired nothing can pay it any more, so the account is closed and its 1.5 XLM reserve
+ * returns to the sponsor.
+ */
+async function releaseSettledRequests(): Promise<void> {
+  const address = keys.sponsor.publicKey();
+  const GRACE_SECONDS = 600;
+  const PAGE = 100;
+  let released = 0;
+  let url: string | undefined = `${network.horizonUrl}/accounts?sponsor=${address}&limit=${PAGE}`;
+  while (url) {
+    const page: {
+      _embedded: { records: HorizonAccount[] };
+      _links: { next?: { href: string } };
+    } = await getJson(url);
+    const { records } = page._embedded;
+    const over = records.filter(({ home_domain }) => {
+      const until = onceUntil(home_domain);
+      return until !== null && until + GRACE_SECONDS < Date.now() / 1000;
+    });
+    if (over.length) {
+      await send(
+        keys.sponsor,
+        over.map(({ id }) => Operation.accountMerge({ source: id, destination: address })),
+      );
+    }
+    released += over.length;
+    url = records.length === PAGE ? page._links.next?.href : undefined;
+  }
+  if (released) console.log(`Released ${released} settled requests.`);
+}
 
 const [faucet, sponsor] = await Promise.all([
   ensureFunded(keys.faucet.publicKey()),

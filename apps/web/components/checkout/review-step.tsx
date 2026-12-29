@@ -1,16 +1,23 @@
 import {
   assetCode,
   formatAmount,
+  isRemoteQuote,
   ONE,
+  placesFor,
+  roundTogether,
   type CreditPlan,
   type PaymentPlan,
   type PaymentRequest,
   type PricedHolding,
   type Quote,
+  type RemoteDestination,
+  type RemoteQuote,
 } from "@totalis/core";
 import type { Checkout } from "@/hooks/use-checkout";
-import { approximate, money, percent } from "@/lib/format";
+import { isInvestment } from "@/lib/assets";
+import { approximate, fullMoney, money, percent } from "@/lib/format";
 import { Button } from "../ui/button";
+import { ClosedNotice } from "./closed-notice";
 import { Disclosure, Facts } from "../ui/disclosure";
 import { FundBar, toneClass, type FundSegment } from "../ui/fund-bar";
 import { Notice } from "../ui/notice";
@@ -18,7 +25,7 @@ import { Notice } from "../ui/notice";
 const number = (amount: bigint) => Number(amount) / Number(ONE);
 
 export function ReviewStep({ checkout, request }: { checkout: Checkout; request: PaymentRequest }) {
-  const { quote, credit, method, error, excluded } = checkout;
+  const { quote, credit, method, error, excluded, remote, needsSale, service } = checkout;
   if (!quote) return null;
 
   const plan = quote.result.ok ? quote.result.plan : null;
@@ -30,6 +37,8 @@ export function ReviewStep({ checkout, request }: { checkout: Checkout; request:
     : plan
       ? planSegments(plan, tones)
       : reachableSegments(quote, tones);
+  const across = isRemoteQuote(quote) ? quote : null;
+  const converting = across?.approvals === 2;
   const ready = borrowing ? checkout.consent : plan !== null;
   const symbol = assetCode(request.asset);
 
@@ -44,12 +53,19 @@ export function ReviewStep({ checkout, request }: { checkout: Checkout; request:
 
       {!plan && !borrowing && (
         <div className="mt-5">
-          <Notice title={`This wallet can cover ${money(quote.reachable, request.asset)}`}>
-            {loan
-              ? "You can add money to it, or borrow the difference below."
-              : excluded.size > 0
-                ? "Allow one of the balances you turned off, or pay from another wallet."
-                : "Add money to it, or pay from another wallet."}
+          <Notice
+            title={`This wallet can cover ${money(
+              roundTogether([quote.reachable, quote.amount - quote.reachable])[0]!,
+              request.asset,
+            )}`}
+          >
+            {needsSale
+              ? "Selling part of an investment would cover the rest. That is off until you allow it below."
+              : loan
+                ? "You can add money to it, or borrow the difference below."
+                : excluded.size > 0
+                  ? "Allow one of the balances you turned off, or pay from another wallet."
+                  : "Add money to it, or pay from another wallet."}
           </Notice>
         </div>
       )}
@@ -61,6 +77,7 @@ export function ReviewStep({ checkout, request }: { checkout: Checkout; request:
       ) : (
         <Holdings checkout={checkout} quote={quote} plan={plan} tones={tones} />
       )}
+      {across && remote && plan && <AcrossTerms quote={across} remote={remote} request={request} />}
 
       {error && (
         <div className="mt-6">
@@ -68,20 +85,34 @@ export function ReviewStep({ checkout, request }: { checkout: Checkout; request:
         </div>
       )}
 
-      <Button
-        tone="primary"
-        mark="→"
-        className="mt-7 min-h-14 w-full text-[17px]"
-        disabled={!ready}
-        onClick={() => void checkout.pay()}
-      >
-        {borrowing
-          ? `Borrow ${formatAmount(loan.borrow)} and pay ${formatAmount(quote.amount)} ${symbol}`
-          : `Pay ${formatAmount(quote.amount)} ${symbol}`}
-      </Button>
-      <p className="mt-3 text-[13px] text-slate">
-        Either all of it goes through or none of it does. The network fee is covered for you.
-      </p>
+      {service?.closed ? (
+        <div className="mt-7">
+          <ClosedNotice service={service} />
+        </div>
+      ) : (
+        <>
+          <Button
+            tone="primary"
+            mark="→"
+            className="mt-7 min-h-14 w-full text-[17px]"
+            disabled={!ready}
+            onClick={() => void checkout.pay()}
+          >
+            {borrowing
+              ? `Borrow ${formatAmount(loan.borrow)} and pay ${formatAmount(checkout.amount)} ${symbol}`
+              : converting
+                ? `Approve 1 of 2: convert to ${symbol}`
+                : `Pay ${fullMoney(checkout.amount, request.asset)}${remote ? ` on ${remote.chain.name}` : ""}`}
+          </Button>
+          <p className="mt-3 text-[13px] text-slate">
+            {across
+              ? converting
+                ? "Two approvals, because Stellar cannot convert and leave for another chain at once. If you stop after the first, the USDC stays in your wallet."
+                : "You hold enough USDC, so one approval pays. Stellar's network fee is covered for you."
+              : "Either all of it goes through or none of it does. The network fee is covered for you."}
+          </p>
+        </>
+      )}
       {!borrowing && plan && <PlanDetails plan={plan} checkout={checkout} />}
     </div>
   );
@@ -96,8 +127,8 @@ function headline(
 ): string {
   if (borrowing && loan) return `Borrow ${formatAmount(loan.borrow)} ${symbol} for the rest`;
   if (!plan) {
-    const short = quote.amount - quote.reachable;
-    return `You are ${formatAmount(short > 0n ? short : 0n)} ${symbol} short`;
+    const [, short] = roundTogether([quote.reachable, quote.amount - quote.reachable]);
+    return `You are ${formatAmount(short!)} ${symbol} short`;
   }
   if (plan.claims.length) return "Your unclaimed money covers this";
   if (plan.legs.length === 1) return `Your ${assetCode(plan.legs[0]!.asset)} covers this`;
@@ -177,7 +208,7 @@ function MethodChoice({
           return (
             <label
               key={id}
-              className={`relative cursor-pointer border p-4 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue ${chosen ? "z-10 border-ink bg-white" : "border-line bg-wash hover:border-steel"} ${index ? "-mt-px sm:mt-0 sm:-ml-px" : ""}`}
+              className={`relative cursor-pointer border p-4 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-link ${chosen ? "z-10 border-ink bg-surface" : "border-line bg-wash hover:border-steel"} ${index ? "-mt-px sm:mt-0 sm:-ml-px" : ""}`}
             >
               <input
                 type="radio"
@@ -196,6 +227,34 @@ function MethodChoice({
   );
 }
 
+function AcrossTerms({
+  quote,
+  remote,
+  request,
+}: {
+  quote: RemoteQuote;
+  remote: RemoteDestination;
+  request: PaymentRequest;
+}) {
+  return (
+    <div className="mt-6 border-b border-line">
+      <Facts
+        rows={[
+          {
+            label: `The merchant receives on ${remote.chain.name}`,
+            value: `exactly ${fullMoney(quote.amount - quote.deliveryFee, request.asset)}`,
+          },
+          {
+            label: "Circle's delivery charge, at most",
+            value: fullMoney(quote.deliveryFee, request.asset),
+          },
+          { label: "Leaves your wallet", value: fullMoney(quote.amount, request.asset) },
+        ]}
+      />
+    </div>
+  );
+}
+
 function Holdings({
   checkout,
   quote,
@@ -207,38 +266,64 @@ function Holdings({
   plan: PaymentPlan | null;
   tones: ReadonlyMap<string, number>;
 }) {
+  const shares = plan
+    ? roundTogether(
+        plan.legs.map(({ delivers }) => delivers),
+        placesFor(plan.amount),
+      )
+    : [];
   return (
     <ul className="mt-6 border-b border-line">
       {quote.holdings.map((holding) => {
         const { asset } = holding;
-        const leg = plan?.legs.find((item) => item.asset === asset.id);
+        const index = plan?.legs.findIndex((item) => item.asset === asset.id) ?? -1;
+        const leg = plan?.legs[index];
+        const investment = isInvestment(asset);
         const claimed = plan?.claims
           .filter((claim) => claim.asset === asset.id)
           .reduce((sum, claim) => sum + claim.amount, 0n);
-        const allowed = !checkout.excluded.has(asset.id);
+        const allowed = investment
+          ? checkout.selling.has(asset.id)
+          : !checkout.excluded.has(asset.id);
         return (
           <li key={asset.id} className="border-t border-line">
             <label
-              className={`grid cursor-pointer grid-cols-[20px_1fr_auto] items-center gap-x-4 py-4 ${allowed ? "" : "opacity-55"}`}
+              className={`grid cursor-pointer grid-cols-[20px_1fr_auto] items-center gap-x-4 py-4 ${allowed || investment ? "" : "opacity-60"}`}
             >
               <input
                 type="checkbox"
                 className="peer sr-only"
                 checked={allowed}
-                onChange={() => checkout.toggleAsset(asset.id)}
-                aria-label={`Allow ${asset.code} to be used`}
+                onChange={() => checkout.toggleAsset(asset)}
+                aria-label={
+                  investment
+                    ? `I agree to sell part of my ${asset.code} for this payment`
+                    : `Allow ${asset.code} to be used`
+                }
               />
               <span
                 aria-hidden="true"
-                className={`flex h-5 w-5 items-center justify-center border text-[12px] leading-none peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue ${allowed ? `${toneClass(tones.get(asset.id) ?? 0)} border-transparent ${needsDarkMark(tones.get(asset.id) ?? 0) ? "text-ink" : "text-white"}` : "border-steel bg-white"}`}
+                className={`flex h-5 w-5 items-center justify-center border text-[12px] leading-none peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-link ${allowed ? `${toneClass(tones.get(asset.id) ?? 0)} border-transparent ${needsDarkMark(tones.get(asset.id) ?? 0) ? "text-ink" : "text-on-ink"}` : "border-steel bg-surface"}`}
               >
                 {allowed ? "✓" : ""}
               </span>
               <span className="min-w-0">
-                <span className="block font-medium">{asset.code}</span>
+                <span className="block font-medium">
+                  {asset.code}
+                  {asset.note && asset.name !== asset.code && (
+                    <span className="font-normal text-slate"> · {asset.name}</span>
+                  )}
+                </span>
                 <span className="block text-[14px] leading-snug text-slate">
                   {availability(holding, claimed ?? 0n)}
                 </span>
+                {investment && (
+                  <span className="mt-1 block text-[14px] leading-snug">
+                    {allowed
+                      ? "You agreed to sell part of this investment. What you sell stops earning, and selling can be taxable."
+                      : `Tick to agree to sell part of your ${asset.code}. You keep the rest.`}
+                  </span>
+                )}
               </span>
               <span className="tabular text-right">
                 {leg ? (
@@ -246,13 +331,13 @@ function Holdings({
                     <span className="block font-medium">{money(leg.expected, asset.id)}</span>
                     {leg.path.length > 1 && (
                       <span className="block text-[14px] text-slate">
-                        gives {money(leg.delivers, quote.settlement)}
+                        gives {fullMoney(shares[index]!, quote.settlement)}
                       </span>
                     )}
                   </>
                 ) : (
                   <span className="text-[14px] text-slate">
-                    {usefulness(holding, allowed, plan !== null, quote.settlement)}
+                    {usefulness(holding, allowed || investment, plan !== null, quote.settlement)}
                   </span>
                 )}
               </span>
@@ -288,14 +373,15 @@ function availability(holding: PricedHolding, claimed: bigint): string {
 
 function LoanTerms({ loan, checkout }: { loan: CreditPlan; checkout: Checkout }) {
   const symbol = assetCode(loan.settlement);
+  const [own, borrowed] = roundTogether([loan.fromBalance, loan.borrow]) as [bigint, bigint];
   return (
     <div className="mt-6">
       <Facts
         rows={[
-          { label: "From your balance", value: money(loan.fromBalance, loan.settlement) },
+          { label: "From your balance", value: money(own, loan.settlement) },
           {
             label: "You borrow",
-            value: <strong className="font-medium">{money(loan.borrow, loan.settlement)}</strong>,
+            value: <strong className="font-medium">{money(borrowed, loan.settlement)}</strong>,
           },
           ...(loan.collateral
             ? [
@@ -364,7 +450,14 @@ function PlanDetails({ plan, checkout }: { plan: PaymentPlan; checkout: Checkout
               ? `about ${approximate(plan.conversionCost, plan.settlement)}`
               : "nothing",
           },
-          { label: "Merchant receives", value: `exactly ${money(plan.amount, plan.settlement)}` },
+          ...(isRemoteQuote(checkout.quote!)
+            ? []
+            : [
+                {
+                  label: "Merchant receives",
+                  value: `exactly ${fullMoney(plan.amount, plan.settlement)}`,
+                },
+              ]),
           {
             label: "Payment ID",
             value: <span className="font-mono text-[12px] break-all">{checkout.id}</span>,

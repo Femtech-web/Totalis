@@ -1,6 +1,8 @@
 import { Keypair } from "@stellar/stellar-sdk";
-import { describe, expect, it } from "vitest";
-import { reconcile } from "../src/reconciliation/receipt";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { onceKey } from "../src/execution/once";
+import { NETWORKS } from "../src/network";
+import { findPayment, reconcile } from "../src/reconciliation/receipt";
 import { createRequest, requestId } from "../src/requests/request";
 
 const issuer = Keypair.random().publicKey();
@@ -75,5 +77,58 @@ describe("reading a payment back from the ledger", () => {
     ],
   ])("does not accept %s", (_, record, operations) => {
     expect(reconcile(request, record, operations).status).toBe("mismatch");
+  });
+});
+
+describe("finding a payment without its hash", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const at = (hash: string, seconds: number) => ({
+    ...transaction,
+    hash: hash.repeat(32),
+    created_at: new Date(Date.now() + seconds * 1000).toISOString(),
+  });
+  type Paid = ReturnType<typeof at>;
+
+  /** A Horizon that knows some transactions, and lists only some of them for the merchant. */
+  function horizon(all: Paid[], { listed = all, once }: { listed?: Paid[]; once?: Paid } = {}) {
+    const row = (item: Paid) => ({
+      ...payment("10"),
+      transaction_hash: item.hash,
+      transaction: item,
+    });
+    vi.stubGlobal("fetch", async (input: string) => {
+      const { pathname } = new URL(input);
+      const page = (records: unknown[]) => Response.json({ _embedded: { records }, _links: {} });
+      if (pathname === `/accounts/${onceKey(request).publicKey()}/operations`) {
+        return once ? page([{ transaction_hash: once.hash }]) : new Response(null, { status: 404 });
+      }
+      if (pathname === `/accounts/${merchant}/payments`) return page(listed.map(row));
+      const found = all.find(({ hash }) => pathname.startsWith(`/transactions/${hash}`))!;
+      return pathname.endsWith("/operations") ? page([row(found)]) : Response.json(found);
+    });
+  }
+
+  it("finds it through the account it created, even when the merchant is too busy to scan", async () => {
+    const paid = at("aa", 0);
+    horizon([paid], { listed: [], once: paid });
+    const found = await findPayment(NETWORKS.testnet, request);
+    expect(found).toMatchObject({ status: "paid", receipt: { hash: paid.hash } });
+  });
+
+  it("names the earliest payment and reports the rest as duplicates", async () => {
+    const [first, second] = [at("aa", 0), at("bb", 5)];
+    horizon([first, second], { listed: [second, first] });
+    const found = await findPayment(NETWORKS.testnet, request);
+    expect(found).toMatchObject({
+      status: "paid",
+      receipt: { hash: first.hash },
+      duplicates: [{ hash: second.hash }],
+    });
+  });
+
+  it("reports nothing for a request nobody has paid", async () => {
+    horizon([]);
+    expect(await findPayment(NETWORKS.testnet, request)).toEqual({ status: "not_found" });
   });
 });

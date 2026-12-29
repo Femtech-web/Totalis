@@ -11,6 +11,7 @@ import { TotalisError } from "../errors";
 import type { NetworkConfig } from "../network";
 import type { PaymentPlan } from "../planning/plan";
 import { requestId, type PaymentRequest } from "../requests/request";
+import { onceKey, onceOperations } from "./once";
 
 /** Time a customer has to review and sign before the quote dies on the ledger itself. */
 export const QUOTE_SECONDS = 180;
@@ -26,17 +27,23 @@ export function quoteDeadline(request: PaymentRequest, now = Date.now()): number
   return Math.min(Math.floor(now / 1000) + QUOTE_SECONDS, request.expiresAt);
 }
 
+export interface PaymentOptions {
+  deadline?: number;
+  /** With a sponsor, the ledger itself refuses a second payment of the same request. */
+  sponsor?: string;
+}
+
 /**
- * One classic transaction: claim what is needed, then one payment per asset, straight to the
- * merchant. Stellar applies all of its operations or none. Every leg names the exact amount the
- * merchant receives and caps what the customer can be charged.
+ * One classic transaction: mark the request as settled, claim what is needed, then one payment
+ * per asset, straight to the merchant. Stellar applies all of its operations or none. Every leg
+ * names the exact amount the merchant receives and caps what the customer can be charged.
  */
 export function buildPayment(
   network: NetworkConfig,
   request: PaymentRequest,
   plan: PaymentPlan,
   payer: Payer,
-  deadline = quoteDeadline(request),
+  { deadline = quoteDeadline(request), sponsor }: PaymentOptions = {},
 ): Transaction {
   const delivered = plan.legs.reduce((sum, leg) => sum + leg.delivers, 0n);
   if (plan.settlement !== request.asset || toDecimal(delivered) !== request.amount) {
@@ -54,6 +61,9 @@ export function buildPayment(
     memo: Memo.hash(requestId(request)),
   });
 
+  if (sponsor) {
+    for (const operation of onceOperations(request, sponsor)) builder.addOperation(operation);
+  }
   const trustlines = new Set<string>();
   for (const claim of plan.claims) {
     if (claim.needsTrustline && !trustlines.has(claim.asset)) {
@@ -81,7 +91,9 @@ export function buildPayment(
           }),
     );
   }
-  return builder.build();
+  const transaction = builder.build();
+  if (sponsor) transaction.sign(onceKey(request));
+  return transaction;
 }
 
 /** What a payment can cost in network fees, so the planner never spends the XLM needed for them. */

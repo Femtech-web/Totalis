@@ -95,8 +95,9 @@ export function fairRate(
   const back = cheapestRoute(market, candidatePaths(settlement, asset, hubs), sell.cost);
   if (!back) return sellRate;
   const buyRate = Number(back.cost) / Number(sell.cost);
-  // A stale pool can sell below what the book pays. The price obtainable now is the fair one then.
-  return buyRate > sellRate ? Math.sqrt(sellRate * buyRate) : sellRate;
+  // Prices cross when a small stale pool overpays for the first cents. That is not what the asset
+  // is worth: what it can be bought back for is.
+  return buyRate > sellRate ? Math.sqrt(sellRate * buyRate) : buyRate;
 }
 
 function loss(source: PricedSource, route: Route): number {
@@ -132,15 +133,15 @@ function contribution(
   const full = quote(needed);
   if (full) return full;
 
+  // No route when the balance is larger than the whole market, which can still take part of it.
   const deepest = deepestRoute(market, source.paths, source.spendable, context.slippageBps);
-  if (!deepest) return null;
-  let high = minimum(deepest.received, needed);
+  let high = deepest ? minimum(deepest.received, needed) : needed;
   const drained = quote(high);
   if (drained) return drained;
 
   let low = 0n;
   let best: ReturnType<typeof quote> = null;
-  for (let step = 0; step < 24 && high - low > PROBE; step++) {
+  while (high - low > PROBE) {
     const middle = (low + high) / 2n;
     const attempt = quote(middle);
     if (attempt) {

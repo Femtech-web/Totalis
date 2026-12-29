@@ -1,11 +1,16 @@
 @import "tailwindcss";
 
+/* Shows server-rendered content for the network the visitor is looking at, without a flash. */
+@custom-variant mainnet (:root[data-network="mainnet"] &);
+
 @theme {
   --font-sans: var(--font-neue-montreal), "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
   --color-paper: #fbfcfd;
+  --color-surface: #ffffff;
   --color-white: #ffffff;
+  --color-on-ink: #ffffff;
   --color-ink: #1c2b33;
   --color-graphite: #3c4a54;
   --color-slate: #5f6f7d;
@@ -16,6 +21,7 @@
   --color-blue: #0a5fd6;
   --color-blue-deep: #084cab;
   --color-blue-wash: #eef4fc;
+  --color-link: #0a5fd6;
   --color-alert: #a83e2c;
   --color-alert-wash: #fbf1ee;
   --color-good: #2c6e55;
@@ -35,6 +41,44 @@
       opacity: 0.35;
     }
   }
+}
+
+/* The same drawing after dark: ink becomes light, so blocks of it stay the strongest mark. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --code-token-keyword: #84b4ff;
+  --code-token-string: #72c4a4;
+  --color-paper: #0f161b;
+  --color-surface: #151e25;
+  --color-on-ink: #0f161b;
+  --color-ink: #e8edf1;
+  --color-graphite: #c3cdd5;
+  --color-slate: #95a5b2;
+  --color-steel: #64757f;
+  --color-mist: #394751;
+  --color-line: #26323b;
+  --color-wash: #1a242c;
+  --color-blue: #1f6be0;
+  --color-blue-deep: #1a5cc2;
+  --color-blue-wash: #14253b;
+  --color-link: #84b4ff;
+  --color-alert: #ee9581;
+  --color-alert-wash: #2b1c19;
+  --color-good: #72c4a4;
+}
+
+:root {
+  --code-foreground: var(--color-graphite);
+  --code-background: transparent;
+  --code-token-keyword: #0a5fd6;
+  --code-token-string: #2c6e55;
+  --code-token-constant: var(--color-ink);
+  --code-token-string-expression: var(--code-token-string);
+  --code-token-comment: var(--color-slate);
+  --code-token-function: var(--color-ink);
+  --code-token-parameter: var(--color-graphite);
+  --code-token-punctuation: var(--color-slate);
+  --code-token-link: var(--color-link);
 }
 
 @layer base {
@@ -57,11 +101,11 @@
     cursor: not-allowed;
   }
   :focus-visible {
-    outline: 2px solid var(--color-blue);
+    outline: 2px solid var(--color-link);
     outline-offset: 3px;
   }
   ::selection {
-    background: #cfe0f7;
+    background: color-mix(in srgb, var(--color-link) 28%, transparent);
   }
   summary::-webkit-details-marker {
     display: none;
@@ -77,6 +121,140 @@
   }
 }
 
+@layer components {
+  .code {
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    & figcaption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid var(--color-line);
+      padding-left: 1rem;
+      font-size: 13px;
+      color: var(--color-slate);
+    }
+    & button {
+      min-height: 2.5rem;
+      padding-inline: 1rem;
+      transition: color 150ms;
+      &:hover {
+        color: var(--color-ink);
+      }
+    }
+    & pre {
+      overflow-x: auto;
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+  }
+
+  .doc {
+    color: var(--color-graphite);
+    & > * + * {
+      margin-top: 1.1rem;
+    }
+    & > :is(p, ul, ol, blockquote) {
+      max-width: 68ch;
+    }
+    & h2,
+    & h3 {
+      overflow-wrap: anywhere;
+      color: var(--color-ink);
+      font-weight: 500;
+      scroll-margin-top: 1.5rem;
+      text-wrap: balance;
+    }
+    & h2 {
+      margin-top: 3.25rem;
+      font-size: 26px;
+      line-height: 1.15;
+      letter-spacing: -0.035em;
+    }
+    & :is(h2, h3) code {
+      background: none;
+      padding: 0;
+      letter-spacing: -0.03em;
+    }
+    & h3 {
+      margin-top: 2.25rem;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    & :is(h2, h3) + * {
+      margin-top: 0.75rem;
+    }
+    & :is(p, li, td, blockquote) a {
+      color: var(--color-link);
+      text-decoration: underline;
+      text-decoration-color: var(--color-mist);
+      text-underline-offset: 4px;
+      &:hover {
+        text-decoration-color: currentColor;
+      }
+    }
+    & strong {
+      color: var(--color-ink);
+      font-weight: 500;
+    }
+    & ul {
+      list-style: disc;
+    }
+    & ol {
+      list-style: decimal;
+    }
+    & :is(ul, ol) {
+      padding-left: 1.25rem;
+    }
+    & li + li {
+      margin-top: 0.4rem;
+    }
+    & li::marker {
+      color: var(--color-steel);
+    }
+    & blockquote {
+      border-left: 2px solid var(--color-ink);
+      padding-left: 1rem;
+    }
+    & :is(p, li, td, blockquote) code {
+      background: var(--color-wash);
+      padding: 0.1em 0.35em;
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      overflow-wrap: anywhere;
+    }
+    & .code {
+      margin-block: 1.4rem;
+    }
+    & .doc-table {
+      overflow-x: auto;
+      margin-block: 1.4rem;
+    }
+    & table {
+      width: 100%;
+      min-width: 32rem;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    & :is(th, td) {
+      border-bottom: 1px solid var(--color-line);
+      padding: 0.65rem 1.25rem 0.65rem 0;
+      text-align: left;
+      vertical-align: top;
+    }
+    & th {
+      color: var(--color-slate);
+      font-weight: 400;
+    }
+    & td:first-child > code {
+      white-space: nowrap;
+    }
+  }
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -86,7 +264,7 @@
   background-color: var(--color-blue-wash);
   background-image: repeating-linear-gradient(
     135deg,
-    var(--color-blue) 0 1.5px,
+    var(--color-link) 0 1.5px,
     transparent 1.5px 7px
   );
 }

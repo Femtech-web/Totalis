@@ -261,7 +261,7 @@
           340,
           130,
           "Classic payment",
-          ["1 operation per asset", "memo = request hash"],
+          ["one step per asset, plus a", "marker that can exist once"],
           { fill: BLUE },
         );
         box(
@@ -271,10 +271,11 @@
           340,
           150,
           "Settlement contract",
-          ["own balance + Blend loan", "exact, once per request"],
+          ["loans, and leaving Stellar", "exact, once per request"],
           { fill: BLUE, titleSize: 26 },
         );
-        box(c, 990, 780, 340, 85, "Blend lending pool", [], { titleSize: 26 });
+        box(c, 990, 780, 158, 90, "Blend", ["lends"], { titleSize: 24 });
+        box(c, 1172, 780, 158, 90, "Circle", ["USDC to Base"], { titleSize: 24 });
 
         arrow(c, 240, 352, 240, 436, "link", { dx: 12, dy: 6, anchor: "start" });
         arrow(c, 412, 490, 526, 380, null);
@@ -285,19 +286,20 @@
         arrow(c, 872, 760, 986, 480, null);
         arrow(c, 872, 790, 986, 670, null);
         text(c.svg, 930, 540, "or", { size: 20 });
-        arrow(c, 1160, 732, 1160, 776, "borrow", { dx: 12, dy: 6, anchor: "start" });
+        arrow(c, 1069, 732, 1069, 776);
+        arrow(c, 1251, 732, 1251, 776);
         text(
           c.svg,
           50,
           940,
-          "Both kinds of payment go straight to the merchant. Totalis holds a testnet key that pays fees, and it cannot move",
+          "Every payment goes straight to the merchant. Totalis holds a testnet key that pays fees, and it cannot move",
           { size: 20, color: MUTED, anchor: "start" },
         );
         text(
           c.svg,
           50,
           968,
-          "anyone's money. The last step, verifyPayment, reads Horizon directly from the merchant's server.",
+          "anyone's money. The last step, verifyPayment, reads the ledgers directly from the merchant's server.",
           { size: 20, color: MUTED, anchor: "start" },
         );
       }

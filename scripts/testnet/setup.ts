@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import {
   Asset,
   FeeBumpTransaction,
@@ -7,8 +7,17 @@ import {
   Operation,
   TransactionBuilder,
 } from "@stellar/stellar-sdk";
-import { submitClassic, toSdkAsset } from "@totalis/core";
-import { balanceOf, ensureFunded, hasTrustline, loadKeys, network, ROLES, send } from "./accounts";
+import { BLEND_TESTNET_USDC, submitClassic, toSdkAsset } from "@totalis/core";
+import {
+  balanceOf,
+  ensureChannels,
+  ensureFunded,
+  hasTrustline,
+  loadKeys,
+  network,
+  ROLES,
+  send,
+} from "./accounts";
 import { refreshMarket } from "./market";
 
 const DEPLOYMENT = new URL("../../packages/core/src/deployments/testnet.json", import.meta.url);
@@ -16,8 +25,12 @@ const WEB_ENV = new URL("../../apps/web/.env.local", import.meta.url);
 const BLEND_FAUCET = "https://ewqw4hx7oa.execute-api.us-east-1.amazonaws.com/getAssets";
 
 const keys = loadKeys();
-const usdc = toSdkAsset(network.assets[1]!.id);
+const usdc = toSdkAsset(network.circleUsdc);
+const blendUsdc = toSdkAsset(BLEND_TESTNET_USDC);
 const euro = new Asset("EURC", keys.issuer.publicKey());
+const investments = network.assets
+  .filter(({ kind }) => kind === "tokenized-security")
+  .map(({ id }) => toSdkAsset(id));
 
 async function requestGrant(address: string): Promise<string> {
   for (let attempt = 1; ; attempt++) {
@@ -32,17 +45,17 @@ async function requestGrant(address: string): Promise<string> {
 }
 
 /**
- * Collects test USDC from Blend's public faucet. Every grant is sent by the same Blend account, so
+ * Collects Blend's own test USDC from its public faucet. Every grant is sent by the same Blend account, so
  * grants are taken one at a time: two in flight would compete for one sequence number.
  */
-async function collectTestUsdc(recipients: string[]): Promise<void> {
+async function collectBlendUsdc(recipients: string[]): Promise<void> {
   const helpers = recipients.map(() => Keypair.random());
   await Promise.all(helpers.map((helper) => ensureFunded(helper.publicKey())));
   for (const helper of helpers) await takeGrant(helper);
   await Promise.all(
     helpers.map((helper, index) =>
       send(helper, [
-        Operation.payment({ destination: recipients[index]!, asset: usdc, amount: "1000" }),
+        Operation.payment({ destination: recipients[index]!, asset: blendUsdc, amount: "1000" }),
         Operation.payment({
           destination: recipients[index]!,
           asset: Asset.native(),
@@ -63,7 +76,7 @@ async function takeGrant(helper: Keypair): Promise<void> {
     const safe = grant.operations.every(
       (operation) =>
         (operation.type === "changeTrust" && operation.source === helper.publicKey()) ||
-        (operation.type === "payment" && operation.source === usdc.getIssuer()),
+        (operation.type === "payment" && operation.source === blendUsdc.getIssuer()),
     );
     if (!safe) throw new Error("The faucet asked for something other than trustlines and grants");
     grant.sign(helper);
@@ -80,7 +93,9 @@ const funded = await Promise.all(ROLES.map((role) => ensureFunded(keys[role].pub
 const accounts = Object.fromEntries(ROLES.map((role, index) => [role, funded[index]!]));
 
 for (const role of ["maker", "faucet", "merchant"] as const) {
-  const missing = [usdc, euro].filter((asset) => !hasTrustline(accounts[role]!, asset));
+  const missing = [usdc, blendUsdc, euro, ...investments].filter(
+    (asset) => !hasTrustline(accounts[role]!, asset),
+  );
   if (missing.length)
     await send(
       keys[role],
@@ -91,13 +106,31 @@ for (const role of ["maker", "faucet", "merchant"] as const) {
 /** Each grant brings 1,000 USDC and 9,900 XLM, enough for about 75 practice wallets. */
 const recipients: string[] = [];
 const { maker, faucet } = keys;
-for (let held = balanceOf(accounts.maker!, usdc); held < 2_000; held += 1_000) {
+for (let held = balanceOf(accounts.maker!, blendUsdc); held < 2_000; held += 1_000) {
   recipients.push(maker.publicKey());
 }
 for (let held = balanceOf(accounts.faucet!, Asset.native()); held < 40_000; held += 9_900) {
   recipients.push(faucet.publicKey());
 }
-if (recipients.length) await collectTestUsdc(recipients);
+if (recipients.length) await collectBlendUsdc(recipients);
+
+/** Circle's test USDC is bought with test XLM on the public market, like anyone else would. */
+await Promise.all(
+  (["maker", "faucet"] as const)
+    .filter((role) => balanceOf(accounts[role]!, usdc) < 1_500)
+    .map((role) =>
+      send(keys[role], [
+        Operation.pathPaymentStrictReceive({
+          sendAsset: Asset.native(),
+          sendMax: "4000",
+          destination: keys[role].publicKey(),
+          destAsset: usdc,
+          destAmount: "2500",
+          path: [],
+        }),
+      ]),
+    ),
+);
 
 const issue = (["maker", "faucet"] as const)
   .filter((role) => balanceOf(accounts[role]!, euro) < 1_000)
@@ -120,15 +153,25 @@ writeFileSync(
     2,
   )}\n`,
 );
+const ours = ["TOTALIS_SPONSOR_SECRET", "TOTALIS_FAUCET_SECRET"];
+const kept = (existsSync(WEB_ENV) ? readFileSync(WEB_ENV, "utf8") : "")
+  .split("\n")
+  .filter((line) => line.trim() && !ours.includes(line.split("=")[0]!));
 writeFileSync(
   WEB_ENV,
   [
     `TOTALIS_SPONSOR_SECRET=${keys.sponsor.secret()}`,
     `TOTALIS_FAUCET_SECRET=${keys.faucet.secret()}`,
+    ...kept,
     "",
   ].join("\n"),
   { mode: 0o600 },
 );
 
-await refreshMarket(keys.maker, `EURC:${euro.getIssuer()}`, network.assets[1]!.id);
+await ensureChannels(keys.faucet);
+await refreshMarket(keys.maker, {
+  usdc: network.circleUsdc,
+  euro: `EURC:${euro.getIssuer()}`,
+  blendUsdc: BLEND_TESTNET_USDC,
+});
 for (const role of ROLES) console.log(role.padEnd(9), keys[role].publicKey());

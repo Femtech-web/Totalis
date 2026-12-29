@@ -111,6 +111,26 @@ describe("payment planning", () => {
     expect(plan.legs).toMatchObject([{ asset: USDC, delivers: units(10) }]);
   });
 
+  it("uses what a thin market can take from a balance larger than the whole market", () => {
+    const whale = [
+      { asset: USDC, spendable: units(1) },
+      { asset: EURC, spendable: units(1_000_000) },
+    ];
+    expect(purchasingPower(market(100), whale, USDC, options)).toBeGreaterThan(units(100.9));
+    const short = planPayment(market(100), whale, USDC, units(500), options);
+    expect(short.ok ? 0n : short.shortfall.reachable).toBeGreaterThan(units(100.9));
+  });
+
+  it("is not misled by a tiny stale pool that overpays for the first cents", () => {
+    const crossed = market();
+    crossed.setPool(XLM, USDC, {
+      reserves: { [XLM]: units(60), [USDC]: units(12) },
+      feeBps: 30n,
+    });
+    const result = planPayment(crossed, wallet(4, 120, 0), USDC, units(10), options);
+    expect(result.ok && result.plan.legs.map(({ asset }) => asset)).toEqual([USDC, XLM]);
+  });
+
   it("measures purchasing power after spread, not displayed value", () => {
     const power = purchasingPower(market(), wallet(4, 40, 2.8), USDC, options);
     expect(power).toBeGreaterThan(units(10.8));

@@ -35,6 +35,9 @@ const FAILURES: Record<string, [TotalisErrorCode, string]> = {
     "The lending pool or the settlement contract refused this payment.",
   ],
   resource_limit_exceeded: ["credit_unavailable", "The lending pool changed during the payment."],
+  // The first payment of a request retires the once-only key, so a second one is signed in vain.
+  tx_bad_auth_extra: ["already_paid", "Another payment for this request reached the ledger first."],
+  op_already_exists: ["already_paid", "Another payment for this request reached the ledger first."],
   op_does_not_exist: ["price_moved", "The unclaimed funds in this quote are no longer available."],
 };
 

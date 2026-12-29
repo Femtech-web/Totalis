@@ -12,24 +12,27 @@ import {
   type NetworkName,
   type Quote,
 } from "@totalis/core";
+import { isInvestment } from "@/lib/assets";
 import { approximate, errorMessage, money } from "@/lib/format";
+import { setNetwork, useNetwork } from "@/lib/network";
 import { Button } from "./ui/button";
 import { Field, Input, Select } from "./ui/field";
 import { FundBar } from "./ui/fund-bar";
 import { Notice } from "./ui/notice";
 
 export function CheckForm() {
-  const [name, setName] = useState<NetworkName>("mainnet");
+  const name = useNetwork();
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("10");
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [quote, setQuote] = useState<Quote | null>(null);
+  const [found, setFound] = useState<{ name: NetworkName; quote: Quote } | null>(null);
+  const quote = found?.name === name ? found.quote : null;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError(null);
-    setQuote(null);
+    setFound(null);
     setWorking(true);
     try {
       if (!StrKey.isValidEd25519PublicKey(address.trim())) {
@@ -37,7 +40,8 @@ export function CheckForm() {
       }
       parsePositiveAmount(amount.trim());
       const network = NETWORKS[name];
-      setQuote(await quotePayment(network, address.trim(), network.assets[1]!.id, amount.trim()));
+      const quote = await quotePayment(network, address.trim(), network.circleUsdc, amount.trim());
+      setFound({ name, quote });
     } catch (cause) {
       setError(errorMessage(cause).replace(" Nothing was exchanged or paid.", ""));
     } finally {
@@ -49,7 +53,7 @@ export function CheckForm() {
     <div>
       <form
         onSubmit={(event) => void submit(event)}
-        className="space-y-6 border border-line bg-white p-5 sm:p-8"
+        className="space-y-6 border border-line bg-surface p-5 sm:p-8"
       >
         <Field
           label="Public Stellar address"
@@ -78,7 +82,7 @@ export function CheckForm() {
             <Select
               id="network"
               value={name}
-              onChange={(event) => setName(event.target.value as NetworkName)}
+              onChange={(event) => setNetwork(event.target.value as NetworkName)}
             >
               <option value="mainnet">Mainnet</option>
               <option value="testnet">Testnet</option>
@@ -100,7 +104,7 @@ function Result({ quote }: { quote: Quote }) {
   const tones = new Map(quote.holdings.map(({ asset }, index) => [asset.id, index]));
   const funded = quote.holdings.filter(({ balance }) => balance > 0n);
   return (
-    <section aria-live="polite" className="mt-8 border border-line bg-white p-5 sm:p-8">
+    <section aria-live="polite" className="mt-8 border border-line bg-surface p-5 sm:p-8">
       <h2 className="text-[26px] leading-tight font-medium tracking-[-0.03em]">
         {plan
           ? plan.legs.length === 1
@@ -162,6 +166,7 @@ function Result({ quote }: { quote: Quote }) {
 
 function limits(holding: Quote["holdings"][number]): string {
   if (!holding.authorized) return "Frozen by its issuer";
+  if (isInvestment(holding.asset)) return "An investment. Sold only if its owner agrees";
   const parts = [
     holding.reserved > 0n && `${formatAmount(holding.reserved)} reserved by the network`,
     holding.committed > 0n && `${formatAmount(holding.committed)} in open offers`,

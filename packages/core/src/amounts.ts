@@ -41,6 +41,32 @@ export function formatAmount(amount: Stroops, minimumPlaces = 2, maximumPlaces =
   return places ? `${grouped}.${places}` : grouped;
 }
 
+/** Decimal places needed to show an amount without rounding it, and at least two. */
+export function placesFor(amount: Stroops): number {
+  const [, fraction = ""] = toDecimal(amount).split(".");
+  return Math.max(2, fraction.replace(/0+$/, "").length);
+}
+
+/**
+ * Rounds parts for display so that what the reader adds up equals the total they are shown.
+ * Rounding each part down on its own can turn 10.00 into 9.99. The leftover units go to the parts
+ * that lost most, so no part is ever off by a whole unit.
+ */
+export function roundTogether(parts: readonly Stroops[], places = 2): Stroops[] {
+  const unit = 10n ** BigInt(DECIMALS - places);
+  const total = parts.reduce((sum, part) => sum + part, 0n);
+  const floors = parts.map((part) => (part / unit) * unit);
+  let left = Number(((total / unit) * unit - floors.reduce((sum, part) => sum + part, 0n)) / unit);
+  const byLoss = parts
+    .map((part, index) => ({ index, loss: part % unit }))
+    .sort((a, b) => (a.loss < b.loss ? 1 : a.loss > b.loss ? -1 : a.index - b.index));
+  for (const { index } of byLoss) {
+    if (left-- <= 0) break;
+    floors[index]! += unit;
+  }
+  return floors;
+}
+
 export function mulDivFloor(a: bigint, b: bigint, divisor: bigint): bigint {
   return (a * b) / divisor;
 }

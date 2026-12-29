@@ -1,16 +1,20 @@
+import { formatAmount, parseAmount, type PaymentRequest } from "@totalis/core";
 import type { Checkout } from "@/hooks/use-checkout";
 import { Button } from "../ui/button";
 import { Notice } from "../ui/notice";
-import { PROFILES } from "./profiles";
+import { ClosedNotice } from "./closed-notice";
+import { profilesFor } from "./profiles";
 
 export function ConnectStep({
   checkout,
+  request,
   autoPractice,
 }: {
   checkout: Checkout;
+  request: PaymentRequest;
   autoPractice: boolean;
 }) {
-  const { stage, error, network } = checkout;
+  const { stage, error, network, service } = checkout;
   const working = stage !== "connect";
 
   if (working) {
@@ -48,49 +52,56 @@ export function ConnectStep({
           <Notice tone="alert">{error}</Notice>
         </div>
       )}
-      {network.payments ? (
+      {!service?.closed ? (
         <>
           <Button
             tone="dark"
             mark="→"
             className="mt-7 w-full"
+            disabled={!service}
             onClick={() => void checkout.connect()}
           >
             Connect your Stellar wallet
           </Button>
-          <div className="mt-10">
-            <h3 className="font-medium">No testnet wallet? Practice with one of ours</h3>
-            <ul className="mt-3 border-b border-line">
-              {PROFILES.map((profile) => (
-                <li key={profile.id} className="border-t border-line">
-                  <button
-                    type="button"
-                    onClick={() => void checkout.practice(profile.id)}
-                    className="group flex w-full items-center justify-between gap-6 py-4 text-left"
-                  >
-                    <span>
-                      <span className="block font-medium group-hover:text-blue">
-                        {profile.title}
-                      </span>
-                      <span className="block text-[14px] text-slate">{profile.holdings}</span>
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="text-slate transition-transform group-hover:translate-x-1 group-hover:text-blue"
+          {service?.pilot && (
+            <p className="mt-4 text-[14px] text-slate">
+              This is a private pilot with real money. Only invited accounts can pay, and never more
+              than {formatAmount(parseAmount(service.pilot.maximum))} USDC at a time.
+            </p>
+          )}
+          {network.name === "testnet" && (
+            <div className="mt-10">
+              <h3 className="font-medium">No testnet wallet? Practice with one of ours</h3>
+              <ul className="mt-3 border-b border-line">
+                {profilesFor(request).map((profile) => (
+                  <li key={profile.id} className="border-t border-line">
+                    <button
+                      type="button"
+                      onClick={() => void checkout.practice(profile.id)}
+                      className="group flex w-full items-center justify-between gap-6 py-4 text-left"
                     >
-                      →
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+                      <span>
+                        <span className="block font-medium group-hover:text-link">
+                          {profile.title}
+                        </span>
+                        <span className="block text-[14px] text-slate">{profile.holdings}</span>
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="text-slate transition-transform group-hover:translate-x-1 group-hover:text-link"
+                      >
+                        →
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </>
       ) : (
         <div className="mt-6">
-          <Notice title="Payments are not enabled on mainnet yet">
-            This version only settles on Stellar testnet.
-          </Notice>
+          <ClosedNotice service={service} />
         </div>
       )}
     </div>

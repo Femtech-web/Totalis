@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import { CheckForm } from "@/components/check-form";
-import { SiteFooter, SiteHeader } from "@/components/site/header";
+import { AppHeader, SiteFooter } from "@/components/site/header";
+import { TITLE } from "@/components/site/page";
 
 export const metadata: Metadata = {
-  title: "Check a wallet",
+  title: "Purchasing power",
   description: "See what a Stellar wallet could really pay right now, using live mainnet prices.",
 };
 
-export default function CheckPage() {
+export default function PowerPage() {
   return (
     <>
-      <SiteHeader />
+      <AppHeader />
       <main className="mx-auto grid max-w-[1160px] gap-x-16 gap-y-10 px-5 pt-8 sm:px-10 sm:pt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div>
-          <h1 className="text-[clamp(40px,6vw,68px)] leading-[1] font-medium tracking-[-0.055em]">
+          <h1 className={TITLE}>
             What could
             <br />
             <span className="text-slate">this wallet pay?</span>

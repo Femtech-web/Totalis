@@ -5,7 +5,7 @@ import { ButtonLink } from "../ui/button";
 import { FundBar, toneClass } from "../ui/fund-bar";
 
 const DUE = 10;
-/** The practice wallet a visitor gets, valued at the rates its own checkout will quote live. */
+/** The practice wallet a visitor gets, at mainnet prices of 29 December 2026. */
 const BALANCES = [
   { code: "USDC", held: "4.00 USDC", worth: 4 },
   { code: "XLM", held: "36.50 XLM", worth: 3.98 },
@@ -54,7 +54,7 @@ export function HeroDemo() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggle(code)}
-                className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-white"
+                className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-surface"
               >
                 <span
                   aria-hidden="true"

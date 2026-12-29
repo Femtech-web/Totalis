@@ -1,12 +1,12 @@
 extern crate std;
 
 use crate::blend::{Positions, Request, REQUEST_BORROW, REQUEST_SUPPLY_COLLATERAL};
-use crate::{Collateral, Credit, Error, Payment, Settlement, SettlementClient};
+use crate::{Collateral, Credit, Error, Payment, RemotePayment, Settlement, SettlementClient};
 use soroban_sdk::{
     contract, contractimpl, contracttype,
     testutils::{Address as _, Ledger},
     token::{StellarAssetClient, TokenClient},
-    vec, Address, BytesN, Env, Map, Vec,
+    vec, Address, Bytes, BytesN, Env, Map, Vec,
 };
 
 const UNIT: i128 = 10_000_000;
@@ -72,6 +72,58 @@ impl MockPool {
     }
 }
 
+#[contracttype]
+enum BridgeKey {
+    Keep,
+    Hook,
+}
+
+/// Stands in for Circle's bridge: takes the allowance it was given and remembers the message.
+#[contract]
+struct MockMessenger;
+
+#[contractimpl]
+impl MockMessenger {
+    pub fn set_keep(env: Env, amount: i128) {
+        env.storage().instance().set(&BridgeKey::Keep, &amount);
+    }
+
+    pub fn hook(env: Env) -> Bytes {
+        env.storage().instance().get(&BridgeKey::Hook).unwrap()
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn deposit_for_burn_with_hook(
+        env: Env,
+        caller: Address,
+        amount: i128,
+        _destination_domain: u32,
+        _mint_recipient: BytesN<32>,
+        burn_token: Address,
+        _destination_caller: BytesN<32>,
+        max_fee: i128,
+        _min_finality_threshold: u32,
+        hook_data: Bytes,
+    ) {
+        caller.require_auth();
+        assert!(max_fee < amount);
+        let bridge = env.current_contract_address();
+        let keep: i128 = env.storage().instance().get(&BridgeKey::Keep).unwrap_or(0);
+        TokenClient::new(&env, &burn_token).transfer_from(
+            &bridge,
+            &caller,
+            &bridge,
+            &(amount - keep),
+        );
+        env.storage().instance().set(&BridgeKey::Hook, &hook_data);
+    }
+}
+
+/// A valid account address with no account behind it, as before any payment of a request.
+fn absent_account(env: &Env) -> Address {
+    Address::from_str(env, "GA7QYNF7SOWQ3GLR2BGMZEHXAVIRZA4KVWLTJJFC7MGXUA74P7UJVSGZ")
+}
+
 struct Setup<'a> {
     env: Env,
     client: SettlementClient<'a>,
@@ -80,6 +132,7 @@ struct Setup<'a> {
     xlm: TokenClient<'a>,
     payer: Address,
     merchant: Address,
+    once: Address,
 }
 
 impl Setup<'_> {
@@ -133,6 +186,7 @@ fn setup<'a>() -> Setup<'a> {
         xlm: TokenClient::new(&env, &xlm),
         payer,
         merchant,
+        once: absent_account(&env),
         env,
     }
 }
@@ -142,7 +196,7 @@ fn settles_exactly_from_balance_and_credit() {
     let s = setup();
     let payment = s.payment(10 * UNIT);
     let receipt =
-        s.client.settle(&s.payer, &payment, &(4 * UNIT), &s.credit(6 * UNIT, 50 * UNIT), &(NOW + 60));
+        s.client.settle(&s.payer, &payment, &(4 * UNIT), &s.credit(6 * UNIT, 50 * UNIT), &s.once, &(NOW + 60));
 
     assert_eq!(s.usdc.balance(&s.merchant), 10 * UNIT);
     assert_eq!(s.usdc.balance(&s.payer), 0);
@@ -156,7 +210,7 @@ fn settles_exactly_from_balance_and_credit() {
 #[test]
 fn settles_entirely_from_existing_borrowing_capacity() {
     let s = setup();
-    s.client.settle(&s.payer, &s.payment(3 * UNIT), &0, &s.credit(3 * UNIT, 0), &(NOW + 60));
+    s.client.settle(&s.payer, &s.payment(3 * UNIT), &0, &s.credit(3 * UNIT, 0), &s.once, &(NOW + 60));
     assert_eq!(s.usdc.balance(&s.merchant), 3 * UNIT);
     assert_eq!(s.usdc.balance(&s.payer), 4 * UNIT);
 }
@@ -166,8 +220,8 @@ fn rejects_a_second_settlement_of_the_same_request() {
     let s = setup();
     let credit = s.credit(UNIT, 0);
     let payment = s.payment(2 * UNIT);
-    s.client.settle(&s.payer, &payment, &UNIT, &credit, &(NOW + 60));
-    let second = s.client.try_settle(&s.payer, &payment, &UNIT, &credit, &(NOW + 60));
+    s.client.settle(&s.payer, &payment, &UNIT, &credit, &s.once, &(NOW + 60));
+    let second = s.client.try_settle(&s.payer, &payment, &UNIT, &credit, &s.once, &(NOW + 60));
     assert_eq!(second, Err(Ok(Error::AlreadySettled.into())));
     assert_eq!(s.usdc.balance(&s.merchant), 2 * UNIT);
 }
@@ -175,8 +229,8 @@ fn rejects_a_second_settlement_of_the_same_request() {
 #[test]
 fn settling_an_id_with_other_terms_does_not_block_the_real_request() {
     let s = setup();
-    s.client.settle(&s.payer, &s.payment(UNIT), &0, &s.credit(UNIT, 0), &(NOW + 60));
-    s.client.settle(&s.payer, &s.payment(2 * UNIT), &0, &s.credit(2 * UNIT, 0), &(NOW + 60));
+    s.client.settle(&s.payer, &s.payment(UNIT), &0, &s.credit(UNIT, 0), &s.once, &(NOW + 60));
+    s.client.settle(&s.payer, &s.payment(2 * UNIT), &0, &s.credit(2 * UNIT, 0), &s.once, &(NOW + 60));
     assert_eq!(s.usdc.balance(&s.merchant), 3 * UNIT);
 }
 
@@ -188,6 +242,7 @@ fn an_expired_quote_changes_nothing() {
         &s.payment(10 * UNIT),
         &(4 * UNIT),
         &s.credit(6 * UNIT, 50 * UNIT),
+        &s.once,
         &(NOW - 1),
     );
     assert_eq!(result, Err(Ok(Error::QuoteExpired.into())));
@@ -202,6 +257,7 @@ fn a_long_lived_quote_is_refused() {
         &s.payment(10 * UNIT),
         &(4 * UNIT),
         &s.credit(6 * UNIT, 50 * UNIT),
+        &s.once,
         &(NOW + 3_600),
     );
     assert_eq!(result, Err(Ok(Error::QuoteTooLong.into())));
@@ -216,7 +272,7 @@ fn a_rejected_loan_leaves_no_debt_collateral_or_partial_payment() {
         &s.payment(10 * UNIT),
         &(4 * UNIT),
         &s.credit(6 * UNIT, 50 * UNIT),
-        &(NOW + 60),
+        &s.once, &(NOW + 60),
     );
     assert!(result.is_err());
     s.assert_untouched();
@@ -231,7 +287,7 @@ fn a_short_loan_reverts_the_whole_payment() {
         &s.payment(10 * UNIT),
         &(4 * UNIT),
         &s.credit(6 * UNIT, 50 * UNIT),
-        &(NOW + 60),
+        &s.once, &(NOW + 60),
     );
     assert_eq!(result, Err(Ok(Error::InexactSettlement.into())));
     s.assert_untouched();
@@ -246,7 +302,7 @@ fn amounts_must_add_up_to_the_request() {
             &s.payment(10 * UNIT),
             &own,
             &s.credit(borrow, 0),
-            &(NOW + 60),
+            &s.once, &(NOW + 60),
         );
         assert_eq!(result, Err(Ok(Error::InvalidAmount.into())));
     }
@@ -258,5 +314,90 @@ fn amounts_must_add_up_to_the_request() {
 fn only_the_payer_can_authorize() {
     let s = setup();
     s.env.set_auths(&[]);
-    s.client.settle(&s.payer, &s.payment(UNIT), &0, &s.credit(UNIT, 0), &(NOW + 60));
+    s.client.settle(&s.payer, &s.payment(UNIT), &0, &s.credit(UNIT, 0), &s.once, &(NOW + 60));
+}
+
+#[test]
+fn credit_is_refused_when_balances_already_paid() {
+    let s = setup();
+    let result = s.client.try_settle(
+        &s.payer,
+        &s.payment(10 * UNIT),
+        &(4 * UNIT),
+        &s.credit(6 * UNIT, 50 * UNIT),
+        // Any address that exists on the ledger.
+        &s.pool.address,
+        &(NOW + 60),
+    );
+    assert_eq!(result, Err(Ok(Error::AlreadySettled.into())));
+    s.assert_untouched();
+}
+
+fn remote(s: &Setup, amount: i128) -> RemotePayment {
+    RemotePayment {
+        request_id: BytesN::from_array(&s.env, &[7; 32]),
+        domain: 6,
+        recipient: BytesN::from_array(&s.env, &[9; 32]),
+        asset: s.usdc.address.clone(),
+        amount,
+    }
+}
+
+#[test]
+fn a_remote_payment_burns_the_amount_and_the_delivery_fee_once() {
+    let s = setup();
+    let bridge = MockMessengerClient::new(&s.env, &s.env.register(MockMessenger, ()));
+    let payment = remote(&s, 3 * UNIT);
+    let departure =
+        s.client.settle_remote(&s.payer, &payment, &bridge.address, &600_000, &100, &(NOW + 60));
+
+    assert_eq!(s.usdc.balance(&s.payer), UNIT - 600_000);
+    assert_eq!(s.usdc.allowance(&s.payer, &bridge.address), 0);
+    assert_eq!(s.client.departure(&payment), Some(departure));
+
+    let hook = bridge.hook();
+    assert_eq!(hook.len(), 64);
+    assert_eq!(hook.slice(0..12), Bytes::from_slice(&s.env, b"cctp-forward"));
+    assert_eq!(hook.slice(12..32), Bytes::from_array(&s.env, &[0; 20]));
+    assert_eq!(hook.slice(32..64), Bytes::from_array(&s.env, &[7; 32]));
+
+    let second =
+        s.client.try_settle_remote(&s.payer, &payment, &bridge.address, &0, &100, &(NOW + 60));
+    assert_eq!(second, Err(Ok(Error::AlreadySettled.into())));
+}
+
+#[test]
+fn a_remote_payment_reverts_unless_the_whole_amount_leaves() {
+    let s = setup();
+    let bridge = MockMessengerClient::new(&s.env, &s.env.register(MockMessenger, ()));
+    bridge.set_keep(&10);
+    let result = s.client.try_settle_remote(
+        &s.payer,
+        &remote(&s, 3 * UNIT),
+        &bridge.address,
+        &600_000,
+        &100,
+        &(NOW + 60),
+    );
+    assert_eq!(result, Err(Ok(Error::UnexpectedPayerDebit.into())));
+    assert_eq!(s.usdc.balance(&s.payer), 4 * UNIT);
+    assert_eq!(s.client.departure(&remote(&s, 3 * UNIT)), None);
+}
+
+#[test]
+fn a_remote_payment_refuses_a_seventh_decimal_a_missing_recipient_and_old_quotes() {
+    let s = setup();
+    let bridge = s.env.register(MockMessenger, ());
+    let nobody = RemotePayment { recipient: BytesN::from_array(&s.env, &[0; 32]), ..remote(&s, UNIT) };
+    for (payment, fee, deadline, error) in [
+        (remote(&s, UNIT + 1), 0, NOW + 60, Error::InvalidPrecision),
+        (remote(&s, UNIT), 5, NOW + 60, Error::InvalidPrecision),
+        (remote(&s, 0), 0, NOW + 60, Error::InvalidAmount),
+        (nobody, 0, NOW + 60, Error::InvalidParty),
+        (remote(&s, UNIT), 0, NOW - 1, Error::QuoteExpired),
+    ] {
+        let result = s.client.try_settle_remote(&s.payer, &payment, &bridge, &fee, &100, &deadline);
+        assert_eq!(result, Err(Ok(error.into())));
+    }
+    assert_eq!(s.usdc.balance(&s.payer), 4 * UNIT);
 }

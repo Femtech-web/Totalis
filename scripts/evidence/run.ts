@@ -1,7 +1,7 @@
 /**
  * Runs every claim Totalis makes against the live testnet ledger and records what happened.
  *
- *   pnpm evidence            all scenarios
+ *   pnpm evidence            all scenarios but `investment`, which needs a scarce test asset
  *   pnpm evidence combined   one scenario
  *
  * The storefront scenario buys from the example shop over HTTP, so it needs both apps running:
@@ -11,39 +11,64 @@
  * Balances are read from Horizon before and after each run. `pnpm evidence:verify` later re-reads
  * every recorded transaction without using any of this code's conclusions.
  */
+import { createECDH } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { keccak_256 } from "@noble/hashes/sha3";
 import { Keypair, Operation, TransactionBuilder, type Transaction } from "@stellar/stellar-sdk";
 import {
+  assertRemoteCanReceive,
   assetCode,
+  BLEND_TESTNET_USDC,
+  buildCashOutPayment,
+  buildConversion,
   buildCreditPayment,
   buildPayment,
+  buildRemotePayment,
   createRequest,
   decodeRequest,
+  findCashOutPayment,
   findPayment,
+  inspectConversion,
   inspectPayment,
   loadAccount,
+  loadAnchor,
+  loadCashOut,
+  loadDeliveryFee,
+  loadMarket,
+  loadWallet,
   parseAmount,
+  parseRemoteAccount,
+  PAYOUT_PROVIDERS,
   planCredit,
   purchasingPower,
   quotePayment,
+  quoteRemote,
+  remoteAccount,
   requestId,
+  signInToAnchor,
+  startCashOut,
   submitClassic,
   toDecimal,
   toSdkAsset,
   TotalisError,
+  trackRemotePayment,
   verifyTransaction,
+  type CashOutStage,
   type PaymentPlan,
   type PaymentRequest,
   type Quote,
 } from "@totalis/core";
 import { loadCreditMarket } from "@totalis/core/credit-market";
 import { buildDemoGrant, type DemoProfile } from "../../apps/web/server/demo-wallet";
-import { loadKeys, network, send } from "../testnet/accounts";
+import { balanceOf, loadKeys, network, send } from "../testnet/accounts";
+import { buyInvestment } from "../testnet/market";
 import { writeReport } from "./report";
 
 const OUTPUT = new URL("../../docs/evidence/testnet.json", import.meta.url);
 const keys = loadKeys();
-const usdc = network.assets[1]!.id;
+const usdc = network.circleUsdc;
+const blendUsdc = BLEND_TESTNET_USDC;
+const sponsor = keys.sponsor.publicKey();
 const merchant = keys.merchant.publicKey();
 
 type Balances = Record<string, string>;
@@ -55,10 +80,42 @@ export interface Evidence {
   request?: PaymentRequest;
   requestId?: string;
   payer?: string;
-  transactions: { hash: string; expect: "succeeds" | "fails"; note: string }[];
+  transactions: {
+    hash: string;
+    expect: "succeeds" | "fails";
+    note: string;
+    /** When it is not the scenario's main payer. */
+    payer?: string;
+    /** `prepares` moves money only inside the payer's own account. */
+    role?: "prepares" | "departs" | "cashes";
+  }[];
+  /** The other chain's half of a cross-chain payment. */
+  remote?: { chain: string; hash: string; merchant: string; received: string };
+  /** A cash out through a payout provider. */
+  payout?: {
+    provider: string;
+    sandbox: boolean;
+    account: string;
+    memo: string;
+    memoType: string;
+    sent: string;
+  };
   payerBefore?: Balances;
   payerAfter?: Balances;
   facts: Record<string, unknown>;
+}
+
+/** A Base account we hold the key of, so the test money is not sent into nowhere. */
+function evmMerchant(): string {
+  const file = new URL("../../.secrets/evm-merchant.json", import.meta.url);
+  const curve = createECDH("secp256k1");
+  if (existsSync(file)) {
+    curve.setPrivateKey((JSON.parse(readFileSync(file, "utf8")) as { key: string }).key, "hex");
+  } else {
+    curve.generateKeys();
+    writeFileSync(file, JSON.stringify({ key: curve.getPrivateKey("hex") }), { mode: 0o600 });
+  }
+  return `0x${hex(keccak_256(curve.getPublicKey().subarray(1)).subarray(12))}`;
 }
 
 let faucetQueue: Promise<unknown> = Promise.resolve();
@@ -83,16 +140,45 @@ async function balances(address: string): Promise<Balances> {
   );
 }
 
-const newRequest = (title: string, amount = "10") =>
-  createRequest({ network: "testnet", to: merchant, asset: usdc, amount, title });
+const newRequest = (title: string, amount = "10", asset = usdc, to = merchant) =>
+  createRequest({ network: "testnet", to, asset, amount, title });
 
 const planOf = (quote: Quote): PaymentPlan => {
   if (!quote.result.ok) throw new Error("The wallet cannot cover this payment");
   return quote.result.plan;
 };
 
-async function submitSponsored(request: PaymentRequest, transaction: Transaction) {
-  const checked = inspectPayment(network, request, transaction.toXDR());
+/** Fills the test anchor's own form the way a person would. Every detail in it is invented. */
+async function fillReferenceForm(url: string): Promise<void> {
+  const FORM = "https://anchor-reference-server-testanchor.stellar.org";
+  const post = async (path: string, token: string, body?: object) => {
+    const response = await fetch(`${FORM}${path}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    if (!response.ok) throw new Error(`The test anchor's form answered ${response.status}`);
+    return (await response.json()) as { sessionId: string };
+  };
+  const { sessionId } = await post("/start", new URL(url).searchParams.get("token")!);
+  await post("/submit", sessionId, {
+    amount: "5",
+    name: "Test",
+    surname: "Merchant",
+    email: "merchant@example.com",
+    bank: "000000000",
+    account: "000000000",
+  });
+}
+
+/** What our server does with a signed payment, minus the HTTP. */
+async function submitSponsored(
+  request: PaymentRequest,
+  transaction: Transaction,
+  inspect = inspectPayment,
+) {
+  const checked = inspect(network, request, transaction.toXDR(), { sponsor });
+  if (checked.operations.some(({ source }) => source === sponsor)) checked.sign(keys.sponsor);
   const sponsored = TransactionBuilder.buildFeeBumpTransaction(
     keys.sponsor,
     "10000",
@@ -127,13 +213,11 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
       ]),
     );
     const payerBefore = await balances(payer.publicKey());
-    const transaction = buildPayment(network, request, planOf(quote), quote.wallet.payer);
+    const transaction = buildPayment(network, request, planOf(quote), quote.wallet.payer, {
+      sponsor,
+    });
     transaction.sign(payer);
-    const { hash } = await submitClassic(
-      network,
-      transaction,
-      Number(transaction.timeBounds!.maxTime),
-    );
+    const { hash } = await submitSponsored(request, transaction);
     const verified = await verifyTransaction(network, request, hash);
     const noSingle = Object.values(alone).every((value) => parseAmount(value) < quote.amount);
     return {
@@ -142,7 +226,7 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
       request,
       requestId: requestId(request),
       payer: payer.publicKey(),
-      transactions: [{ hash, expect: "succeeds", note: "paid and submitted by the customer" }],
+      transactions: [{ hash, expect: "succeeds", note: "several balances, one transaction" }],
       payerBefore,
       payerAfter: await balances(payer.publicKey()),
       facts: {
@@ -163,7 +247,7 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
       ...plan,
       legs: [...plan.legs.slice(0, -1), { ...last, limit: last.expected / 2n }],
     };
-    const transaction = buildPayment(network, request, broken, quote.wallet.payer);
+    const transaction = buildPayment(network, request, broken, quote.wallet.payer, { sponsor });
     transaction.sign(payer);
     const payerBefore = await balances(payer.publicKey());
     let failure = "";
@@ -199,12 +283,15 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
     const request = newRequest("Evidence: expired quote");
     const quote = await quotePayment(network, payer.publicKey(), usdc, request.amount);
     const past = Math.floor(Date.now() / 1000) - 5;
-    const transaction = buildPayment(network, request, planOf(quote), quote.wallet.payer, past);
+    const transaction = buildPayment(network, request, planOf(quote), quote.wallet.payer, {
+      deadline: past,
+      sponsor,
+    });
     transaction.sign(payer);
     const payerBefore = await balances(payer.publicKey());
     let ours = "";
     try {
-      inspectPayment(network, request, transaction.toXDR());
+      inspectPayment(network, request, transaction.toXDR(), { sponsor });
     } catch (error) {
       ours = (error as TotalisError).code;
     }
@@ -248,7 +335,9 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
       sponsored: true,
     });
     const payerBefore = await balances(payer.publicKey());
-    const transaction = buildPayment(network, request, planOf(ready), ready.wallet.payer);
+    const transaction = buildPayment(network, request, planOf(ready), ready.wallet.payer, {
+      sponsor,
+    });
     transaction.sign(payer);
     const { hash } = await submitSponsored(request, transaction);
     const verified = await verifyTransaction(network, request, hash);
@@ -275,25 +364,25 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
   },
 
   async credit() {
-    const payer = await openWallet("invest");
-    const request = newRequest("Evidence: collateral-backed payment");
+    const payer = await openWallet("credit");
+    const request = newRequest("Evidence: collateral-backed payment", "10", blendUsdc);
     const pool = network.lendingPools[0]!;
-    const quote = await quotePayment(network, payer.publicKey(), usdc, request.amount, {
+    const quote = await quotePayment(network, payer.publicKey(), blendUsdc, request.amount, {
       sponsored: true,
     });
-    const market = await loadCreditMarket(network, pool, payer.publicKey(), usdc);
-    const credit = planCredit(market, quote.sources, usdc, quote.amount);
+    const market = await loadCreditMarket(network, pool, payer.publicKey(), blendUsdc);
+    const credit = planCredit(market, quote.sources, blendUsdc, quote.amount);
     if (!credit.ok) throw new Error(credit.reason);
     const payerBefore = await balances(payer.publicKey());
     const transaction = await buildCreditPayment(network, request, credit.plan, quote.wallet.payer);
     transaction.sign(payer);
     const { hash } = await submitSponsored(request, transaction);
     const verified = await verifyTransaction(network, request, hash);
-    const position = (await loadCreditMarket(network, pool, payer.publicKey(), usdc)).position;
+    const position = (await loadCreditMarket(network, pool, payer.publicKey(), blendUsdc)).position;
 
     let duplicate = "accepted";
     try {
-      const again = await quotePayment(network, payer.publicKey(), usdc, request.amount);
+      const again = await quotePayment(network, payer.publicKey(), blendUsdc, request.amount);
       await buildCreditPayment(
         network,
         request,
@@ -336,14 +425,14 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
   },
 
   async creditFailure() {
-    const payer = await openWallet("invest");
-    const request = newRequest("Evidence: failed credit payment");
+    const payer = await openWallet("credit");
+    const request = newRequest("Evidence: failed credit payment", "10", blendUsdc);
     const pool = network.lendingPools[0]!;
-    const quote = await quotePayment(network, payer.publicKey(), usdc, request.amount, {
+    const quote = await quotePayment(network, payer.publicKey(), blendUsdc, request.amount, {
       sponsored: true,
     });
-    const market = await loadCreditMarket(network, pool, payer.publicKey(), usdc);
-    const credit = planCredit(market, quote.sources, usdc, quote.amount);
+    const market = await loadCreditMarket(network, pool, payer.publicKey(), blendUsdc);
+    const credit = planCredit(market, quote.sources, blendUsdc, quote.amount);
     if (!credit.ok) throw new Error(credit.reason);
     const transaction = await buildCreditPayment(network, request, credit.plan, {
       ...quote.wallet.payer,
@@ -354,7 +443,7 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
     await send(payer, [
       Operation.payment({
         destination: keys.faucet.publicKey(),
-        asset: toSdkAsset(usdc),
+        asset: toSdkAsset(blendUsdc),
         amount: "1",
       }),
     ]);
@@ -366,7 +455,7 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
       failure = error instanceof TotalisError ? `${error.code}: ${error.message}` : String(error);
     }
     const payerAfter = await balances(payer.publicKey());
-    const position = (await loadCreditMarket(network, pool, payer.publicKey(), usdc)).position;
+    const position = (await loadCreditMarket(network, pool, payer.publicKey(), blendUsdc)).position;
     return {
       claim: "A credit payment that fails leaves no loan, no locked collateral and no payment.",
       passed:
@@ -394,6 +483,301 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
     };
   },
 
+  async paidTwice() {
+    const [first, second] = await Promise.all([openWallet("split"), openWallet("split")]);
+    const request = newRequest("Evidence: paid twice at once");
+    // Both customers approve before either payment reaches the ledger.
+    const signed = await Promise.all(
+      [first, second].map(async (payer) => {
+        const quote = await quotePayment(network, payer.publicKey(), usdc, request.amount, {
+          sponsored: true,
+        });
+        const transaction = buildPayment(network, request, planOf(quote), quote.wallet.payer, {
+          sponsor,
+        });
+        transaction.sign(payer);
+        const before = await balances(payer.publicKey());
+        return { payer, transaction, before };
+      }),
+    );
+    const outcomes = await Promise.all(
+      signed.map(async ({ payer, transaction, before }) => {
+        const error = await submitSponsored(request, transaction).then(
+          () => null,
+          (cause: unknown) => (cause instanceof TotalisError ? cause.code : String(cause)),
+        );
+        const after = await balances(payer.publicKey());
+        return {
+          payer: payer.publicKey(),
+          hash: hex(transaction.hash()),
+          error,
+          unchanged: JSON.stringify(before) === JSON.stringify(after),
+          before,
+          after,
+        };
+      }),
+    );
+    const winner = outcomes.find(({ error }) => error === null);
+    const loser = outcomes.find(({ error }) => error !== null);
+    if (!winner || !loser) throw new Error(`Unexpected outcomes: ${JSON.stringify(outcomes)}`);
+    const found = await findPayment(network, request);
+    return {
+      claim:
+        "Two customers pay the same request in the same moment. The ledger takes one and returns the other whole.",
+      passed:
+        loser.error === "already_paid" &&
+        loser.unchanged &&
+        found.status === "paid" &&
+        !found.duplicates &&
+        found.receipt.payer === winner.payer,
+      request,
+      requestId: requestId(request),
+      payer: winner.payer,
+      transactions: [
+        { hash: winner.hash, expect: "succeeds", note: "the payment that counted" },
+        {
+          hash: loser.hash,
+          expect: "fails",
+          note: "the second payment, refused by Stellar itself",
+          payer: loser.payer,
+        },
+      ],
+      payerBefore: winner.before,
+      payerAfter: winner.after,
+      facts: { shownToSecondCustomer: loser.error, secondCustomerUnchanged: loser.unchanged },
+    };
+  },
+
+  async borrowAfterPaid() {
+    const payer = await openWallet("credit");
+    const request = newRequest("Evidence: already paid from balance", "3", blendUsdc);
+    const quote = await quotePayment(network, payer.publicKey(), blendUsdc, request.amount, {
+      sponsored: true,
+    });
+    const payerBefore = await balances(payer.publicKey());
+    const transaction = buildPayment(network, request, planOf(quote), quote.wallet.payer, {
+      sponsor,
+    });
+    transaction.sign(payer);
+    const { hash } = await submitSponsored(request, transaction);
+    const pool = network.lendingPools[0]!;
+    const market = await loadCreditMarket(network, pool, payer.publicKey(), blendUsdc);
+    const again = await loadWallet(network, payer.publicKey());
+    const sources = again.holdings.map(({ asset, spendable }) => ({ asset: asset.id, spendable }));
+    const credit = planCredit(market, sources, blendUsdc, quote.amount);
+    if (!credit.ok) throw new Error(credit.reason);
+    const refused = await buildCreditPayment(network, request, credit.plan, again.payer).then(
+      () => "accepted",
+      (cause: TotalisError) => cause.code,
+    );
+    return {
+      claim: "A request already paid from a balance cannot be paid again with a loan.",
+      passed: refused === "already_paid",
+      request,
+      requestId: requestId(request),
+      payer: payer.publicKey(),
+      transactions: [{ hash, expect: "succeeds", note: "paid from balance" }],
+      payerBefore,
+      payerAfter: await balances(payer.publicKey()),
+      facts: { settlementContractSays: refused },
+    };
+  },
+
+  async crossChain() {
+    const payer = await openWallet("split");
+    const chain = network.bridge.chains[0]!;
+    const request = newRequest(
+      "Evidence: merchant paid on Base",
+      "6",
+      usdc,
+      remoteAccount(chain, evmMerchant()),
+    );
+    const destination = parseRemoteAccount(network.bridge.chains, request.to);
+    await assertRemoteCanReceive(destination);
+    const deliveryFee = await loadDeliveryFee(network, request);
+    const quote = async () => {
+      const wallet = await loadWallet(network, payer.publicKey());
+      const market = await loadMarket(
+        network,
+        wallet.holdings.map(({ asset }) => asset.id),
+        usdc,
+      );
+      return quoteRemote(network, wallet, market, request, deliveryFee, { sponsored: true });
+    };
+    const payerBefore = await balances(payer.publicKey());
+    const first = await quote();
+    const conversion = buildConversion(network, request, planOf(first), first.wallet.payer);
+    conversion.sign(payer);
+    const prepared = await submitSponsored(request, conversion, inspectConversion);
+    const ready = await quote();
+    const burn = await buildRemotePayment(network, request, deliveryFee, ready.wallet.payer);
+    burn.sign(payer);
+    const { hash } = await submitSponsored(request, burn);
+    const departedAt = Date.now();
+
+    const stages: string[] = [];
+    let receipt = await trackRemotePayment(network, request, hash);
+    while (receipt?.stage !== "settled" && Date.now() - departedAt < 90_000) {
+      if (receipt && stages.at(-1) !== receipt.stage) stages.push(receipt.stage);
+      await new Promise((resolve) => setTimeout(resolve, 1_500));
+      receipt = await trackRemotePayment(network, request, hash);
+    }
+    if (!receipt?.destination) throw new Error(`Not delivered: ${JSON.stringify(receipt)}`);
+    const seconds = Math.round((Date.now() - departedAt) / 1000);
+
+    const resumed = await trackRemotePayment(network, request);
+    const twice = await buildRemotePayment(network, request, deliveryFee, {
+      ...ready.wallet.payer,
+      sequence: (BigInt(ready.wallet.payer.sequence) + 1n).toString(),
+    }).then(
+      () => "accepted",
+      (cause: TotalisError) => cause.code,
+    );
+    return {
+      claim:
+        "A customer pays with several Stellar balances and the merchant receives exact USDC on Base.",
+      passed:
+        first.approvals === 2 &&
+        ready.approvals === 1 &&
+        receipt.destination.received === request.amount &&
+        resumed?.source.hash === hash &&
+        twice === "already_paid",
+      request,
+      requestId: requestId(request),
+      payer: payer.publicKey(),
+      transactions: [
+        { hash: prepared.hash, expect: "succeeds", note: "converts to USDC", role: "prepares" },
+        { hash, expect: "succeeds", note: "burns it for Base", role: "departs" },
+      ],
+      remote: {
+        chain: chain.name,
+        hash: receipt.destination.hash,
+        merchant: destination.address,
+        received: receipt.destination.received,
+      },
+      payerBefore,
+      payerAfter: await balances(payer.publicKey()),
+      facts: {
+        stages: [...stages, receipt.stage],
+        secondsFromStellarToBase: seconds,
+        foundAgainWithoutAHash: resumed?.stage,
+        secondAttempt: twice,
+        receipt,
+      },
+    };
+  },
+
+  async cashOut() {
+    const seller = await openWallet("shop");
+    const anchor = await loadAnchor(network, PAYOUT_PROVIDERS.find(({ id }) => id === "sdf-test")!);
+    const account = seller.publicKey();
+    const sign = async (envelope: string) => {
+      const transaction = TransactionBuilder.fromXDR(envelope, network.passphrase);
+      transaction.sign(seller);
+      return transaction.toXDR();
+    };
+    const amount = parseAmount("5");
+    const payerBefore = await balances(account);
+    const token = await signInToAnchor(network, anchor, account, sign);
+    const { id, url } = await startCashOut(anchor, token, account, amount);
+    await fillReferenceForm(url);
+    const until = async (stage: CashOutStage) => {
+      for (let attempt = 0; attempt < 45; attempt++) {
+        const state = await loadCashOut(anchor, token, id);
+        if (state.stage === stage) return state;
+        await new Promise((resolve) => setTimeout(resolve, 2_000));
+      }
+      throw new Error(`The provider never reported ${stage}`);
+    };
+    const ready = await until("ready");
+    const before = await findCashOutPayment(network, anchor, ready, account);
+    const { payer } = await loadWallet(network, account);
+    const payment = buildCashOutPayment(network, anchor, ready, payer, amount);
+    payment.sign(seller);
+    const { hash } = await submitClassic(network, payment, Number(payment.timeBounds!.maxTime));
+    const after = await findCashOutPayment(network, anchor, ready, account);
+    const done = await until("completed");
+    return {
+      claim:
+        "SANDBOX: a merchant cashes out USDC through the Stellar test anchor, which reports the payout complete. No bank is paid.",
+      passed: before === null && after === hash && done.matchedPayment === hash,
+      payer: account,
+      transactions: [
+        {
+          hash,
+          expect: "succeeds",
+          note: "USDC sent to the provider with its memo",
+          role: "cashes",
+        },
+      ],
+      payout: {
+        provider: anchor.provider.domain,
+        sandbox: true,
+        account: ready.payTo!.address,
+        memo: ready.payTo!.memo,
+        memoType: ready.payTo!.memoType,
+        sent: ready.amountIn!,
+      },
+      payerBefore,
+      payerAfter: await balances(account),
+      // The provider's page link carries a session token, so it is left out.
+      facts: { reportedByProvider: { ...done, detailsUrl: null } },
+    };
+  },
+
+  async investment() {
+    const tesouro = network.assets.find(({ code }) => code === "TESOURO")!.id;
+    const faucet = await loadAccount(network, keys.faucet.publicKey());
+    if (balanceOf(faucet!, toSdkAsset(tesouro)) < 5) {
+      await buyInvestment(keys.faucet, tesouro, "5.2");
+    }
+    const payer = await openWallet("treasury");
+    const request = newRequest("Evidence: part of an investment");
+    const investments = network.assets.filter(({ kind }) => kind === "tokenized-security");
+    const held = new Set(investments.map(({ id }) => id));
+    // The checkout leaves investments out until the customer agrees to sell.
+    const [before, quote] = await Promise.all(
+      [held, new Set<string>()].map((excluded) =>
+        quotePayment(network, payer.publicKey(), usdc, request.amount, {
+          sponsored: true,
+          excluded,
+        }),
+      ),
+    );
+    const plan = planOf(quote!);
+    const payerBefore = await balances(payer.publicKey());
+    const transaction = buildPayment(network, request, plan, quote!.wallet.payer, { sponsor });
+    transaction.sign(payer);
+    const { hash } = await submitSponsored(request, transaction);
+    const verified = await verifyTransaction(network, request, hash);
+    const sold = plan.legs.find(({ asset }) => held.has(asset));
+    const payerAfter = await balances(payer.publicKey());
+    return {
+      claim:
+        "SANDBOX ASSET: a customer pays partly by selling some of a tokenized treasury, issued by Etherfuse's own sandbox, and keeps the rest.",
+      passed:
+        verified.status === "paid" &&
+        !before!.result.ok &&
+        sold !== undefined &&
+        Number(payerAfter.TESOURO) > 0,
+      request,
+      requestId: requestId(request),
+      payer: payer.publicKey(),
+      transactions: [
+        { hash, expect: "succeeds", note: "sells part of the investment and pays, together" },
+      ],
+      payerBefore,
+      payerAfter,
+      facts: {
+        soldWithoutConsent: before!.result.ok,
+        mostWithoutSelling: toDecimal(before!.reachable),
+        investment: sold?.asset,
+        investmentSource: "Bought on testnet's public market. Test money, backed by nothing.",
+        receipt: verified.status === "paid" ? verified.receipt : verified,
+      },
+    };
+  },
+
   async claimAndSpend() {
     const payer = await openWallet("unclaimed");
     const request = newRequest("Evidence: claim and spend");
@@ -402,7 +786,7 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
     });
     const plan = planOf(quote);
     const payerBefore = await balances(payer.publicKey());
-    const transaction = buildPayment(network, request, plan, quote.wallet.payer);
+    const transaction = buildPayment(network, request, plan, quote.wallet.payer, { sponsor });
     transaction.sign(payer);
     const { hash } = await submitSponsored(request, transaction);
     const verified = await verifyTransaction(network, request, hash);
@@ -439,7 +823,9 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
       const quote = await quotePayment(network, payer.publicKey(), usdc, request.amount, {
         sponsored: true,
       });
-      const transaction = buildPayment(network, request, planOf(quote), quote.wallet.payer);
+      const transaction = buildPayment(network, request, planOf(quote), quote.wallet.payer, {
+        sponsor,
+      });
       transaction.sign(payer);
       return transaction.toXDR();
     };
@@ -483,7 +869,9 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
 };
 
 const wanted = process.argv.slice(2);
-const all = Object.keys(scenarios).filter((name) => name !== "storefront" || process.env.SHOP_URL);
+/** Run by name only: one needs a shop, the other an asset that is nearly sold out on testnet. */
+const onRequest = new Set(["investment", ...(process.env.SHOP_URL ? [] : ["storefront"])]);
+const all = Object.keys(scenarios).filter((name) => !onRequest.has(name));
 const chosen = wanted.length ? wanted : all;
 const results = await Promise.all(
   chosen.map(async (scenario): Promise<Evidence> => {

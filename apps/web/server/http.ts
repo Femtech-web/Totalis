@@ -8,6 +8,7 @@ const STATUS: Partial<Record<TotalisErrorCode, number>> = {
   request_expired: 410,
   already_paid: 409,
   sponsorship_denied: 403,
+  payments_paused: 503,
   network_unavailable: 503,
 };
 

@@ -1,33 +1,40 @@
 # @totalis/checkout
 
-Accept exact payments on Stellar from whatever balances your customer holds. The money goes straight
-to your own account.
+Checkout for Stellar. Your customer pays from whatever they hold: one balance, several together,
+part of an investment, or credit. You receive the exact amount you asked for, in your own account.
 
-> Testnet only for now. Not yet on npm: use it from this repository.
+There is no API key and nobody holds the money in between.
 
-## 1. Create the payment on your server
+> **Testnet only for now.** Payments use test money. Mainnet is not open for payments yet, and the
+> settlement contract has not been audited.
+
+```bash
+npm install @totalis/checkout
+```
+
+Needs Node 22 or newer on the server.
+
+## 1. Create a payment, on your server
 
 ```ts
 import { Totalis } from "@totalis/checkout";
 
 export const totalis = new Totalis({
-  checkoutUrl: "https://your-totalis-host",
   network: "testnet",
-  account: "G...", // must already hold a trustline for the asset
-  asset: "USDC:G...",
+  account: "G...", // your Stellar account. It must already accept USDC
   merchantName: "Halden Print Room",
 });
 
 const payment = totalis.createPayment({
   amount: "24.50", // a string, never a number
   title: "Tide Table, A3",
-  reference: "HPR-1042", // unique per order
+  reference: "HPR-1042", // your order number
 });
 ```
 
 Store `payment.token` with the order. Send the customer to `payment.url`, or open it from your page.
 
-## 2. Open it from your page
+## 2. Open it, from your page
 
 ```ts
 import { openCheckout } from "@totalis/checkout/browser";
@@ -41,37 +48,49 @@ button.onclick = async () => {
 
 Pass the promise instead of waiting for it. Browsers only allow a window that opens during the click.
 
-Without a build step:
-
-```html
-<script src="https://your-totalis-host/embed.js" defer></script>
-<button data-totalis-checkout="https://your-totalis-host/pay/...">Pay</button>
-```
-
-The button fires `totalis:paid` or `totalis:closed`.
-
-## 3. Confirm on your server
+## 3. Confirm it, on your server
 
 ```ts
+import { fulfilOnce } from "@totalis/checkout";
+
 const result = await totalis.verifyPayment(order.token, {
   amount: order.amount, // from your database
   reference: order.reference, // from your database
-  hash, // optional, from the browser
+});
+
+if (result.status === "paid") {
+  await fulfilOnce(store, result.id, () => ship(order));
+}
+```
+
+| `status`     | Meaning                                                              |
+| ------------ | -------------------------------------------------------------------- |
+| `paid`       | You have the full amount. `hash`, `payer` and `paidAt` say how.      |
+| `in_transit` | Only for payments to Base: the money has left but not arrived. Wait. |
+| `open`       | Nobody has paid yet.                                                 |
+| `expired`    | Nobody paid in time, and now nobody can.                             |
+
+Never skip this step or fill it from the browser. A customer can write their own request for a
+smaller amount and pay it. `verifyPayment` throws when the token is not the order you describe.
+
+`fulfilOnce` needs a store with an atomic `claim`, such as an insert with a unique key. The
+[documentation](https://totalis-checkout.vercel.app/docs/verify) has one for Postgres.
+
+## Being paid on Base
+
+```ts
+import { baseAccount, Totalis } from "@totalis/checkout";
+
+const totalis = new Totalis({
+  network: "testnet",
+  account: baseAccount("testnet", "0x..."),
 });
 ```
 
-`result.status` is `paid`, `open` or `expired`. When paid, `result.receipt` has the transaction hash,
-the payer and what each balance contributed.
+The customer still pays from Stellar. Circle moves the USDC.
 
-Never skip this step or fill it from the browser. A customer can write their own request for a smaller
-amount and pay it. `verifyPayment` throws when the token is not the order you describe.
+## More
 
-A customer may close the window right after approving, so check open orders again before they expire.
-
-## Over HTTP
-
-```
-GET https://your-totalis-host/api/status?request=<token>
-```
-
-Compare the amount, asset, account and order number with your own records.
+[Documentation](https://totalis-checkout.vercel.app/docs) ·
+[Source](https://github.com/Femtech-web/Totalis) ·
+[Report a problem](https://github.com/Femtech-web/Totalis/issues)

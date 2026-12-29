@@ -4,13 +4,18 @@ import { Code } from "@/components/site/code";
 import { SiteFooter, SiteHeader } from "@/components/site/header";
 import { HeroDemo } from "@/components/site/hero-demo";
 import { ButtonLink } from "@/components/ui/button";
+import { HEADING, SECTION } from "@/components/site/page";
+import { SHOP_URL } from "@/lib/links";
 import { reach } from "@/lib/study";
 
-const HEADING = "text-[clamp(30px,4vw,44px)] leading-[1.06] font-medium tracking-[-0.045em]";
-const SECTION = "mt-24 border-t border-line pt-10 sm:mt-32 sm:pt-14";
-
-/** The example storefront, once it is deployed on its own domain. */
-const SHOP_URL = process.env.NEXT_PUBLIC_SHOP_URL;
+const PAYMENTS = [
+  ...PROFILES.map(({ id, title, outcome }) => ({ title, outcome, href: `/try?wallet=${id}` })),
+  {
+    title: "A shop that wants its money on Base",
+    outcome: "The customer pays 8 USDC from Stellar. The shop receives it on another chain.",
+    href: "/try?wallet=split&to=base",
+  },
+];
 
 const GUARANTEES = [
   {
@@ -19,11 +24,11 @@ const GUARANTEES = [
   },
   {
     title: "All of it or none of it",
-    body: "Every conversion and payment is one Stellar transaction. If any part fails, no balance moves.",
+    body: "On Stellar, every conversion and the payment are one transaction. If any part fails, no balance moves.",
   },
   {
-    title: "A receipt anyone can check",
-    body: "Each payment carries a hash of its own request. Totalis keeps no payment records to trust.",
+    title: "Once, with a public receipt",
+    body: "Stellar refuses a second payment for the same request, and anyone can check the first without trusting us.",
   },
 ];
 
@@ -53,8 +58,8 @@ export default function Home() {
               <span className="text-slate">you already own.</span>
             </h1>
             <p className="max-w-[38ch] text-[17px] leading-relaxed text-slate lg:pb-2">
-              Totalis turns the balances in a Stellar wallet into one exact payment. No exchanging
-              first, and no new wallet.
+              Totalis is checkout for Stellar. Customers pay from the balances, investments or
+              credit they have, and the merchant receives the exact amount.
             </p>
           </div>
           <div className="mt-12 sm:mt-16">
@@ -64,25 +69,26 @@ export default function Home() {
 
         <section className={SECTION} aria-labelledby="wallets">
           <h2 id="wallets" className={HEADING}>
-            Three wallets that cannot simply pay
+            Four payments that are usually hard
           </h2>
           <p className="mt-4 max-w-[56ch] text-slate">
-            Each opens a real checkout with a real testnet account behind it. Paying takes about ten
-            seconds and needs nothing installed.
+            Each opens a real checkout with a real testnet account behind it. Paying takes under
+            thirty seconds and needs nothing installed. Testnet prices are invented, so some amounts
+            look odd.
           </p>
           <ul className="mt-10 border-b border-line">
-            {PROFILES.map((profile) => (
-              <li key={profile.id} className="border-t border-line">
+            {PAYMENTS.map(({ title, outcome, href }) => (
+              <li key={href} className="border-t border-line">
                 <Link
-                  href={`/try?wallet=${profile.id}`}
+                  href={href}
                   prefetch={false}
                   className="group grid gap-x-10 gap-y-2 py-6 sm:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_auto] sm:items-baseline"
                 >
-                  <span className="text-[20px] font-medium tracking-[-0.02em] group-hover:text-blue">
-                    {profile.title}
+                  <span className="text-[20px] font-medium tracking-[-0.02em] group-hover:text-link">
+                    {title}
                   </span>
-                  <span className="text-slate">{profile.outcome}</span>
-                  <span className="text-blue">
+                  <span className="text-slate">{outcome}</span>
+                  <span className="text-link">
                     Try it{" "}
                     <span
                       aria-hidden="true"
@@ -128,7 +134,7 @@ export default function Home() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/docs" tone="quiet" mark="→">
-                Read the integration guide
+                Read the docs
               </ButtonLink>
               {SHOP_URL && (
                 <ButtonLink href={SHOP_URL} tone="quiet" mark="↗">

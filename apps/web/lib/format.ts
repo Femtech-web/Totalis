@@ -15,6 +15,11 @@ export function approximate(units: number, asset: string): string {
   return money(BigInt(Math.max(0, Math.round(units))), asset);
 }
 
+/** Exact when the price needs it, two places otherwise. */
+export function fullMoney(amount: bigint, asset: string): string {
+  return `${formatAmount(amount, 2, 7)} ${assetCode(asset)}`;
+}
+
 export function percent(value: number, places = 1): string {
   return `${(value * 100).toFixed(places)}%`;
 }

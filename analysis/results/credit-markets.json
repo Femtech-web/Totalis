@@ -1,5 +1,5 @@
 {
-  "takenAt": "2026-12-28T20:59:30.471Z",
+  "takenAt": "2026-12-28T23:43:34.086Z",
   "pools": [
     {
       "id": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
@@ -13,17 +13,17 @@
           "collateralFactor": 0.75,
           "supplied": 601363,
           "borrowed": 20684,
-          "price": 0.1101996,
-          "suppliedUsd": 66270
+          "price": 0.1112874,
+          "suppliedUsd": 66924
         },
         {
           "asset": "USDC",
           "kind": "stablecoin",
           "collateralFactor": 0.95,
-          "supplied": 7454818,
+          "supplied": 7426775,
           "borrowed": 20321,
-          "price": 0.9999393,
-          "suppliedUsd": 7454365
+          "price": 0.9998472,
+          "suppliedUsd": 7425640
         },
         {
           "asset": "EURC",
@@ -31,8 +31,8 @@
           "collateralFactor": 0.95,
           "supplied": 66373,
           "borrowed": 31435,
-          "price": 1.0668422,
-          "suppliedUsd": 70809
+          "price": 1.0670513,
+          "suppliedUsd": 70823
         }
       ]
     },
@@ -48,8 +48,8 @@
           "collateralFactor": 0.75,
           "supplied": 8136,
           "borrowed": 3336,
-          "price": 0.11019967034964,
-          "suppliedUsd": 897
+          "price": 0.11128744646429,
+          "suppliedUsd": 905
         },
         {
           "asset": "USDC",
@@ -57,8 +57,8 @@
           "collateralFactor": 0.95,
           "supplied": 5475,
           "borrowed": 823,
-          "price": 0.99993935486883,
-          "suppliedUsd": 5475
+          "price": 0.99984726554451,
+          "suppliedUsd": 5474
         },
         {
           "asset": "CETES",
@@ -66,7 +66,7 @@
           "collateralFactor": 0.8,
           "supplied": 107004,
           "borrowed": 24,
-          "price": 0.0602402423143,
+          "price": 0.06024508748531,
           "suppliedUsd": 6446
         },
         {
@@ -75,7 +75,7 @@
           "collateralFactor": 0.9,
           "supplied": 507,
           "borrowed": 3,
-          "price": 1.08510098872251,
+          "price": 1.08511348594285,
           "suppliedUsd": 550
         },
         {
@@ -84,7 +84,7 @@
           "collateralFactor": 0.8,
           "supplied": 2217,
           "borrowed": 0,
-          "price": 0.22856875266812,
+          "price": 0.22857717673613,
           "suppliedUsd": 507
         }
       ]
@@ -101,8 +101,8 @@
           "collateralFactor": 0.75,
           "supplied": 514568,
           "borrowed": 148,
-          "price": 0.1103443,
-          "suppliedUsd": 56780
+          "price": 0.1113731,
+          "suppliedUsd": 57309
         },
         {
           "asset": "USDC",
@@ -119,7 +119,7 @@
           "collateralFactor": 0,
           "supplied": 879,
           "borrowed": 617,
-          "price": 1.0636596,
+          "price": 1.0636618,
           "suppliedUsd": 935
         },
         {
@@ -128,8 +128,8 @@
           "collateralFactor": 0,
           "supplied": 1506688,
           "borrowed": 11603,
-          "price": 0.0001806,
-          "suppliedUsd": 272
+          "price": 0.000182,
+          "suppliedUsd": 274
         },
         {
           "asset": "CB226ZOEYXTBPD3QEGABTJYSKZVBP2PASEISLG3SBMTN5CE4QZUVZ3CE",
@@ -146,7 +146,7 @@
           "collateralFactor": 0,
           "supplied": 37,
           "borrowed": 0,
-          "price": 1.0836304,
+          "price": 1.0836412,
           "suppliedUsd": 40
         },
         {
@@ -155,7 +155,7 @@
           "collateralFactor": 0,
           "supplied": 30965,
           "borrowed": 497,
-          "price": 0.0602588,
+          "price": 0.0602755,
           "suppliedUsd": 1866
         },
         {
@@ -175,7 +175,7 @@
       "asset": "USTRY",
       "issuer": "Etherfuse",
       "holders": 1216,
-      "heldByAccounts": 10104945,
+      "heldByAccounts": 10104953,
       "suppliedToBlend": 544,
       "suppliedShare": 0.01,
       "pools": [
@@ -195,7 +195,7 @@
       "asset": "CETES",
       "issuer": "Etherfuse",
       "holders": 1435,
-      "heldByAccounts": 16251137,
+      "heldByAccounts": 16253669,
       "suppliedToBlend": 137969,
       "suppliedShare": 0.85,
       "pools": [
@@ -215,7 +215,7 @@
       "asset": "TESOURO",
       "issuer": "Etherfuse",
       "holders": 223,
-      "heldByAccounts": 672228,
+      "heldByAccounts": 672133,
       "suppliedToBlend": 2217,
       "suppliedShare": 0.33,
       "pools": [
@@ -229,8 +229,8 @@
     {
       "asset": "USDY",
       "issuer": "Ondo",
-      "holders": 3486,
-      "heldByAccounts": 466494942,
+      "holders": 3485,
+      "heldByAccounts": 466944940,
       "suppliedToBlend": 0,
       "suppliedShare": 0,
       "pools": []
@@ -239,7 +239,7 @@
       "asset": "BENJI",
       "issuer": "Franklin Templeton",
       "holders": 1418,
-      "heldByAccounts": 982777374,
+      "heldByAccounts": 982889442,
       "suppliedToBlend": 0,
       "suppliedShare": 0,
       "pools": []

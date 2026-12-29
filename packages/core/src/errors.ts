@@ -13,6 +13,9 @@ export type TotalisErrorCode =
   | "own_offer"
   | "rejected_transaction"
   | "sponsorship_denied"
+  | "payments_paused"
+  | "bridge_unavailable"
+  | "payout_unavailable"
   | "network_unavailable";
 
 export class TotalisError extends Error {

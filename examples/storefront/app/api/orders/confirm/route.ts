@@ -1,6 +1,9 @@
-import { TotalisError } from "@totalis/checkout";
+import { fulfilOnce, memoryStore, TotalisError } from "@totalis/checkout";
 import { findPrint } from "@/lib/catalogue";
 import { totalis } from "@/lib/totalis";
+
+/** This demo has no database. A real shop claims the payment in the one that holds its orders. */
+const fulfilments = memoryStore();
 
 /** Fulfils an order only after Stellar confirms it was paid in full. */
 export async function POST(request: Request): Promise<Response> {
@@ -17,11 +20,11 @@ export async function POST(request: Request): Promise<Response> {
       reference,
       ...(typeof hash === "string" ? { hash } : {}),
     });
-    return Response.json(
-      result.status === "paid"
-        ? { status: "paid", received: result.receipt.received, hash: result.receipt.hash }
-        : { status: result.status },
-    );
+    if (result.status !== "paid") return Response.json({ status: result.status });
+    await fulfilOnce(fulfilments, result.id, async () => {
+      console.log(`Printing ${reference}, paid by ${result.hash}`);
+    });
+    return Response.json({ status: "paid", received: result.received, hash: result.hash });
   } catch (error) {
     if (error instanceof TotalisError) {
       return Response.json({ error: error.message }, { status: 422 });

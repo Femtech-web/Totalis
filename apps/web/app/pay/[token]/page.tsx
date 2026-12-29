@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { assetCode, decodeRequest, formatAmount, parseAmount } from "@totalis/core";
 import { Checkout } from "@/components/checkout/checkout";
+import { profilesFor } from "@/components/checkout/profiles";
 import { CheckoutHeader, SiteFooter } from "@/components/site/header";
 import { ButtonLink } from "@/components/ui/button";
-import type { PracticeProfile } from "@/lib/wallet";
 
 interface Props {
   params: Promise<{ token: string }>;
@@ -28,8 +28,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     robots: { index: false },
   };
 }
-
-const PROFILES = ["split", "invest", "unclaimed"] as const satisfies readonly PracticeProfile[];
 
 function originOf(value: string | string[] | undefined): string | null {
   if (typeof value !== "string") return null;
@@ -67,7 +65,7 @@ export default async function PayPage({ params, searchParams }: Props) {
   }
   const practice =
     request.network === "testnet"
-      ? (PROFILES.find((profile) => profile === query.practice) ?? null)
+      ? (profilesFor(request).find(({ id }) => id === query.practice)?.id ?? null)
       : null;
   return (
     <Checkout request={request} token={token} practice={practice} opener={originOf(query.opener)} />

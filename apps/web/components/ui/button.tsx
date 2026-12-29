@@ -5,7 +5,7 @@ type Tone = "primary" | "dark" | "quiet";
 
 const TONES: Record<Tone, string> = {
   primary: "border-blue bg-blue text-white enabled:hover:bg-blue-deep hover:border-blue-deep",
-  dark: "border-ink bg-ink text-white enabled:hover:bg-graphite",
+  dark: "border-ink bg-ink text-on-ink enabled:hover:bg-graphite",
   quiet: "border-mist bg-transparent text-ink enabled:hover:border-slate enabled:hover:bg-wash",
 };
 

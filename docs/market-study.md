@@ -66,7 +66,7 @@ Read the same evening:
 | USDY    | 3,486   | none                    |
 | BENJI   | 1,418   | none                    |
 
-All three Blend pools we read had borrowing paused or frozen. People do hold tokenized treasuries on
+All three Blend pools we read had borrowing paused or frozen, and still did on 29 December. People do hold tokenized treasuries on
 Stellar, and almost none of them can be borrowed against there today. We therefore show credit on
 testnet only. 18 accounts in the main sample held one of these assets.
 

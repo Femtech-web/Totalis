@@ -1,4 +1,4 @@
-import { Keypair, TransactionBuilder } from "@stellar/stellar-sdk";
+import { Keypair, TransactionBuilder, type Transaction } from "@stellar/stellar-sdk";
 import { NETWORKS, submitClassic, TotalisError, type NetworkConfig } from "@totalis/core";
 import { postJson } from "./api";
 
@@ -10,7 +10,7 @@ export interface ConnectedWallet {
   disconnect(): Promise<void>;
 }
 
-export type PracticeProfile = "split" | "invest" | "unclaimed";
+export type PracticeProfile = "split" | "credit" | "unclaimed" | "shop";
 
 export async function connectWallet(network: NetworkConfig): Promise<ConnectedWallet> {
   const [{ StellarWalletsKit }, { Networks }, ...modules] = await Promise.all([
@@ -42,6 +42,9 @@ export async function connectWallet(network: NetworkConfig): Promise<ConnectedWa
   };
 }
 
+export const readTransaction = (network: NetworkConfig, envelope: string) =>
+  TransactionBuilder.fromXDR(envelope, network.passphrase) as Transaction;
+
 export async function openPracticeWallet(profile: PracticeProfile): Promise<ConnectedWallet> {
   const network = NETWORKS.testnet;
   const key = Keypair.random();
@@ -50,13 +53,13 @@ export async function openPracticeWallet(profile: PracticeProfile): Promise<Conn
       address: key.publicKey(),
       profile,
     });
-    const grant = TransactionBuilder.fromXDR(transaction, network.passphrase);
+    const grant = readTransaction(network, transaction);
     grant.sign(key);
     try {
-      await submitClassic(network, grant, Math.floor(Date.now() / 1000) + 45);
+      await submitClassic(network, grant, Number(grant.timeBounds!.maxTime));
       break;
     } catch (error) {
-      // Two visitors opening wallets at once compete for one faucet sequence number.
+      // Two visitors can still draw the same faucet channel in the same few seconds.
       if (attempt === 4 || !(error instanceof TotalisError)) throw error;
     }
   }

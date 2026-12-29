@@ -44,6 +44,8 @@ export interface QuoteOptions {
   includeClaimables?: boolean;
   /** True when someone else pays the network fee, so no XLM has to be held back for it. */
   sponsored?: boolean;
+  /** XLM the payment itself will lock, for example by opening a trustline. */
+  reserve?: Stroops;
 }
 
 export async function loadWallet(network: NetworkConfig, address: string): Promise<Wallet> {
@@ -79,7 +81,8 @@ export function quoteFrom(
     .filter(({ asset }) => !excluded.has(asset.id))
     .map(({ asset, spendable }) => ({
       asset: asset.id,
-      spendable: asset.id === NATIVE ? maximum(spendable - fee, 0n) : spendable,
+      spendable:
+        asset.id === NATIVE ? maximum(spendable - fee - (options.reserve ?? 0n), 0n) : spendable,
     }));
   const claimables = options.includeClaimables === false ? [] : wallet.claimables;
   const planOptions = {

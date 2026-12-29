@@ -9,6 +9,10 @@ export interface SupportedAsset {
   name: string;
   issuer: string;
   kind: AssetKind;
+  /** What holding it means, for assets whose name could suggest more. */
+  represents?: string;
+  /** The issuer decides who may hold it. */
+  restricted?: string;
   /** Shown wherever the asset could be mistaken for something it is not. */
   note?: string;
 }
@@ -42,11 +46,21 @@ export const MAINNET_ASSETS: readonly SupportedAsset[] = [
     kind: "stablecoin",
   },
   {
+    id: "NGNC:GASBV6W7GGED66MXEVC7YZHTWWYMSVYEY35USF2HJZBLABLYIFQGXZY6",
+    code: "NGNC",
+    name: "NGN Coin",
+    issuer: "LINK",
+    kind: "stablecoin",
+    represents: "One Nigerian naira, redeemed by LINK to Nigerian bank accounts from 10,000 NGN.",
+  },
+  {
     id: "USTRY:GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
     code: "USTRY",
     name: "Etherfuse US Treasuries",
     issuer: "Etherfuse",
     kind: "tokenized-security",
+    represents:
+      "A token backed by US Treasury notes, issued by Etherfuse. You hold the token, not the bonds.",
   },
   {
     id: "CETES:GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
@@ -54,6 +68,8 @@ export const MAINNET_ASSETS: readonly SupportedAsset[] = [
     name: "Etherfuse Mexican Treasuries",
     issuer: "Etherfuse",
     kind: "tokenized-security",
+    represents:
+      "A token backed by Mexican government CETES, issued by Etherfuse. You hold the token, not the bonds.",
   },
   {
     id: "TESOURO:GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
@@ -61,6 +77,35 @@ export const MAINNET_ASSETS: readonly SupportedAsset[] = [
     name: "Etherfuse Brazilian Treasuries",
     issuer: "Etherfuse",
     kind: "tokenized-security",
+    represents:
+      "A token backed by Brazilian government bonds, issued by Etherfuse. You hold the token, not the bonds.",
+  },
+  {
+    id: "GILTS:GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+    code: "GILTS",
+    name: "Etherfuse UK Gilts",
+    issuer: "Etherfuse",
+    kind: "tokenized-security",
+    represents:
+      "A token backed by UK government gilts, issued by Etherfuse. You hold the token, not the bonds.",
+  },
+  {
+    id: "EUROB:GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+    code: "EUROB",
+    name: "Etherfuse Euro Bonds",
+    issuer: "Etherfuse",
+    kind: "tokenized-security",
+    represents:
+      "A token backed by EU government bonds, issued by Etherfuse. You hold the token, not the bonds.",
+  },
+  {
+    id: "KTB:GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
+    code: "KTB",
+    name: "Etherfuse Korean Treasuries",
+    issuer: "Etherfuse",
+    kind: "tokenized-security",
+    represents:
+      "A token backed by Korean government bonds, issued by Etherfuse. You hold the token, not the bonds.",
   },
   {
     id: "USDY:GAJMPX5NBOG6TQFPQGRABJEEB2YE7RFRLUKJDZAZGAD5GFX4J7TADAZ6",
@@ -68,6 +113,8 @@ export const MAINNET_ASSETS: readonly SupportedAsset[] = [
     name: "Ondo US Dollar Yield",
     issuer: "Ondo",
     kind: "tokenized-security",
+    represents: "A note issued by Ondo and secured by US Treasuries and bank deposits.",
+    restricted: "Ondo does not offer it to US persons.",
   },
   {
     id: "BENJI:GBHNGLLIE3KWGKCHIKMHJ5HVZHYIK7WTBE4QF5PLAKL4CJGSEU7HZIW5",
@@ -75,6 +122,8 @@ export const MAINNET_ASSETS: readonly SupportedAsset[] = [
     name: "Franklin OnChain U.S. Government Money Fund",
     issuer: "Franklin Templeton",
     kind: "tokenized-security",
+    represents: "One share of a registered US money market fund.",
+    restricted: "Franklin Templeton approves every holder. It is redeemed through them.",
   },
   {
     id: "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
@@ -88,22 +137,72 @@ export const MAINNET_ASSETS: readonly SupportedAsset[] = [
 export const TESTNET_ASSETS: readonly SupportedAsset[] = [
   { id: NATIVE, code: "XLM", name: "Stellar Lumens", issuer: "Stellar testnet", kind: "currency" },
   {
-    id: "USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56",
+    id: "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
     code: "USDC",
     name: "USD Coin",
+    issuer: "Circle testnet",
+    kind: "stablecoin",
+  },
+  {
+    id: `EURC:${testnet.testEuroIssuer}`,
+    code: "EURC",
+    name: "stand-in euro",
+    issuer: "Totalis testnet",
+    kind: "stablecoin",
+    note: "A stand-in euro issued by Totalis for testing. Not issued by Circle.",
+  },
+  {
+    id: "USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56",
+    code: "USDC",
+    name: "Blend test dollar",
     issuer: "Blend testnet",
     kind: "stablecoin",
     note: "The test USDC that Blend's testnet pool lends. Not issued by Circle.",
   },
   {
-    id: `EURC:${testnet.testEuroIssuer}`,
-    code: "EURC",
-    name: "Euro Coin",
-    issuer: "Totalis testnet",
-    kind: "stablecoin",
-    note: "A stand-in euro issued by Totalis for testing. Not issued by Circle.",
+    id: "USTRY:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",
+    code: "USTRY",
+    name: "Etherfuse US Treasuries (sandbox)",
+    issuer: "Etherfuse sandbox",
+    kind: "tokenized-security",
+    represents:
+      "A token backed by US Treasury notes, issued by Etherfuse. You hold the token, not the bonds.",
+    note: "Issued by Etherfuse's own sandbox. Test money, backed by nothing.",
+  },
+  {
+    id: "CETES:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",
+    code: "CETES",
+    name: "Etherfuse Mexican Treasuries (sandbox)",
+    issuer: "Etherfuse sandbox",
+    kind: "tokenized-security",
+    represents:
+      "A token backed by Mexican government CETES, issued by Etherfuse. You hold the token, not the bonds.",
+    note: "Issued by Etherfuse's own sandbox. Test money, backed by nothing.",
+  },
+  {
+    id: "TESOURO:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",
+    code: "TESOURO",
+    name: "Etherfuse Brazilian Treasuries (sandbox)",
+    issuer: "Etherfuse sandbox",
+    kind: "tokenized-security",
+    represents:
+      "A token backed by Brazilian government bonds, issued by Etherfuse. You hold the token, not the bonds.",
+    note: "Issued by Etherfuse's own sandbox. Test money, backed by nothing.",
+  },
+  {
+    id: "GILTS:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",
+    code: "GILTS",
+    name: "Etherfuse UK Gilts (sandbox)",
+    issuer: "Etherfuse sandbox",
+    kind: "tokenized-security",
+    represents:
+      "A token backed by UK government gilts, issued by Etherfuse. You hold the token, not the bonds.",
+    note: "Issued by Etherfuse's own sandbox. Test money, backed by nothing.",
   },
 ];
+
+/** The test dollar Blend's testnet pool lends. Credit can only be demonstrated in it. */
+export const BLEND_TESTNET_USDC = TESTNET_ASSETS[3]!.id;
 
 export function findAsset(
   assets: readonly SupportedAsset[],

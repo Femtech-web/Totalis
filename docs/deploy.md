@@ -7,10 +7,10 @@ default.
 | Project    | Root Directory        | Variables                                                                                         |
 | ---------- | --------------------- | ------------------------------------------------------------------------------------------------- |
 | Checkout   | `apps/web`            | `TOTALIS_SPONSOR_SECRET`, `TOTALIS_FAUCET_SECRET`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SHOP_URL` |
-| Storefront | `examples/storefront` | `TOTALIS_CHECKOUT_URL`                                                                            |
+| Storefront | `examples/storefront` | `TOTALIS_CHECKOUT_URL`, and `SHOP_ACCOUNT` to be paid into your own account                       |
 
 The two secrets are testnet keys. `pnpm testnet:setup` writes them to `apps/web/.env.local`. Add them in
-Vercel's settings as sensitive variables. Never put mainnet keys here.
+Vercel's settings as sensitive variables.
 
 ## Steps
 
@@ -35,7 +35,51 @@ Vercel's settings as sensitive variables. Never put mainnet keys here.
 
 5. Open the home page in a private window and try each practice wallet.
 
+## Publishing the SDK
+
+```bash
+pnpm sdk:check                                  # packs it and tests it in a new, separate project
+cd packages/checkout
+npm login
+npm publish --access public
+cd ../.. && pnpm sdk:check @totalis/checkout    # the same test against what is on npm now
+```
+
+The `@totalis` scope has to exist first. Create a free organization called `totalis` on npmjs.com.
+
 ## Keeping the demo alive
 
-Run `pnpm testnet:maintain` daily while people are testing. It moves test prices back to mainnet's and
-says how many practice wallets are left. When it asks for more, run `pnpm testnet:setup`.
+Run `pnpm testnet:maintain` daily while people are testing. It moves test prices back to mainnet's,
+returns the reserves of finished payments to the sponsor and says how many practice wallets are left.
+When it asks for more, run `pnpm testnet:setup`.
+
+## Stopping payments
+
+```bash
+TOTALIS_SPONSOR=S... pnpm ops:pause testnet "Paused while we check something."
+TOTALIS_SPONSOR=S... pnpm ops:pause testnet --resume
+```
+
+It takes effect on every server within seconds, without a deploy. The checkout shows the message.
+Payments already sent still settle.
+
+## The mainnet pilot
+
+It is off, and nothing below should be done without deciding to risk real money.
+
+1. Create a new mainnet account that only sponsors. Fund it with about 60 XLM. Never reuse a key.
+2. Add to the checkout project, as sensitive variables:
+
+   | Variable                         | Value                                                        |
+   | -------------------------------- | ------------------------------------------------------------ |
+   | `TOTALIS_MAINNET_SPONSOR_SECRET` | That account's key                                           |
+   | `TOTALIS_PILOT_ACCOUNTS`         | Public addresses of each payer and merchant, comma separated |
+   | `TOTALIS_PILOT_MAX`              | Optional. At most 5, which is also the default               |
+   | `TOTALIS_MAINNET_PILOT`          | `on`. Set this last                                          |
+
+3. Deploy, then open `/api/service?network=mainnet`. `closed` must be `null` and `pilot.maximum` the
+   limit you expect.
+4. Switch to Mainnet at the top of the app, request 1 USDC to a listed account and pay it from another.
+5. To stop: `pnpm ops:pause mainnet "..."` with that account's key. Then remove `TOTALIS_MAINNET_PILOT`.
+
+Only balance payments in Circle's USDC on Stellar are accepted. Credit and Base settlement stay off.
