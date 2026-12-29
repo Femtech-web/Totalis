@@ -1,14 +1,16 @@
-import { Address, xdr } from "@stellar/stellar-sdk";
+import { bytesToHex } from "@noble/hashes/utils";
+import { Address, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { parseAmount, toDecimal, type Stroops } from "../amounts";
 import { getJson, HttpError } from "../http";
 import type { NetworkConfig } from "../network";
 import { MAX_LIFETIME, requestId, type PaymentRequest } from "../requests/request";
 import { paymentArgument } from "../credit/build";
+import { inboundPayer, readInbound, type InboundTransfer } from "../remote/message";
 import { findOncePayment, findPayerOperation, readContractPayer } from "./records";
 
 type ReceiptNetwork = Pick<
   NetworkConfig,
-  "horizonUrl" | "rpcUrl" | "passphrase" | "settlementContract"
+  "horizonUrl" | "rpcUrl" | "passphrase" | "settlementContract" | "bridge"
 >;
 
 export interface ReceiptLeg {
@@ -23,11 +25,13 @@ export interface PaymentReceipt {
   hash: string;
   ledger: number;
   paidAt: string;
+  /** A Stellar account, or an address on the chain the money came from, as `eip155:8453:0x…`. */
   payer: string;
   /** Who paid the network fee. Different from the payer when the payment was sponsored. */
   feePaidBy: string;
   feeCharged: string;
-  method: "balances" | "credit";
+  /** `bridge` is USDC the customer sent from another chain. */
+  method: "balances" | "credit" | "bridge";
   received: string;
   legs: ReceiptLeg[];
   /** Collateral locked in the lending pool as part of a credit payment. */
@@ -116,20 +120,22 @@ export function reconcile(
   request: PaymentRequest,
   transaction: HorizonTransaction,
   operations: readonly HorizonOperation[],
-  settlementContract?: string | null,
+  network?: Pick<NetworkConfig, "settlementContract" | "bridge">,
 ): Verification {
   const id = requestId(request);
   if (!transaction.successful) return { status: "mismatch", reason: "The transaction failed." };
 
-  const credit = operations.length === 1 && operations[0]!.type === "invoke_host_function";
-  if (credit) {
-    if (!settlementContract || !invokes(operations[0]!, settlementContract)) {
+  const contract = operations.length === 1 && operations[0]!.type === "invoke_host_function";
+  const inbound = contract && network ? readDelivery(network, request, operations[0]!) : null;
+  if (contract && !inbound) {
+    const settlement = network?.settlementContract;
+    if (!settlement || !invokes(operations[0]!, settlement)) {
       return { status: "mismatch", reason: "The payment used an unknown contract." };
     }
     if (!carriesId(operations[0]!, id)) {
       return { status: "mismatch", reason: "The payment belongs to a different request." };
     }
-  } else if (memoHex(transaction) !== id) {
+  } else if (!contract && memoHex(transaction) !== id) {
     return { status: "mismatch", reason: "The payment belongs to a different request." };
   }
 
@@ -167,20 +173,23 @@ export function reconcile(
       if (change.to !== request.to) continue;
       received += parseAmount(change.amount);
       legs.push({
-        asset: change.from === transaction.source_account ? asset : "credit",
-        spent: change.amount,
+        asset: inbound || change.from === transaction.source_account ? asset : "credit",
+        spent: inbound ? toDecimal(inbound.burned) : change.amount,
         delivered: change.amount,
       });
     }
   }
 
-  if (received !== parseAmount(request.amount)) {
+  // Circle's fee comes out on the way. What it did not need reaches the merchant as well.
+  const wanted = parseAmount(request.amount);
+  if (inbound ? received < wanted : received !== wanted) {
     return {
       status: "mismatch",
       reason: `The merchant received ${toDecimal(received)} instead of ${request.amount}.`,
     };
   }
-  if (Date.parse(transaction.created_at) / 1000 > request.expiresAt + 30) {
+  // Money already on its way from another chain cannot be called back, so late is still paid.
+  if (!inbound && Date.parse(transaction.created_at) / 1000 > request.expiresAt + 30) {
     return { status: "mismatch", reason: "The payment arrived after the request expired." };
   }
   return {
@@ -190,10 +199,10 @@ export function reconcile(
       hash: transaction.hash,
       ledger: transaction.ledger,
       paidAt: transaction.created_at,
-      payer: transaction.source_account,
+      payer: inbound ? inboundPayer(inbound) : transaction.source_account,
       feePaidBy: transaction.fee_account,
       feeCharged: toDecimal(BigInt(transaction.fee_charged)),
-      method: credit ? "credit" : "balances",
+      method: inbound ? "bridge" : contract ? "credit" : "balances",
       received: toDecimal(received),
       legs,
       locked,
@@ -207,9 +216,22 @@ function invokes(operation: HorizonOperation, contractId: string): boolean {
   return Address.fromScVal(xdr.ScVal.fromXDR(first.value, "base64")).toString() === contractId;
 }
 
+/** The Circle message a transaction delivered, if it pays this request. */
+function readDelivery(
+  network: Pick<NetworkConfig, "bridge">,
+  request: PaymentRequest,
+  operation: HorizonOperation,
+): InboundTransfer | null {
+  if (!invokes(operation, network.bridge.forwarder)) return null;
+  const message = operation.parameters?.[2];
+  if (message?.type !== "Bytes") return null;
+  const bytes = scValToNative(xdr.ScVal.fromXDR(message.value, "base64")) as Uint8Array;
+  return readInbound(network, request, bytesToHex(bytes));
+}
+
 /** Checks one known transaction. Use this when the checkout has told you its hash. */
 export async function verifyTransaction(
-  network: Pick<NetworkConfig, "horizonUrl" | "settlementContract">,
+  network: Pick<NetworkConfig, "horizonUrl" | "settlementContract" | "bridge">,
   request: PaymentRequest,
   hash: string,
 ): Promise<Verification> {
@@ -221,12 +243,7 @@ export async function verifyTransaction(
         `${network.horizonUrl}/transactions/${hash}/operations?limit=100`,
       ),
     ]);
-    return reconcile(
-      request,
-      transaction,
-      operations._embedded.records,
-      network.settlementContract,
-    );
+    return reconcile(request, transaction, operations._embedded.records, network);
   } catch (error) {
     if (error instanceof HttpError && error.status === 404) return { status: "not_found" };
     throw error;

@@ -9,10 +9,13 @@ export function ConnectStep({
   checkout,
   request,
   autoPractice,
+  onBase,
 }: {
   checkout: Checkout;
   request: PaymentRequest;
   autoPractice: boolean;
+  /** Switches to paying from another chain. Null when this request cannot be paid that way. */
+  onBase: { chain: string; open: () => void } | null;
 }) {
   const { stage, error, network, service } = checkout;
   const working = stage !== "connect";
@@ -63,6 +66,17 @@ export function ConnectStep({
           >
             Connect your Stellar wallet
           </Button>
+          {onBase && (
+            <Button
+              tone="quiet"
+              mark="→"
+              className="mt-3 w-full"
+              disabled={!service}
+              onClick={onBase.open}
+            >
+              Pay with USDC on {onBase.chain}
+            </Button>
+          )}
           {service?.pilot && (
             <p className="mt-4 text-[14px] text-slate">
               This is a private pilot with real money. Only invited accounts can pay, and never more

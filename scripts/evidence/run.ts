@@ -1,7 +1,7 @@
 /**
  * Runs every claim Totalis makes against the live testnet ledger and records what happened.
  *
- *   pnpm evidence            all scenarios but `investment`, which needs a scarce test asset
+ *   pnpm evidence            all scenarios that need nothing special
  *   pnpm evidence combined   one scenario
  *
  * The storefront scenario buys from the example shop over HTTP, so it needs both apps running:
@@ -15,25 +15,35 @@ import { createECDH } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { keccak_256 } from "@noble/hashes/sha3";
 import { Keypair, Operation, TransactionBuilder, type Transaction } from "@stellar/stellar-sdk";
+import { createWalletClient, http } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { baseSepolia } from "viem/chains";
 import {
+  approvalCall,
   assertRemoteCanReceive,
   assetCode,
   BLEND_TESTNET_USDC,
   buildCashOutPayment,
   buildConversion,
   buildCreditPayment,
+  buildInboundDelivery,
   buildPayment,
   buildRemotePayment,
   createRequest,
   decodeRequest,
   findCashOutPayment,
+  findInbound,
   findPayment,
+  inboundCall,
+  inboundChain,
+  inboundIncluded,
   inspectConversion,
   inspectPayment,
   loadAccount,
   loadAnchor,
   loadCashOut,
   loadDeliveryFee,
+  loadInboundFunds,
   loadMarket,
   loadWallet,
   parseAmount,
@@ -41,6 +51,7 @@ import {
   PAYOUT_PROVIDERS,
   planCredit,
   purchasingPower,
+  quoteInbound,
   quotePayment,
   quoteRemote,
   remoteAccount,
@@ -51,6 +62,7 @@ import {
   toDecimal,
   toSdkAsset,
   TotalisError,
+  trackInbound,
   trackRemotePayment,
   verifyTransaction,
   type CashOutStage,
@@ -87,8 +99,10 @@ export interface Evidence {
     /** When it is not the scenario's main payer. */
     payer?: string;
     /** `prepares` moves money only inside the payer's own account. */
-    role?: "prepares" | "departs" | "cashes";
+    role?: "prepares" | "departs" | "arrives" | "cashes";
   }[];
+  /** Where the money came from, when the customer paid from another chain. */
+  origin?: { chain: string; hash: string; payer: string; burned: string };
   /** The other chain's half of a cross-chain payment. */
   remote?: { chain: string; hash: string; merchant: string; received: string };
   /** A cash out through a payout provider. */
@@ -105,8 +119,8 @@ export interface Evidence {
   facts: Record<string, unknown>;
 }
 
-/** A Base account we hold the key of, so the test money is not sent into nowhere. */
-function evmMerchant(): string {
+/** A Base account we hold the key of. Money sent to it pays for the runs that start on Base. */
+function evmAccount(): { address: string; key: string } {
   const file = new URL("../../.secrets/evm-merchant.json", import.meta.url);
   const curve = createECDH("secp256k1");
   if (existsSync(file)) {
@@ -115,7 +129,57 @@ function evmMerchant(): string {
     curve.generateKeys();
     writeFileSync(file, JSON.stringify({ key: curve.getPrivateKey("hex") }), { mode: 0o600 });
   }
-  return `0x${hex(keccak_256(curve.getPublicKey().subarray(1)).subarray(12))}`;
+  return {
+    address: `0x${hex(keccak_256(curve.getPublicKey().subarray(1)).subarray(12))}`,
+    key: curve.getPrivateKey("hex").padStart(64, "0"),
+  };
+}
+
+/** Pays by selling part of an investment, after showing that nothing is sold without consent. */
+async function sellInvestment(profile: DemoProfile, code: string) {
+  const payer = await openWallet(profile);
+  const request = newRequest("Evidence: part of an investment");
+  const investments = network.assets.filter(({ kind }) => kind === "tokenized-security");
+  const held = new Set(investments.map(({ id }) => id));
+  // The checkout leaves investments out until the customer agrees to sell.
+  const [before, quote] = await Promise.all(
+    [held, new Set<string>()].map((excluded) =>
+      quotePayment(network, payer.publicKey(), usdc, request.amount, { sponsored: true, excluded }),
+    ),
+  );
+  const plan = planOf(quote!);
+  const payerBefore = await balances(payer.publicKey());
+  const transaction = buildPayment(network, request, plan, quote!.wallet.payer, { sponsor });
+  transaction.sign(payer);
+  const { hash } = await submitSponsored(request, transaction);
+  const verified = await verifyTransaction(network, request, hash);
+  const sold = plan.legs.find(({ asset }) => held.has(asset));
+  const payerAfter = await balances(payer.publicKey());
+  return {
+    passed:
+      verified.status === "paid" &&
+      !before!.result.ok &&
+      sold !== undefined &&
+      Number(payerAfter[code]) > 0,
+    request,
+    requestId: requestId(request),
+    payer: payer.publicKey(),
+    transactions: [
+      {
+        hash,
+        expect: "succeeds" as const,
+        note: "sells part of the investment and pays, together",
+      },
+    ],
+    payerBefore,
+    payerAfter,
+    facts: {
+      soldWithoutConsent: before!.result.ok,
+      mostWithoutSelling: toDecimal(before!.reachable),
+      investment: sold?.asset,
+      receipt: verified.status === "paid" ? verified.receipt : verified,
+    },
+  };
 }
 
 let faucetQueue: Promise<unknown> = Promise.resolve();
@@ -198,6 +262,8 @@ async function post(url: string, body: object): Promise<{ status: number; body: 
   return { status: response.status, body: (await response.json()) as Answer };
 }
 type Answer = Record<string, unknown> & { error?: { code?: string } | string };
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString("hex");
 
@@ -590,7 +656,7 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
       "Evidence: merchant paid on Base",
       "6",
       usdc,
-      remoteAccount(chain, evmMerchant()),
+      remoteAccount(chain, evmAccount().address),
     );
     const destination = parseRemoteAccount(network.bridge.chains, request.to);
     await assertRemoteCanReceive(destination);
@@ -731,48 +797,106 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
     if (balanceOf(faucet!, toSdkAsset(tesouro)) < 5) {
       await buyInvestment(keys.faucet, tesouro, "5.2");
     }
-    const payer = await openWallet("treasury");
-    const request = newRequest("Evidence: part of an investment");
-    const investments = network.assets.filter(({ kind }) => kind === "tokenized-security");
-    const held = new Set(investments.map(({ id }) => id));
-    // The checkout leaves investments out until the customer agrees to sell.
-    const [before, quote] = await Promise.all(
-      [held, new Set<string>()].map((excluded) =>
-        quotePayment(network, payer.publicKey(), usdc, request.amount, {
-          sponsored: true,
-          excluded,
-        }),
-      ),
-    );
-    const plan = planOf(quote!);
-    const payerBefore = await balances(payer.publicKey());
-    const transaction = buildPayment(network, request, plan, quote!.wallet.payer, { sponsor });
-    transaction.sign(payer);
-    const { hash } = await submitSponsored(request, transaction);
-    const verified = await verifyTransaction(network, request, hash);
-    const sold = plan.legs.find(({ asset }) => held.has(asset));
-    const payerAfter = await balances(payer.publicKey());
+    const run = await sellInvestment("treasury", "TESOURO");
     return {
+      ...run,
       claim:
         "SANDBOX ASSET: a customer pays partly by selling some of a tokenized treasury, issued by Etherfuse's own sandbox, and keeps the rest.",
+      facts: {
+        ...run.facts,
+        investmentSource: "Bought on testnet's public market. Test money, backed by nothing.",
+      },
+    };
+  },
+
+  async standIn() {
+    const run = await sellInvestment("investment", "TBILL");
+    return {
+      ...run,
+      claim:
+        "STAND-IN ASSET: the practice wallet does the same with an investment token we issue ourselves, so anyone can try it.",
+      facts: {
+        ...run.facts,
+        investmentSource:
+          "Issued by Totalis, quoted at the mainnet price of Etherfuse's USTRY. Backed by nothing.",
+      },
+    };
+  },
+
+  async fromBase() {
+    const request = newRequest("Evidence: paid from Base", "1");
+    const chain = inboundChain(network, request)!;
+    const account = privateKeyToAccount(`0x${evmAccount().key}`);
+    const wallet = createWalletClient({
+      account,
+      chain: baseSepolia,
+      transport: http(chain.rpcUrls[0]),
+    });
+    const included = async (hash: string) => {
+      while (!(await inboundIncluded(chain, hash))) await pause(1_500);
+    };
+    const [quote, funds] = await Promise.all([
+      quoteInbound(network, request, chain),
+      loadInboundFunds(chain, account.address),
+    ]);
+    if (funds.allowance < quote.burned) {
+      await included(await wallet.sendTransaction(approvalCall(chain, quote)));
+    }
+    const sent = Date.now();
+    const burn = await wallet.sendTransaction(inboundCall(network, request, chain, quote));
+    await included(burn);
+    const found = await findInbound(chain, request, account.address);
+
+    let progress = await trackInbound(network, request, chain, burn);
+    while (progress?.stage === "departed") {
+      await pause(1_500);
+      progress = await trackInbound(network, request, chain, burn);
+    }
+    const deliver = async () => {
+      const { sequence } = (await loadAccount(network, sponsor))!;
+      const payer = { address: sponsor, sequence };
+      const delivery = await buildInboundDelivery(network, progress!.message!, payer);
+      delivery.sign(keys.sponsor);
+      return submitClassic(network, delivery, Number(delivery.timeBounds!.maxTime));
+    };
+    const { hash } = await deliver();
+    const seconds = Math.round((Date.now() - sent) / 1000);
+    const again = await deliver().then(
+      () => "delivered twice",
+      (error: unknown) => (error instanceof TotalisError ? error.code : String(error)),
+    );
+    const verified = await verifyTransaction(network, request, hash);
+    const byItself = await findPayment(network, request);
+    return {
+      claim:
+        "A customer pays with USDC on Base, and the merchant receives the full amount on Stellar, once.",
       passed:
+        found === burn &&
+        again === "bridge_unavailable" &&
         verified.status === "paid" &&
-        !before!.result.ok &&
-        sold !== undefined &&
-        Number(payerAfter.TESOURO) > 0,
+        verified.receipt.method === "bridge" &&
+        byItself.status === "paid" &&
+        byItself.receipt.hash === hash,
       request,
       requestId: requestId(request),
-      payer: payer.publicKey(),
       transactions: [
-        { hash, expect: "succeeds", note: "sells part of the investment and pays, together" },
+        {
+          hash,
+          expect: "succeeds",
+          note: "mints the USDC on Stellar and pays the merchant",
+          payer: sponsor,
+          role: "arrives",
+        },
       ],
-      payerBefore,
-      payerAfter,
+      origin: {
+        chain: chain.name,
+        hash: burn,
+        payer: account.address,
+        burned: toDecimal(quote.burned),
+      },
       facts: {
-        soldWithoutConsent: before!.result.ok,
-        mostWithoutSelling: toDecimal(before!.reachable),
-        investment: sold?.asset,
-        investmentSource: "Bought on testnet's public market. Test money, backed by nothing.",
+        secondsFromBurnToPaid: seconds,
+        deliveringItAgain: again,
         receipt: verified.status === "paid" ? verified.receipt : verified,
       },
     };
@@ -869,8 +993,12 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
 };
 
 const wanted = process.argv.slice(2);
-/** Run by name only: one needs a shop, the other an asset that is nearly sold out on testnet. */
-const onRequest = new Set(["investment", ...(process.env.SHOP_URL ? [] : ["storefront"])]);
+/** Run by name only: they need a shop, a sold-out test asset, or gas on Base Sepolia. */
+const onRequest = new Set([
+  "investment",
+  "fromBase",
+  ...(process.env.SHOP_URL ? [] : ["storefront"]),
+]);
 const all = Object.keys(scenarios).filter((name) => !onRequest.has(name));
 const chosen = wanted.length ? wanted : all;
 const results = await Promise.all(

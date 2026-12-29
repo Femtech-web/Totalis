@@ -490,6 +490,7 @@ export function useCheckout(request: PaymentRequest, token: string) {
     choose,
     setConsent,
     pay,
+    settle,
   };
 }
 

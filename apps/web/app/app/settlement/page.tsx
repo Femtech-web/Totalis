@@ -22,7 +22,7 @@ const codes = NETWORKS.testnet.assets
 const TESTNET: Row[] = [
   {
     title: "Stellar account",
-    body: `Any listed asset, for example ${[...new Set(codes)].join(", ")}. Settles in about five seconds with one approval. The account must already accept the asset.`,
+    body: `Any listed asset, for example ${[...new Set(codes)].join(", ")}. Settles in about five seconds with one approval. The account must already accept the asset. Customers can also pay it with USDC on Base.`,
     status: "testnet",
     action: <TextLink href="/app">Request a payment</TextLink>,
   },

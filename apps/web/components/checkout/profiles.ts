@@ -27,6 +27,12 @@ export const PROFILES: readonly Profile[] = [
     holdings: "4 USDC, plus 8 USDC sent but not yet claimed",
     outcome: "Claimed and spent with the same approval.",
   },
+  {
+    id: "investment",
+    title: "Money in an investment",
+    holdings: "4 USDC and 20 stand-in Treasury tokens",
+    outcome: "Nothing is sold until you allow it. Then only what the payment needs.",
+  },
 ];
 
 /** Blend's testnet pool lends its own test dollar, so that wallet only fits requests for it. */

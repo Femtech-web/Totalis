@@ -1,17 +1,36 @@
-import type { RemoteChain } from "@totalis/core";
+import type { EvmAddress, EvmCall, EvmHash, RemoteChain } from "@totalis/core";
 
 interface Provider {
   request(call: { method: string; params?: unknown[] }): Promise<unknown>;
 }
 
-/** Sends one prepared call from whatever Ethereum wallet the browser has. */
-export async function sendOnEvm(
-  chain: RemoteChain,
-  call: { to: string; data: string },
-): Promise<string> {
+export interface EvmWallet {
+  address: EvmAddress;
+  send(call: EvmCall): Promise<EvmHash>;
+}
+
+/** Connects whatever Ethereum wallet the browser has, on the chain we need. */
+export async function connectEvm(chain: RemoteChain): Promise<EvmWallet> {
   const provider = (window as { ethereum?: Provider }).ethereum;
-  if (!provider) throw new Error("This browser has no Ethereum wallet installed.");
-  const [from] = (await provider.request({ method: "eth_requestAccounts" })) as string[];
+  if (!provider) {
+    throw new Error("This browser has no Ethereum wallet. MetaMask or Coinbase Wallet will do.");
+  }
+  const [address] = (await provider.request({ method: "eth_requestAccounts" })) as EvmAddress[];
+  if (!address) throw new Error("The wallet did not share an account.");
+  await selectChain(provider, chain);
+  return {
+    address,
+    send: async ({ to, data }) => {
+      await selectChain(provider, chain);
+      return (await provider.request({
+        method: "eth_sendTransaction",
+        params: [{ from: address, to, data }],
+      })) as EvmHash;
+    },
+  };
+}
+
+async function selectChain(provider: Provider, chain: RemoteChain): Promise<void> {
   const chainId = `0x${chain.chainId.toString(16)}`;
   try {
     await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId }] });
@@ -31,8 +50,4 @@ export async function sendOnEvm(
       ],
     });
   }
-  return (await provider.request({
-    method: "eth_sendTransaction",
-    params: [{ from, to: call.to, data: call.data }],
-  })) as string;
 }

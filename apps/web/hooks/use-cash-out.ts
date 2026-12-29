@@ -17,9 +17,11 @@ import {
   TotalisError,
   type Anchor,
   type CashOut,
+  type NetworkName,
   type Stroops,
 } from "@totalis/core";
 import { errorMessage } from "@/lib/format";
+import { loadService } from "@/lib/service";
 import {
   connectWallet,
   openPracticeWallet,
@@ -27,8 +29,6 @@ import {
   type ConnectedWallet,
 } from "@/lib/wallet";
 
-const network = NETWORKS.testnet;
-const provider = PAYOUT_PROVIDERS.find((item) => item.network === network.name)!;
 const POLL_MS = 3_000;
 
 export type Busy = "connecting" | "signing-in" | "opening" | "sending" | null;
@@ -37,7 +37,9 @@ export type Busy = "connecting" | "signing-in" | "opening" | "sending" | null;
  * One cash out, driven by what the provider reports. The provider's own record is the state, so
  * signing in again on any device finds it where it was.
  */
-export function useCashOut() {
+export function useCashOut(name: NetworkName) {
+  const network = NETWORKS[name];
+  const provider = PAYOUT_PROVIDERS.find((item) => item.network === name)!;
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const [wallet, setWallet] = useState<ConnectedWallet | null>(null);
   const [balance, setBalance] = useState<Stroops | null>(null);
@@ -55,13 +57,16 @@ export function useCashOut() {
     void loadAnchor(network, provider)
       .then(setAnchor)
       .catch((cause: unknown) => setError(plain(cause)));
-  }, []);
+  }, [network, provider]);
 
-  const readBalance = useCallback(async (address: string) => {
-    const { holdings } = await loadWallet(network, address);
-    const held = holdings.find(({ asset }) => asset.id === provider.asset);
-    setBalance(held?.spendable ?? 0n);
-  }, []);
+  const readBalance = useCallback(
+    async (address: string) => {
+      const { holdings } = await loadWallet(network, address);
+      const held = holdings.find(({ asset }) => asset.id === provider.asset);
+      setBalance(held?.spendable ?? 0n);
+    },
+    [network, provider],
+  );
 
   const connect = useCallback(
     async (practice: boolean) => {
@@ -69,6 +74,15 @@ export function useCashOut() {
       setBusy("connecting");
       try {
         const connected = await (practice ? openPracticeWallet("shop") : connectWallet(network));
+        if (network.access === "pilot") {
+          const { closed, invited } = await loadService(network.name, connected.address);
+          if (closed || !invited) {
+            throw new TotalisError(
+              "sponsorship_denied",
+              closed ?? "This account is not in the mainnet pilot.",
+            );
+          }
+        }
         await readBalance(connected.address);
         setWallet(connected);
       } catch (cause) {
@@ -77,7 +91,7 @@ export function useCashOut() {
         setBusy(null);
       }
     },
-    [readBalance],
+    [network, readBalance],
   );
 
   const start = useCallback(
@@ -121,7 +135,7 @@ export function useCashOut() {
         setBusy(null);
       }
     },
-    [anchor, balance, token, wallet],
+    [anchor, balance, network, token, wallet],
   );
 
   const resume = useCallback(
@@ -132,7 +146,7 @@ export function useCashOut() {
       setPayment(await findCashOutPayment(network, anchor, item, wallet.address).catch(() => null));
       setCashOut(item);
     },
-    [anchor, wallet],
+    [anchor, network, wallet],
   );
 
   const id = cashOut?.id;
@@ -173,7 +187,7 @@ export function useCashOut() {
     } finally {
       setBusy(null);
     }
-  }, [anchor, cashOut, readBalance, token, wallet]);
+  }, [anchor, cashOut, network, readBalance, token, wallet]);
 
   const reset = useCallback(() => {
     setCashOut(null);

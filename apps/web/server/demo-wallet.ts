@@ -27,6 +27,7 @@ export const DEMO_PROFILES = {
   split: { usdc: "4", euro: "3", xlmWorth: "4" },
   credit: { blendUsdc: "4", xlm: "122" },
   unclaimed: { usdc: "4", xlm: "3", unclaimed: "8" },
+  investment: { usdc: "4", treasury: "20", xlm: "3" },
   shop: { usdc: "10", xlm: "3" },
   treasury: { usdc: "8", tesouro: "5", xlm: "3" },
 } as const satisfies Record<string, Grant>;
@@ -35,6 +36,8 @@ interface Grant {
   usdc?: string;
   euro?: string;
   blendUsdc?: string;
+  /** Our own stand-in investment. */
+  treasury?: string;
   /** Etherfuse's own sandbox token. Too scarce on testnet to offer visitors. */
   tesouro?: string;
   unclaimed?: string;
@@ -83,12 +86,14 @@ export async function buildDemoGrant(
   const from = faucet.publicKey();
   const grant: Grant = DEMO_PROFILES[profile];
   const usdc = network.circleUsdc;
+  const asset = (wanted: string) => network.assets.find(({ code }) => code === wanted)!.id;
   const lines = [
     [usdc, grant.usdc],
-    [network.assets.find(({ code }) => code === "EURC")!.id, grant.euro],
+    [asset("EURC"), grant.euro],
     [BLEND_TESTNET_USDC, grant.blendUsdc],
-    [network.assets.find(({ code }) => code === "TESOURO")!.id, grant.tesouro],
-  ].flatMap(([asset, amount]) => (asset && amount ? [{ asset: toSdkAsset(asset), amount }] : []));
+    [asset("TBILL"), grant.treasury],
+    [asset("TESOURO"), grant.tesouro],
+  ].flatMap(([id, amount]) => (id && amount ? [{ asset: toSdkAsset(id), amount }] : []));
   const startingBalance = grant.xlm ?? (await xlmFor(network, grant.xlmWorth!, lines.length));
 
   const builder = new TransactionBuilder(new Account(channel.publicKey(), source.sequence), {

@@ -12,13 +12,28 @@ interface Reservation {
 const inFlight = new Set<Reservation>();
 
 /** Checks the sponsor's limits, then holds this payment's share of them until it is released. */
-export async function reserveBudget(
+export function reserveBudget(service: Service, payer: string, fee: Stroops): Promise<() => void> {
+  return reserve(service, payer, fee, false);
+}
+
+/** For money that has already left the customer. A pause stops new payments, never this. */
+export function reserveDelivery(
+  service: Service,
+  merchant: string,
+  fee: Stroops,
+): Promise<() => void> {
+  return reserve(service, `delivery:${merchant}`, fee, true);
+}
+
+async function reserve(
   { network, sponsor, limits }: Service,
   payer: string,
   fee: Stroops,
+  finishing: boolean,
 ): Promise<() => void> {
   const address = sponsor.publicKey();
-  const state = await loadSponsorState(network, address);
+  const loaded = await loadSponsorState(network, address);
+  const state = finishing ? { ...loaded, paused: null } : loaded;
   const perPayer = new Map(state.perPayer);
   let { feesToday } = state;
   for (const held of inFlight) {

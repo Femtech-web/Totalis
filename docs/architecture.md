@@ -100,6 +100,20 @@ settled       minted to the merchant, read from Base itself
 
 `verifyPayment` reports the first three as `in_transit`.
 
+## Paying from Base
+
+The reverse uses no contract of ours. The customer's own wallet burns USDC through Circle's contract on
+Base, naming Circle's forwarder on Stellar as the receiver. What Circle signs also carries the
+merchant's Stellar account and the request id.
+
+`/api/deliver` waits for that signature, then sends one Stellar transaction to the forwarder. It mints
+the USDC and passes it to the merchant in the same step. Anyone could send it, because the account to
+pay is fixed inside the signed message.
+
+The receipt is rebuilt from that Stellar transaction: Circle's forwarder, a known chain, this merchant,
+this request id, and at least the full amount. The customer adds Circle's fee on top, and any part of it
+that Circle did not use goes to the merchant.
+
 ## Paying the network fee
 
 The submit route wraps the signed payment in a fee bump. Before it does, it checks that the transaction

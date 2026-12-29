@@ -614,6 +614,128 @@
       }
     },
     {
+      "scenario": "standIn",
+      "ranAt": "2026-12-29T05:10:28.081Z",
+      "passed": true,
+      "request": {
+        "version": 1,
+        "network": "testnet",
+        "to": "GD4D6CGHHFEASKVYGJBLZUDSGGIDGXPCT3OORHW7PHOPJ27KC26XCGZH",
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "amount": "10.0000000",
+        "title": "Evidence: part of an investment",
+        "reference": "919836b3ab9442de",
+        "expiresAt": 1798607432,
+        "nonce": "919836b3ab9442de"
+      },
+      "requestId": "713e5e9fa7efaeca647d5ee548efb3995409973cd849a253f228fb103d742d7c",
+      "payer": "GBK6U6RN6UKNBGSV2IDTSBROKL7YWS2ONMKPARQE7FHQMHIC4YG5KYYN",
+      "transactions": [
+        {
+          "hash": "417bd16ae57d555b00b069f494d2e15ff3ebaca16989f517a406cde9787987da",
+          "expect": "succeeds",
+          "note": "sells part of the investment and pays, together"
+        }
+      ],
+      "payerBefore": {
+        "TBILL": "20.0000000",
+        "USDC": "4.0000000",
+        "XLM": "3.0000000"
+      },
+      "payerAfter": {
+        "TBILL": "14.4651788",
+        "USDC": "0.0000000",
+        "XLM": "3.0000000"
+      },
+      "facts": {
+        "soldWithoutConsent": false,
+        "mostWithoutSelling": "5.5471990",
+        "investment": "TBILL:GD62MB76JSQDT2ITDCYURZM4EXSCJTPIHRELJ4WWRX3RVWJPBYFYGVIU",
+        "receipt": {
+          "requestId": "713e5e9fa7efaeca647d5ee548efb3995409973cd849a253f228fb103d742d7c",
+          "hash": "417bd16ae57d555b00b069f494d2e15ff3ebaca16989f517a406cde9787987da",
+          "ledger": 6499475,
+          "paidAt": "2026-12-29T05:10:36Z",
+          "payer": "GBK6U6RN6UKNBGSV2IDTSBROKL7YWS2ONMKPARQE7FHQMHIC4YG5KYYN",
+          "feePaidBy": "GDRBTFMJ5MEILJ3IGYPPPDYKJLCRZCW47NTUVHUDVXMZFKSFWIVGFUKK",
+          "feeCharged": "0.0000700",
+          "method": "balances",
+          "received": "10.0000000",
+          "legs": [
+            {
+              "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+              "spent": "4.0000000",
+              "delivered": "4.0000000"
+            },
+            {
+              "asset": "TBILL:GD62MB76JSQDT2ITDCYURZM4EXSCJTPIHRELJ4WWRX3RVWJPBYFYGVIU",
+              "spent": "5.5348212",
+              "delivered": "6.0000000"
+            }
+          ],
+          "locked": []
+        },
+        "investmentSource": "Issued by Totalis, quoted at the mainnet price of Etherfuse's USTRY. Backed by nothing."
+      },
+      "claim": "STAND-IN ASSET: the practice wallet does the same with an investment token we issue ourselves, so anyone can try it."
+    },
+    {
+      "scenario": "fromBase",
+      "ranAt": "2026-12-29T05:26:18.704Z",
+      "claim": "A customer pays with USDC on Base, and the merchant receives the full amount on Stellar, once.",
+      "passed": true,
+      "request": {
+        "version": 1,
+        "network": "testnet",
+        "to": "GD4D6CGHHFEASKVYGJBLZUDSGGIDGXPCT3OORHW7PHOPJ27KC26XCGZH",
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "amount": "1.0000000",
+        "title": "Evidence: paid from Base",
+        "reference": "73d91efd8a63934f",
+        "expiresAt": 1798608378,
+        "nonce": "73d91efd8a63934f"
+      },
+      "requestId": "3c1d288289882f80bcae8a609602de44944fc972dcc0f02e49b19d9fc63e46cf",
+      "transactions": [
+        {
+          "hash": "c1d8d116237d2072dc16abff45c0aa2094f14658942b2c27e996ffb001f7be48",
+          "expect": "succeeds",
+          "note": "mints the USDC on Stellar and pays the merchant",
+          "payer": "GDRBTFMJ5MEILJ3IGYPPPDYKJLCRZCW47NTUVHUDVXMZFKSFWIVGFUKK",
+          "role": "arrives"
+        }
+      ],
+      "origin": {
+        "chain": "Base Sepolia",
+        "hash": "0x511d48b5ea61af243c7264273426d26b23892862f25be68f97f15417f1711c9a",
+        "payer": "0xb28d37B0CaA4693430a31Ea147Ad230a9366F44B",
+        "burned": "1.0001310"
+      },
+      "facts": {
+        "secondsFromBurnToPaid": 13,
+        "deliveringItAgain": "bridge_unavailable",
+        "receipt": {
+          "requestId": "3c1d288289882f80bcae8a609602de44944fc972dcc0f02e49b19d9fc63e46cf",
+          "hash": "c1d8d116237d2072dc16abff45c0aa2094f14658942b2c27e996ffb001f7be48",
+          "ledger": 6499666,
+          "paidAt": "2026-12-29T05:26:31Z",
+          "payer": "eip155:84532:0xb28d37B0CaA4693430a31Ea147Ad230a9366F44B",
+          "feePaidBy": "GDRBTFMJ5MEILJ3IGYPPPDYKJLCRZCW47NTUVHUDVXMZFKSFWIVGFUKK",
+          "feeCharged": "0.0048792",
+          "method": "bridge",
+          "received": "1.0000010",
+          "legs": [
+            {
+              "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+              "spent": "1.0001310",
+              "delivered": "1.0000010"
+            }
+          ],
+          "locked": []
+        }
+      }
+    },
+    {
       "scenario": "claimAndSpend",
       "ranAt": "2026-12-29T00:59:04.114Z",
       "claim": "Money sent but not yet claimed is claimed and spent with one approval.",
@@ -676,7 +798,7 @@
     },
     {
       "scenario": "storefront",
-      "ranAt": "2026-12-29T00:59:04.114Z",
+      "ranAt": "2026-12-29T04:57:38.151Z",
       "claim": "A separate shop sells a print, confirms it on its own server and resists cheating.",
       "passed": true,
       "request": {
@@ -686,16 +808,16 @@
         "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
         "amount": "11.0000000",
         "title": "Signal Room. Edition of 40, A2",
-        "reference": "HPR-signal-461663",
-        "expiresAt": 1798509544,
-        "nonce": "86e64d65f9fa9716",
+        "reference": "HPR-signal-827022",
+        "expiresAt": 1798523859,
+        "nonce": "d1840f91df1d81d3",
         "merchantName": "Halden Print Room"
       },
-      "requestId": "b015fb59ea9803c342a89604bc2332c5fad17e4906c21965d46ac138bdd86e50",
-      "payer": "GB3XJUYKGA6XLO5QUSMOWCU3BD5ISJPUFCTPMZYVRIK4XWKPWOQR7IQ5",
+      "requestId": "18ce886319eb1d385a91bdb47f9aef3f7e4ed81780035eb47f309e82102ba9a6",
+      "payer": "GDPENXAAM27PH4KGO6RS7TZ5XFNKA5QDPM4HNWSUKU6FT7GABI4ZIUD7",
       "transactions": [
         {
-          "hash": "c261bddd4c18efa58468bacefb815d670754b471cb94afc66e17fe410c5062bf",
+          "hash": "6d69fe0a61bfd3142e63ccb98e629bf4c70a180f00bc28559d3dfb97e037e412",
           "expect": "succeeds",
           "note": "bought through the example storefront"
         }
@@ -703,19 +825,19 @@
       "payerBefore": {
         "EURC": "3.0000000",
         "USDC": "4.0000000",
-        "XLM": "4.5805699"
+        "XLM": "4.5903851"
       },
       "payerAfter": {
-        "EURC": "0.1867761",
+        "EURC": "0.1867759",
         "USDC": "0.0000000",
-        "XLM": "2.0255502"
+        "XLM": "2.0256474"
       },
       "facts": {
-        "order": "HPR-signal-461663",
+        "order": "HPR-signal-827022",
         "shopSays": {
           "status": "paid",
           "received": "11.0000000",
-          "hash": "c261bddd4c18efa58468bacefb815d670754b471cb94afc66e17fe410c5062bf"
+          "hash": "6d69fe0a61bfd3142e63ccb98e629bf4c70a180f00bc28559d3dfb97e037e412"
         },
         "payingTwice": "already_paid",
         "usingACheaperOrdersToken": "This payment does not match the order it was presented for."

@@ -9,7 +9,7 @@ import {
   type RemoteReceipt,
 } from "@totalis/core";
 import { dateTime, errorMessage, exactMoney, shortAddress } from "@/lib/format";
-import { sendOnEvm } from "@/lib/evm";
+import { connectEvm } from "@/lib/evm";
 import { Button } from "../ui/button";
 import { Disclosure, Facts } from "../ui/disclosure";
 import { External } from "../ui/external";
@@ -96,7 +96,7 @@ function DeliverByHand({
     setError(null);
     setState("sending");
     try {
-      await sendOnEvm(chain, deliveryCall(network, request, delivery));
+      await (await connectEvm(chain)).send(deliveryCall(network, request, delivery));
       setState("sent");
     } catch (cause) {
       setError(errorMessage(cause).replace(" Nothing was exchanged or paid.", ""));

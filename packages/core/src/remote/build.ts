@@ -20,9 +20,8 @@ import type { NetworkConfig } from "../network";
 import type { PaymentPlan } from "../planning/plan";
 import { requestId, type PaymentRequest } from "../requests/request";
 import { parseRemoteAccount } from "./chain";
+import { REMOTE_UNIT } from "./message";
 
-/** CCTP carries USDC with six decimals, Stellar with seven. */
-export const REMOTE_UNIT: Stroops = 10n;
 export const MAX_DELIVERY_FEE: Stroops = 20_000_000n;
 const ALLOWANCE_LEDGERS = 120;
 

@@ -18,7 +18,7 @@ Totalis is a checkout that does it in one approval. It reads the customer's bala
 each is really worth right now, and builds a single Stellar transaction that delivers the exact amount to
 the merchant. If any part fails, nothing moves. Customers can agree to sell part of a tokenized
 investment, or keep an asset and borrow the gap from Blend, with every term shown first. Merchants can be
-paid on Stellar, or in USDC on Base.
+paid on Stellar, or in USDC on Base, and a customer whose USDC is on Base can pay a merchant on Stellar.
 
 Merchants install one package. They create a payment, open the checkout and confirm the result by reading
 the ledger. There is no account to open with us and we never hold money.
@@ -47,12 +47,13 @@ repository.
 1. Open the home page and choose "Money split across currencies". Pay. About ten seconds.
 2. Choose "XLM you would rather keep" and compare paying with borrowing.
 3. Choose "A shop that wants its money on Base" and watch it arrive. About twenty seconds.
-4. Buy a print from the separate shop.
-5. Switch to Mainnet at the top and open Assets, to see which real investments could pay right now.
+4. Choose "Money in an investment". Nothing is sold until you agree.
+5. Buy a print from the separate shop.
+6. Switch to Mainnet at the top and open Assets, to see which real investments could pay right now.
 
 ## Status
 
-Working on testnet, with thirteen scenarios recorded and checked independently. Mainnet is read only. The
+Working on testnet, with fourteen scenarios recorded and checked independently. Mainnet is read only. The
 cash out is a provider's sandbox and pays no bank. The contract is not audited. Limits are listed in
 `docs/limitations.md`.
 

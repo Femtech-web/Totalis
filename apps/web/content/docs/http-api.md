@@ -32,7 +32,7 @@ Add `&tx=<hash>` when you know the transaction. It makes the lookup faster.
 }
 ```
 
-`status` is `open`, `in_transit`, `paid` or `expired`. Payments to Base carry `delivery` instead of `receipt`.
+`status` is `open`, `in_transit`, `paid` or `expired`. Payments to Base carry `delivery` instead of `receipt`. A receipt's `method` is `balances`, `credit` or `bridge`, which is USDC sent from Base.
 
 > Compare `network`, `to`, `asset`, `amount` and `reference` with your own order before you ship. Anyone can write a request for a smaller amount and pay it.
 

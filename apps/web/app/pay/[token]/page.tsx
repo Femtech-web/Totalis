@@ -68,6 +68,12 @@ export default async function PayPage({ params, searchParams }: Props) {
       ? (profilesFor(request).find(({ id }) => id === query.practice)?.id ?? null)
       : null;
   return (
-    <Checkout request={request} token={token} practice={practice} opener={originOf(query.opener)} />
+    <Checkout
+      request={request}
+      token={token}
+      practice={practice}
+      fromBase={query.from === "base"}
+      opener={originOf(query.opener)}
+    />
   );
 }

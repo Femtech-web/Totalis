@@ -28,7 +28,7 @@ Some Stellar assets represent government bonds or funds. There are two separate 
 
 You hold a token from the issuer, not the bond or the share itself. The issuer's terms apply.
 
-The mainnet results are quotes, not payments. On testnet we have run one payment from start to finish that sold part of a TESOURO balance, using the sandbox token Etherfuse issues itself. [See it on the ledger](https://stellar.expert/explorer/testnet/tx/f3f5af0a120fdb3d6f6d72dea909ef407735e00c27b9ac39cff8ffa2f847f8ba).
+The mainnet results are quotes, not payments. On testnet we have run one payment from start to finish that sold part of a TESOURO balance, using the sandbox token Etherfuse issues itself. Nobody sells enough of it there for everyone to try, so the "Money in an investment" practice wallet holds TBILL, a stand-in we issue and price like USTRY. [See it on the ledger](https://stellar.expert/explorer/testnet/tx/f3f5af0a120fdb3d6f6d72dea909ef407735e00c27b9ac39cff8ffa2f847f8ba).
 
 > We do not support tokenized company shares or index funds. Every asset we found on Stellar using the codes TSLA, AAPL, NVDA, SPY or QQQ came from an issuer we could not verify.
 

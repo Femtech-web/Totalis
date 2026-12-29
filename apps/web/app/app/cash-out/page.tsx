@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { CashOutFlow } from "@/components/cash-out/cash-out-flow";
+import { MainnetCashOut } from "@/components/cash-out/mainnet-cash-out";
 import { NairaRoute } from "@/components/cash-out/naira-route";
 import { AppHeader, SiteFooter } from "@/components/site/header";
-import { UseNetwork } from "@/components/site/network";
 import { OnNetwork } from "@/components/site/on-network";
 import { SHELL, TITLE } from "@/components/site/page";
-import { Notice } from "@/components/ui/notice";
 
 export const metadata: Metadata = {
   title: "Cash out",
@@ -36,16 +35,10 @@ export default function CashOutPage() {
             </p>
           </div>
           <OnNetwork name="testnet">
-            <CashOutFlow />
+            <CashOutFlow network="testnet" />
           </OnNetwork>
           <OnNetwork name="mainnet">
-            <div className="space-y-5 border border-line bg-surface p-5 sm:p-8">
-              <Notice title="No provider is connected on mainnet">
-                Cashing out real money needs an agreement with a licensed provider. The naira route
-                below shows what one looks like today.
-              </Notice>
-              <UseNetwork name="testnet">Try the test provider on testnet</UseNetwork>
-            </div>
+            <MainnetCashOut />
           </OnNetwork>
         </div>
         <NairaRoute />

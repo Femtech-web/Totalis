@@ -47,8 +47,8 @@ type PaymentResult =
       status: "paid";
       id: string;
       hash: string; // the Stellar transaction that paid
-      payer: string;
-      received: string; // always exactly what you asked for
+      payer: string; // a Stellar account, or "eip155:84532:0x..." when paid from Base
+      received: string; // exactly what you asked for. From Base, never less
       paidAt: string;
       settledOn: string; // "Stellar" or "Base Sepolia"
       final: boolean; // false while the other chain could still reorganise

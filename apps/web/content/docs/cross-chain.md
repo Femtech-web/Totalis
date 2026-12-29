@@ -1,8 +1,13 @@
-Your customer pays on Stellar from any mix of balances. You receive USDC on Base. [Circle's transfer protocol](https://developers.circle.com/cctp) burns the USDC on one chain and issues it on the other, so there is no wrapped token and no pool to trust.
+Money can cross between Stellar and Base in both directions. [Circle's transfer protocol](https://developers.circle.com/cctp) burns the USDC on one chain and issues it on the other, so there is no wrapped token and no pool to trust.
 
 This runs on Stellar testnet and Base Sepolia.
 
-## Set it up
+| You are paid on | The customer pays from                        | What you do                     |
+| --------------- | --------------------------------------------- | ------------------------------- |
+| Base            | Any mix of balances on Stellar                | Use a Base address as `account` |
+| Stellar         | USDC on Base, with MetaMask or another wallet | Nothing. The checkout offers it |
+
+## Be paid on Base
 
 ```ts Your server
 import { baseAccount, Totalis } from "@usetotalis/checkout";
@@ -13,9 +18,9 @@ const totalis = new Totalis({
 });
 ```
 
-Everything else stays the same. Amounts can have six decimals instead of seven, because that is what USDC has on Base.
+Your customer still pays on Stellar from any mix of balances. Everything else stays the same. Amounts can have six decimals instead of seven, because that is what USDC has on Base.
 
-## What the customer does
+### What the customer does
 
 If they already hold enough USDC, they approve once. If not, they approve twice: first to convert what they hold into USDC, then to send it.
 
@@ -23,7 +28,7 @@ These are two transactions, and we do not pretend otherwise. If the second one n
 
 The customer pays Circle's delivery fee, about 0.06 USDC when we measured it. It is shown before they approve. You receive the full amount.
 
-## Wait for `paid`
+### Wait for `paid`
 
 ```ts Your server
 const result = await totalis.verifyPayment(order.token, order);
@@ -40,12 +45,29 @@ The money leaving Stellar is not the same as you being paid. `paid` means we fou
 
 `result.final` is false for roughly 20 minutes, while Base could in theory still reorganise. For large orders, wait until it is true.
 
-## If it does not arrive
+### If it does not arrive
 
 Once Circle has signed for a payment, anyone can deliver it, and it can only go to your address. If the usual delivery does not happen, the payment page offers a button that finishes it from any wallet on Base.
 
 Nothing can call the money back after it leaves Stellar.
 
-## Not available
+## Be paid on Stellar, from Base
 
-Paying from Base to a merchant on Stellar is not built.
+When you ask for Circle's USDC on Stellar, the checkout also offers **Pay with USDC on Base**. You change nothing.
+
+1. The customer connects an Ethereum wallet. The first payment needs two approvals: one lets Circle's contract take this exact amount, the other pays.
+2. Circle signs for the USDC that left Base.
+3. We send the last transaction on Stellar and pay its fee. Circle's contract there issues the USDC to your account in the same step.
+
+The customer pays Circle's fee of about 0.013% and a little ETH for gas. You receive the full amount, and sometimes a tiny fraction of a cent of the fee that Circle did not need.
+
+`verifyPayment` returns `paid` once the money is in your Stellar account. `payer` is then the customer's Base address, and `receipt.method` is `"bridge"`. Until that moment the order stays `open`, because nothing about it is on Stellar yet.
+
+Your account and the order's id are inside what Circle signs, so the money cannot be redirected and anyone may deliver it.
+
+### What to know
+
+- **Paying twice is possible.** Stellar refuses a second payment for the same request, but Base does not know about it. The checkout looks for an earlier payment first. `verifyPayment` lists anything extra under `duplicates`, so you can return it.
+- **Late still counts.** Money that has left Base cannot be called back, so it is accepted even if the request expired on the way. Compare `paidAt` if that matters to you.
+- **Closing the page early** pauses the last step. Opening the same link in the same browser, or connecting the same wallet, continues it.
+- Install version 0.2.0 or newer of the SDK. Version 0.1.0 does not recognise these payments.

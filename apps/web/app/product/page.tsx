@@ -44,6 +44,12 @@ const PAY: Row[] = [
     status: "testnet",
     action: <TextLink href="/try?wallet=unclaimed">Spend unclaimed money</TextLink>,
   },
+  {
+    title: "USDC on Base",
+    body: "A customer with MetaMask or another Ethereum wallet pays from Base. Circle moves the USDC, and the merchant is still paid on Stellar.",
+    status: "testnet",
+    action: <TextLink href="/try?from=base">Pay from Base</TextLink>,
+  },
 ];
 
 const SETTLE: Row[] = [

@@ -76,8 +76,9 @@ export interface PaidPayment {
   id: string;
   /** The Stellar transaction that paid. */
   hash: string;
+  /** A Stellar account, or `eip155:84532:0x…` for a customer who paid from Base. */
   payer: string;
-  /** Always exactly the amount you asked for. */
+  /** Exactly the amount you asked for. From Base it is never less, and can be a hair more. */
   received: string;
   paidAt: string;
   /** "Stellar", or the name of the other chain. */

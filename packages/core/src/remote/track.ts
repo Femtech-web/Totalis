@@ -5,8 +5,9 @@ import { getJson, HttpError } from "../http";
 import type { NetworkConfig } from "../network";
 import { findPayerOperation, readContractPayer } from "../reconciliation/records";
 import { requestId, type PaymentRequest } from "../requests/request";
-import { REMOTE_UNIT, remotePaymentArgument } from "./build";
+import { remotePaymentArgument } from "./build";
 import { evmCall, parseRemoteAccount, type EvmAddress, type RemoteDestination } from "./chain";
+import { REMOTE_UNIT } from "./message";
 
 /**
  * How far a payment to another chain has got. Only `settled` means the merchant has the money.

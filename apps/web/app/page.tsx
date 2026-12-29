@@ -15,6 +15,12 @@ const PAYMENTS = [
     outcome: "The customer pays 8 USDC from Stellar. The shop receives it on another chain.",
     href: "/try?wallet=split&to=base",
   },
+  {
+    title: "A customer whose USDC is on Base",
+    outcome:
+      "They pay from MetaMask, and the shop is paid on Stellar. Bring a Base Sepolia wallet.",
+    href: "/try?from=base",
+  },
 ];
 
 const GUARANTEES = [
@@ -69,12 +75,12 @@ export default function Home() {
 
         <section className={SECTION} aria-labelledby="wallets">
           <h2 id="wallets" className={HEADING}>
-            Four payments that are usually hard
+            Six payments that are usually hard
           </h2>
           <p className="mt-4 max-w-[56ch] text-slate">
-            Each opens a real checkout with a real testnet account behind it. Paying takes under
-            thirty seconds and needs nothing installed. Testnet prices are invented, so some amounts
-            look odd.
+            Each opens a real checkout on testnet. The first five come with a stocked practice
+            wallet, need nothing installed and take under thirty seconds. Testnet prices are
+            invented, so some amounts look odd.
           </p>
           <ul className="mt-10 border-b border-line">
             {PAYMENTS.map(({ title, outcome, href }) => (

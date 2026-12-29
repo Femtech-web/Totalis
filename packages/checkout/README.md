@@ -76,6 +76,11 @@ smaller amount and pay it. `verifyPayment` throws when the token is not the orde
 `fulfilOnce` needs a store with an atomic `claim`, such as an insert with a unique key. The
 [documentation](https://totalis-checkout.vercel.app/docs/verify) has one for Postgres.
 
+## Customers paying from Base
+
+When you are paid in Circle's USDC on Stellar, the checkout also lets customers pay with USDC they hold
+on Base. You change nothing. `payer` is then their Base address.
+
 ## Being paid on Base
 
 ```ts

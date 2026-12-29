@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   assetCode,
   findAsset,
   formatAmount,
+  inboundChain,
   NETWORKS,
   type PaymentRequest,
   type RemoteDestination,
@@ -12,11 +13,13 @@ import {
 import { CheckoutHeader } from "@/components/site/header";
 import { Facts } from "@/components/ui/disclosure";
 import { TextButton } from "@/components/ui/button";
+import { readSent } from "@/hooks/use-base-payment";
 import { useCheckout } from "@/hooks/use-checkout";
 import { dateTime, shortAddress } from "@/lib/format";
 import type { PracticeProfile } from "@/lib/wallet";
 import { NetworkBadge } from "../ui/badge";
 import { Notice } from "../ui/notice";
+import { BaseStep } from "./base-step";
 import { ConnectStep } from "./connect-step";
 import { ProgressStep } from "./progress-step";
 import { ReceiptStep } from "./receipt-step";
@@ -27,17 +30,23 @@ export function Checkout({
   request,
   token,
   practice,
+  fromBase: startOnBase,
   opener,
 }: {
   request: PaymentRequest;
   token: string;
   practice: PracticeProfile | null;
+  /** The link asked to open on paying from another chain. */
+  fromBase: boolean;
   /** Origin of the shop that opened this checkout in a window, if any. */
   opener: string | null;
 }) {
   const checkout = useCheckout(request, token);
   const { stage, wallet, receipt, delivery, remote, network } = checkout;
   const paidHash = stage === "paid" ? (receipt?.hash ?? delivery?.source.hash) : undefined;
+  const base = useMemo(() => inboundChain(network, request), [network, request]);
+  const [payingFromBase, setPayingFromBase] = useState(startOnBase);
+  const fromBase = base !== null && payingFromBase && stage !== "paid";
   const started = useRef(false);
   const panel = useRef<HTMLDivElement>(null);
 
@@ -46,6 +55,10 @@ export function Checkout({
     started.current = true;
     void checkout.practice(practice);
   }, [checkout, practice, stage]);
+
+  useEffect(() => {
+    if (base && readSent(request)) setPayingFromBase(true);
+  }, [base, request]);
 
   useEffect(() => {
     if (!paidHash || !opener || !window.opener) return;
@@ -80,14 +93,23 @@ export function Checkout({
           aria-live="polite"
           className="self-start border border-line bg-surface p-5 outline-none sm:p-8"
         >
-          {stage === "expired" && (
+          {fromBase && (
+            <BaseStep
+              checkout={checkout}
+              request={request}
+              token={token}
+              chain={base}
+              onBack={() => setPayingFromBase(false)}
+            />
+          )}
+          {!fromBase && stage === "expired" && (
             <Notice title="This payment request has expired">
               <p>
                 Ask {request.merchantName ?? "the merchant"} for a new one. You were not charged.
               </p>
             </Notice>
           )}
-          {stage === "blocked" && (
+          {!fromBase && stage === "blocked" && (
             <Notice title={`This account cannot receive ${assetCode(request.asset)} yet`}>
               <p>
                 {remote
@@ -97,8 +119,13 @@ export function Checkout({
               </p>
             </Notice>
           )}
-          {(stage === "connect" || stage === "connecting" || stage === "quoting") && (
-            <ConnectStep checkout={checkout} request={request} autoPractice={practice !== null} />
+          {!fromBase && (stage === "connect" || stage === "connecting" || stage === "quoting") && (
+            <ConnectStep
+              checkout={checkout}
+              request={request}
+              autoPractice={practice !== null}
+              onBase={base && { chain: base.name, open: () => setPayingFromBase(true) }}
+            />
           )}
           {stage === "review" && <ReviewStep checkout={checkout} request={request} />}
           {(stage === "signing" || stage === "submitting" || stage === "confirming") && (

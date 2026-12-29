@@ -27,23 +27,28 @@ const price = (value: number) => value.toFixed(7);
 export interface TestAssets {
   usdc: string;
   euro: string;
+  /** Our stand-in investment. Nobody sells Etherfuse's sandbox tokens in useful amounts. */
+  treasury: string;
   /** Blend's own test dollar. It has no other market, and credit payments are made in it. */
   blendUsdc: string;
 }
 
 /**
- * Makes markets only where testnet has none: the stand-in euro, and Blend's test dollar. Both are
+ * Makes markets only where testnet has none: our two stand-ins, and Blend's test dollar. All are
  * quoted at today's mainnet prices. Circle's USDC trades against XLM in a deep public pool that
  * belongs to nobody here, so its testnet price is whatever that pool says.
  */
 export async function refreshMarket(maker: Keypair, assets: TestAssets): Promise<void> {
-  const { usdc, euro, blendUsdc } = assets;
-  const [xlmUsd, eurUsd] = await Promise.all([
-    mainnetMid(NATIVE, mainnet.assets[1]!.id),
-    mainnetMid(mainnet.assets[2]!.id, mainnet.assets[1]!.id),
+  const { usdc, euro, treasury, blendUsdc } = assets;
+  const ustry = mainnet.assets.find(({ code }) => code === "USTRY")!.id;
+  const [xlmUsd, eurUsd, billUsd] = await Promise.all([
+    mainnetMid(NATIVE, mainnet.circleUsdc),
+    mainnetMid(mainnet.assets[2]!.id, mainnet.circleUsdc),
+    mainnetMid(ustry, mainnet.circleUsdc),
   ]);
   const pairs = [
     { base: euro, counter: usdc, mid: eurUsd, baseSize: 900, counterSize: 900 },
+    { base: treasury, counter: usdc, mid: billUsd, baseSize: 900, counterSize: 600 },
     { base: euro, counter: blendUsdc, mid: eurUsd, baseSize: 900, counterSize: 600 },
     { base: NATIVE, counter: blendUsdc, mid: xlmUsd, baseSize: 9_000, counterSize: 900 },
   ];
@@ -90,7 +95,9 @@ export async function refreshMarket(maker: Keypair, assets: TestAssets): Promise
     return refreshMarket(maker, assets);
   }
   const hash = await send(maker, place);
-  console.log(`market refreshed at XLM $${xlmUsd.toFixed(4)}, EURC $${eurUsd.toFixed(4)}: ${hash}`);
+  console.log(
+    `market refreshed at XLM $${xlmUsd.toFixed(4)}, EURC $${eurUsd.toFixed(4)}, TBILL $${billUsd.toFixed(4)}: ${hash}`,
+  );
 }
 
 /**

@@ -7,11 +7,14 @@ export interface ServiceStatus {
   /** Co-signs every payment so a request cannot be paid twice. */
   sponsor: string | null;
   pilot: { maximum: string } | null;
+  /** Whether the account that was asked about may take part. Always true outside a pilot. */
+  invited?: boolean;
 }
 
-export async function loadService(network: NetworkName): Promise<ServiceStatus> {
+export async function loadService(network: NetworkName, account?: string): Promise<ServiceStatus> {
   try {
-    const response = await fetch(`/api/service?network=${network}`);
+    const query = new URLSearchParams({ network, ...(account ? { account } : {}) });
+    const response = await fetch(`/api/service?${query}`);
     if (response.ok) return (await response.json()) as ServiceStatus;
   } catch {
     // Reported below.

@@ -78,8 +78,13 @@ function documentedId(request: NonNullable<Evidence["request"]>): Buffer {
     .digest();
 }
 
-/** USDC units minted to the merchant by a Base transaction that also carries the request id. */
-async function readMint(hash: string, merchant: string, id: Buffer): Promise<bigint> {
+interface BaseReceipt {
+  status: string;
+  logs: { address: string; topics: string[]; data: string }[];
+}
+
+/** A successful Base transaction that carries the request id, or null. */
+async function readBase(hash: string, id: Buffer): Promise<BaseReceipt | null> {
   const response = await fetch(BASE_SEPOLIA, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -90,19 +95,27 @@ async function readMint(hash: string, merchant: string, id: Buffer): Promise<big
       params: [hash],
     }),
   });
-  const { result } = (await response.json()) as {
-    result: { status: string; logs: { address: string; topics: string[]; data: string }[] } | null;
-  };
-  if (result?.status !== "0x1") return 0n;
-  if (!result.logs.some(({ data }) => data.includes(id.toString("hex")))) return 0n;
-  const to = `0x${merchant.slice(2).toLowerCase().padStart(64, "0")}`;
-  return result.logs
+  const { result } = (await response.json()) as { result: BaseReceipt | null };
+  if (result?.status !== "0x1") return null;
+  return result.logs.some(({ data }) => data.includes(id.toString("hex"))) ? result : null;
+}
+
+const topic = (address: string) => `0x${address.slice(2).toLowerCase().padStart(64, "0")}`;
+
+/** USDC units one Base transaction moved from one side to the other. A null side is any account. */
+const moved = (receipt: BaseReceipt | null, from: string | null, to: string | null): bigint =>
+  (receipt?.logs ?? [])
     .filter(({ address }) => address.toLowerCase() === BASE_SEPOLIA_USDC)
-    .filter(({ topics: [event, from, recipient] }) => {
-      return event === ERC20_TRANSFER && BigInt(from!) === 0n && recipient === to;
+    .filter(({ topics: [event, sender, recipient] }) => {
+      return (
+        event === ERC20_TRANSFER &&
+        (from === null || sender === topic(from)) &&
+        (to === null || recipient === topic(to))
+      );
     })
     .reduce((sum, { data }) => sum + BigInt(data), 0n);
-}
+
+const NOBODY = `0x${"0".repeat(40)}`;
 
 async function check(evidence: Evidence): Promise<string[]> {
   const problems: string[] = [];
@@ -176,13 +189,23 @@ async function check(evidence: Evidence): Promise<string[]> {
         return sum;
       }, 0n);
     const due = outcome === "succeeds" ? stroops(request!.amount) : 0n;
-    expect(net === due, `the merchant received ${net} stroops, not ${due}`);
+    // Circle returns whatever part of its fee it did not use to the merchant.
+    const kept = role === "arrives" && net > due && net - due < due / 1_000n;
+    expect(net === due || kept, `the merchant received ${net} stroops, not ${due}`);
   }
   if (evidence.remote) {
-    const minted = await readMint(evidence.remote.hash, evidence.remote.merchant, id!);
+    const receipt = await readBase(evidence.remote.hash, id!);
+    const minted = moved(receipt, NOBODY, evidence.remote.merchant);
     const due = stroops(request!.amount) / 10n;
     expect(request!.to.endsWith(evidence.remote.merchant), "a different merchant was paid on Base");
     expect(minted === due, `Base minted ${minted} units to the merchant, not ${due}`);
+  }
+  if (evidence.origin) {
+    const receipt = await readBase(evidence.origin.hash, id!);
+    const burned = moved(receipt, evidence.origin.payer, null);
+    const said = stroops(evidence.origin.burned) / 10n;
+    expect(burned === said, `${burned} units left the payer on Base, not ${said}`);
+    expect(burned * 10n >= stroops(request!.amount), "less left Base than the merchant asked for");
   }
   return problems;
 }

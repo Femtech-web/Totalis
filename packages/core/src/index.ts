@@ -21,6 +21,8 @@ export * from "./planning/quote";
 export * from "./reconciliation/receipt";
 export * from "./remote/build";
 export * from "./remote/chain";
+export * from "./remote/inbound";
+export * from "./remote/message";
 export * from "./remote/quote";
 export * from "./remote/track";
 export * from "./requests/request";

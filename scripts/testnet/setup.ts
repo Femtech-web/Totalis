@@ -28,6 +28,7 @@ const keys = loadKeys();
 const usdc = toSdkAsset(network.circleUsdc);
 const blendUsdc = toSdkAsset(BLEND_TESTNET_USDC);
 const euro = new Asset("EURC", keys.issuer.publicKey());
+const treasury = new Asset("TBILL", keys.issuer.publicKey());
 const investments = network.assets
   .filter(({ kind }) => kind === "tokenized-security")
   .map(({ id }) => toSdkAsset(id));
@@ -132,11 +133,13 @@ await Promise.all(
     ),
 );
 
-const issue = (["maker", "faucet"] as const)
-  .filter((role) => balanceOf(accounts[role]!, euro) < 1_000)
-  .map((role) =>
-    Operation.payment({ destination: keys[role].publicKey(), asset: euro, amount: "5000" }),
-  );
+const issue = (["maker", "faucet"] as const).flatMap((role) =>
+  [euro, treasury]
+    .filter((asset) => balanceOf(accounts[role]!, asset) < 1_000)
+    .map((asset) =>
+      Operation.payment({ destination: keys[role].publicKey(), asset, amount: "5000" }),
+    ),
+);
 if (issue.length) await send(keys.issuer, issue);
 
 const deployment = JSON.parse(readFileSync(DEPLOYMENT, "utf8")) as Record<string, string | null>;
@@ -172,6 +175,7 @@ await ensureChannels(keys.faucet);
 await refreshMarket(keys.maker, {
   usdc: network.circleUsdc,
   euro: `EURC:${euro.getIssuer()}`,
+  treasury: `TBILL:${treasury.getIssuer()}`,
   blendUsdc: BLEND_TESTNET_USDC,
 });
 for (const role of ROLES) console.log(role.padEnd(9), keys[role].publicKey());

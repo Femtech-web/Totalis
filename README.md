@@ -24,14 +24,18 @@ wallets that cannot simply pay the invoice:
 | 4 USDC, some XLM, 3 EURC                     | Combines all three into one payment                        |
 | 4 USDC, 120 XLM the owner would rather keep  | Offers to convert some XLM, or to borrow 6 USDC against it |
 | 4 USDC, plus 8 USDC sent but not yet claimed | Claims the 8 USDC and pays with it, with one approval      |
+| 4 USDC and 20 stand-in Treasury tokens       | Sells part of them, only after the owner agrees            |
 | The first wallet, and a shop that is on Base | Pays from Stellar. The shop receives USDC on Base          |
+
+If you have MetaMask with USDC on Base Sepolia, "A customer whose USDC is on Base" pays a shop on Stellar
+from there.
 
 Varial (formerly Freighter), xBull, LOBSTR, Albedo, Hana and Rabet can connect too, set to testnet.
 
 ## What we can show
 
 Each of these ran on testnet and was checked again by a script that shares no code with Totalis.
-[All thirteen, with transactions](docs/evidence/README.md).
+[All fourteen, with transactions](docs/evidence/README.md).
 
 - **Exact.** A payment that no single balance could fund, settled to the last decimal.
 - **All or nothing.** A payment that failed halfway. Every balance stayed the same.

@@ -49,8 +49,8 @@ export async function NairaRoute() {
           speaks the same open standard as the provider above, so the steps are the same.
         </p>
         <p className="mt-4 max-w-[46ch] text-slate">
-          It is not switched on. LINK works only with real money, checks each merchant itself, and
-          its smallest payout is above the limit we set for a first mainnet pilot.
+          The steps are built and LINK accepts our sign-in, but it is not switched on. LINK works
+          only with real money and checks each merchant itself, so we have not run a payout yet.
         </p>
       </div>
       <div>

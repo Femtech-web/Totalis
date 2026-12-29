@@ -1,7 +1,9 @@
 import {
   assetCode,
   formatAmount,
+  isRemote,
   parseAmount,
+  parseRemoteAccount,
   type NetworkConfig,
   type PaymentReceipt,
   type PaymentRequest,
@@ -26,6 +28,9 @@ export function ReceiptStep({
   const borrowed = receipt.legs
     .filter((leg) => leg.asset === "credit")
     .reduce((sum, leg) => sum + parseAmount(leg.delivered), 0n);
+  const origin = isRemote(receipt.payer)
+    ? parseRemoteAccount(network.bridge.chains, receipt.payer)
+    : null;
   const sponsored = receipt.feePaidBy !== receipt.payer;
 
   return (
@@ -54,15 +59,20 @@ export function ReceiptStep({
           rows={[
             ...receipt.legs.map((leg) => ({
               label:
-                leg.asset === "credit" ? "Borrowed from Blend" : `${assetCode(leg.asset)} spent`,
+                leg.asset === "credit"
+                  ? "Borrowed from Blend"
+                  : receipt.method === "bridge"
+                    ? `Sent from ${origin?.chain.name}`
+                    : `${assetCode(leg.asset)} spent`,
               value: exactMoney(leg.spent, leg.asset === "credit" ? request.asset : leg.asset),
             })),
             ...receipt.locked.map((item) => ({
               label: "Locked as collateral",
               value: exactMoney(item.amount, item.asset),
             })),
+            ...(origin ? [{ label: "Paid by", value: shortAddress(origin.address) }] : []),
             {
-              label: "Network fee",
+              label: origin ? "Stellar network fee" : "Network fee",
               value: sponsored
                 ? "Covered for you"
                 : `${formatAmount(parseAmount(receipt.feeCharged), 2, 7)} XLM`,

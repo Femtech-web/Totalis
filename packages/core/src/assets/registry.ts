@@ -160,6 +160,16 @@ export const TESTNET_ASSETS: readonly SupportedAsset[] = [
     note: "The test USDC that Blend's testnet pool lends. Not issued by Circle.",
   },
   {
+    id: `TBILL:${testnet.testEuroIssuer}`,
+    code: "TBILL",
+    name: "stand-in Treasury token",
+    issuer: "Totalis testnet",
+    kind: "tokenized-security",
+    represents:
+      "Practice money that behaves like a token backed by US Treasury notes, at the same price.",
+    note: "A stand-in investment issued by Totalis for testing. Backed by nothing.",
+  },
+  {
     id: "USTRY:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",
     code: "USTRY",
     name: "Etherfuse US Treasuries (sandbox)",

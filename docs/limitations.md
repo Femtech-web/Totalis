@@ -32,8 +32,9 @@ and on someone buying it at a fair price at that moment. The [assets page](https
 asks the market each minute.
 
 - We have run **one** payment funded by selling part of a tokenized investment. It used TESOURO from
-  Etherfuse's own sandbox, bought on testnet's public market. Too little is for sale there to offer it
-  as a practice wallet.
+  Etherfuse's own sandbox, bought on testnet's public market. Nobody sells enough of it there to offer
+  it to visitors. The practice wallet uses TBILL instead, a stand-in we issue and quote at the mainnet
+  price of Etherfuse's USTRY.
 - We have not run a payment backed by a tokenized investment as **collateral**. The testnet pool does
   not accept any, and the mainnet pools that do were not lending on 29 December 2026.
 - GILTS, EUROB and KTB had too few buyers. BENJI can only be redeemed through its issuer.
@@ -50,27 +51,37 @@ $0.11. The checkout says so in the loan details.
 
 ## Payments to Base
 
-- Stellar to Base only. Base to Stellar is not built.
 - It is not one atomic step. A customer without enough USDC approves twice, and the merchant is paid
   when Base confirms, about 20 seconds later in our runs.
 - It depends on Circle to sign and deliver. If delivery does not happen, anyone can finish it from the
   payment page with a wallet on Base. We tested the call's contents, not that button with a real wallet.
 - Money that has left Stellar cannot be called back.
 
+## Payments from Base
+
+- **Not yet run end to end.** Circle's live contract on Base Sepolia accepts our transaction in simulation,
+  and our receipts are tested against a message Circle really signed. A full payment still has to be made.
+- Only USDC on Base, and only to a merchant paid in Circle's USDC on Stellar.
+- Base cannot refuse a second payment of the same request. The checkout looks for one first, and
+  `verifyPayment` reports extras.
+- Our server sends the last transaction. If the customer closes the page before Circle signs, it waits
+  until they open the link again. After about a day Circle has to sign again, which we do not automate.
+- The customer needs a little ETH on Base for gas.
+
 ## Local currency
 
 - The working cash out uses the Stellar Development Foundation's test provider. It reports a completed
   payout and pays no bank.
-- We read LINK's live terms for Nigerian naira. We have not run a payout with it. It has no sandbox and
-  needs a verified account and real money.
+- The same steps are built for LINK, which pays Nigerian banks, and it accepts our sign-in. They open only
+  to accounts in the mainnet pilot. We have not run a payout: it needs LINK's identity check and real money.
 - A provider's status is its own word. The ledger proves the provider was sent USDC, not that a bank
   was paid.
 
 ## Everything else
 
-**Some test assets are stand-ins.** Nobody was selling Circle's test EURC, so we issue a test euro and
-refresh its price from mainnet. Credit uses the test dollar that Blend's pool lends. Both are labelled.
-USDC is Circle's.
+**Some test assets are stand-ins.** Nobody was selling Circle's test EURC, so we issue a test euro, and a
+test Treasury token for the same reason. We refresh their prices from mainnet and buy and sell them
+ourselves. Credit uses the test dollar that Blend's pool lends. All are labelled. USDC is Circle's.
 
 **Shared deposit addresses cannot receive.** Exchange addresses that need a memo are refused, because the
 memo carries the request id.
@@ -82,4 +93,4 @@ Check the order again before its request expires.
 servers accepting payments in the same second can pass a limit by those few payments. Request rate
 limits are per server and only slow abuse.
 
-**Not built:** paying from other chains, recurring payments, refunds from the interface.
+**Not built:** paying from chains other than Base, recurring payments, refunds from the interface.

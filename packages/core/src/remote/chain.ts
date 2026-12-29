@@ -4,7 +4,7 @@ import { TotalisError } from "../errors";
 
 export type EvmAddress = `0x${string}`;
 
-/** A chain where a merchant can be paid in USDC that Circle mints there. */
+/** A chain where a merchant can be paid, or a customer can pay from, in Circle's USDC. */
 export interface RemoteChain {
   name: string;
   /** EIP-155 chain id. It is part of the merchant's address, so networks cannot be mixed up. */
@@ -12,6 +12,8 @@ export interface RemoteChain {
   /** Circle's own number for the chain. */
   domain: number;
   usdc: EvmAddress;
+  /** Circle's contract that takes USDC leaving this chain. */
+  tokenMessenger: EvmAddress;
   messageTransmitter: EvmAddress;
   rpcUrls: readonly string[];
   explorerUrl: string;
@@ -21,6 +23,8 @@ export interface BridgeConfig {
   /** Circle's number for Stellar. */
   domain: number;
   messenger: string;
+  /** Circle's contract that mints USDC arriving on Stellar and passes it to an account. */
+  forwarder: string;
   apiUrl: string;
   chains: readonly RemoteChain[];
 }

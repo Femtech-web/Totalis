@@ -17,7 +17,7 @@ A provider's status is the provider's word. The ledger can prove you sent it USD
 
 LINK redeems NGNC, a naira token on Stellar mainnet, to Nigerian bank accounts. We read its published limits and the market price live, and show them on the [cash-out page](/app/cash-out).
 
-We have not run a payout through it. It has no sandbox, and a real one needs an account with LINK and real money.
+The same steps are built for LINK, and it accepts our sign-in. They open only for accounts in the [mainnet pilot](/docs/configuration#the-mainnet-pilot), which is off. We have not run a payout: LINK has no sandbox, so one needs its identity check and real money.
 
 On 29 December 2026 the smallest payout LINK accepts, 10,000 naira, would have cost about 5% more than the best price on Stellar. Totalis refuses routes that lose more than 3%, so it would not have offered it.
 

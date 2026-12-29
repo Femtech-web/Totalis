@@ -58,7 +58,8 @@ Even then:
 
 - The payer and the merchant must both be on the list.
 - A payment can be 5 USDC at most. `TOTALIS_PILOT_MAX` can lower that, never raise it.
-- Only balances can be used. Credit and Base settlement stay off.
+- Only balances can be used. Credit and payments to or from Base stay off.
+- Listed accounts can also open a naira cash out with LINK. That is between them and LINK: the money goes from their wallet to LINK, and the limit above does not apply to it.
 - A testnet key can never sign for mainnet.
 
 We have not run a payment through it. The contract is not part of the pilot and has not been audited.

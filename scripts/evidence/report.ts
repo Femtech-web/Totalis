@@ -10,8 +10,13 @@ export function writeReport(): void {
   const { settlementContract, evidence } = JSON.parse(
     readFileSync(file("testnet.json"), "utf8"),
   ) as { settlementContract: string; evidence: Evidence[] };
-  const rows = evidence.map(({ claim, passed, ranAt, transactions, remote }) => {
+  const rows = evidence.map(({ claim, passed, ranAt, transactions, origin, remote }) => {
     const links = [
+      ...(origin
+        ? [
+            `[\`${origin.hash.slice(0, 10)}\` on ${origin.chain}](${BASE_EXPLORER}/tx/${origin.hash})`,
+          ]
+        : []),
       ...transactions.map(({ hash }) => `[\`${hash.slice(0, 8)}\`](${EXPLORER}/tx/${hash})`),
       ...(remote
         ? [

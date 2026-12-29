@@ -1,7 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { assetCode, formatAmount, parseAmount, type CashOut } from "@totalis/core";
+import {
+  assetCode,
+  formatAmount,
+  parseAmount,
+  type CashOut,
+  type NetworkName,
+} from "@totalis/core";
 import { useCashOut } from "@/hooks/use-cash-out";
 import { dateTime, fullMoney, money, shortAddress } from "@/lib/format";
 import { Button, TextButton } from "../ui/button";
@@ -13,9 +19,9 @@ import { Steps } from "../ui/steps";
 
 type State = ReturnType<typeof useCashOut>;
 
-export function CashOutFlow() {
-  const state = useCashOut();
-  const { wallet, cashOut, error, unfinished } = state;
+export function CashOutFlow({ network }: { network: NetworkName }) {
+  const state = useCashOut(network);
+  const { wallet, cashOut, error, unfinished, provider } = state;
   return (
     <section
       aria-live="polite"
@@ -23,7 +29,7 @@ export function CashOutFlow() {
       aria-label="Cash out"
     >
       <p className="mb-6 inline-block border border-mist px-2 py-0.5 text-[13px] text-slate">
-        Sandbox · no bank is paid
+        {provider.sandbox ? "Sandbox · no bank is paid" : "Private pilot · real money"}
       </p>
       {!wallet && <ConnectAccount state={state} />}
       {wallet && unfinished.length > 0 && <Unfinished state={state} />}
@@ -38,12 +44,16 @@ export function CashOutFlow() {
   );
 }
 
-function ConnectAccount({ state: { anchor, busy, connect } }: { state: State }) {
+function ConnectAccount({ state: { anchor, busy, connect, provider } }: { state: State }) {
+  const symbol = assetCode(provider.asset);
   return (
     <div>
       <h2 className="text-[26px] font-medium tracking-[-0.03em]">Which account holds the money?</h2>
       <p className="mt-2 max-w-[48ch] text-slate">
-        Use the account your customers pay into. It has to hold USDC.
+        Use the account your customers pay into. It has to hold {symbol}
+        {provider.sandbox
+          ? "."
+          : `. If it holds USDC, swap some for ${symbol} in your wallet first.`}
       </p>
       <Button
         tone="dark"
@@ -54,23 +64,25 @@ function ConnectAccount({ state: { anchor, busy, connect } }: { state: State }) 
       >
         Connect your Stellar wallet
       </Button>
-      <Button
-        tone="quiet"
-        className="mt-3 w-full"
-        disabled={!anchor || busy !== null}
-        onClick={() => void connect(true)}
-      >
-        {busy === "connecting"
-          ? "Opening an account"
-          : "Practice with a shop account holding 10 USDC"}
-      </Button>
+      {provider.sandbox && (
+        <Button
+          tone="quiet"
+          className="mt-3 w-full"
+          disabled={!anchor || busy !== null}
+          onClick={() => void connect(true)}
+        >
+          {busy === "connecting"
+            ? "Opening an account"
+            : "Practice with a shop account holding 10 USDC"}
+        </Button>
+      )}
     </div>
   );
 }
 
 function AmountForm({ state }: { state: State }) {
   const { anchor, wallet, balance, provider, busy, start } = state;
-  const [amount, setAmount] = useState("5");
+  const [amount, setAmount] = useState(provider.sandbox ? "5" : "10000");
   const symbol = assetCode(provider.asset);
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -181,14 +193,14 @@ function Progress({ state, cashOut }: { state: State; cashOut: CashOut }) {
               label: "Your details, on the provider's page",
               detail: waiting ? (
                 <>
-                  Use invented details here, and 1 to 10 USDC.{" "}
+                  {provider.sandbox && "Use invented details here, and 1 to 10 USDC. "}
                   {formUrl && <External href={formUrl}>Open the page again</External>}
                 </>
               ) : undefined,
               state: waiting ? "active" : "done",
             },
             {
-              label: "Your USDC, from your wallet",
+              label: `Your ${assetCode(provider.asset)}, from your wallet`,
               detail: sent ? (
                 <External
                   href={`${network.explorerUrl}/tx/${payment}`}
@@ -204,7 +216,7 @@ function Progress({ state, cashOut }: { state: State; cashOut: CashOut }) {
             {
               label: "The bank payment, by the provider",
               detail: done
-                ? `Reported complete ${cashOut.completedAt ? dateTime(cashOut.completedAt) : ""}. This is a sandbox, so no bank was paid.`
+                ? `Reported complete ${cashOut.completedAt ? dateTime(cashOut.completedAt) : ""}.${provider.sandbox ? " This is a sandbox, so no bank was paid." : " Check your bank account too."}`
                 : (stage === "processing" && cashOut.message) ||
                   "The provider decides when this is complete, not us.",
               state: done ? "done" : sent ? "active" : "waiting",
