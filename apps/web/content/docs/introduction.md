@@ -17,7 +17,7 @@ It is not a wallet or an exchange. Nobody deposits anything with us, and we neve
 | ------------------------------------------------------- | -------------------------- | -------------------------------------------------- |
 | Pay from one or several balances                        | Open                       | [Invited accounts](/docs/configuration#mainnet)    |
 | Pay with money sent to the customer but not yet claimed | Open                       | Invited accounts                                   |
-| Pay without spare XLM                                   | Open                       | Invited accounts                                   |
+| Gasless on Stellar: we cover the network fee            | Open                       | Invited accounts                                   |
 | [Sell part of an investment](/docs/assets#investments)  | Open, with practice assets | Invited accounts, for assets that have buyers      |
 | [Pay from USDC on Base](/docs/cross-chain)              | Open                       | Invited accounts                                   |
 | [Borrow the missing part](/docs/credit)                 | Open                       | Not available                                      |

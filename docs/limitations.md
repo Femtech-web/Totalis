@@ -1,16 +1,20 @@
 # What Totalis does not do
 
 **Mainnet payments are for invited accounts.** Anyone can use mainnet for live prices and wallet checks.
-Payments are limited to listed accounts and 8 USDC each, from Stellar balances or from USDC on Base. From
-Stellar balances, [one real payment](https://stellar.expert/explorer/public/tx/63d7a08bf7007cb62487ecd73a3468ee7b392124c95d0d522fc908be1a2504ad)
-of 1 USDC has gone through, between two accounts of ours. From Base, the route is rehearsed with the real
-server code on test money, and no real payment has used it yet. The settlement contract is not part of either
+Payments are limited to listed accounts and 8 USDC each, from Stellar balances or from USDC on Base. Each
+has carried one real payment of 1 USDC, between accounts of ours: [from XLM](https://stellar.expert/explorer/public/tx/63d7a08bf7007cb62487ecd73a3468ee7b392124c95d0d522fc908be1a2504ad), and from Base, where it [left](https://basescan.org/tx/0x63903747ff143f212a89c0347e035da82772efbf254e6bd3e3274f6af6f7c878) and [arrived](https://stellar.expert/explorer/public/tx/ed07dbfae1130ead37f094a27165bb4819a05f580042e1c62c6310d26eded635) 7 seconds later.
+That shows both routes work, not how reliable they are at volume. The settlement contract is not part of either
 and has not been independently audited.
 
-**The Varial wallet warned about our site.** During that payment, on 29 December 2026, when the checkout was at
-totalis-checkout.vercel.app, it showed "This site was
-flagged as malicious", both when connecting and when approving. The amounts it showed were right. We believe the
+**The Varial wallet warned about our site.** During the payment from XLM, when the checkout was at
+totalis-checkout.vercel.app, it showed "This site was flagged as malicious", both when connecting and when
+approving. The amounts it showed were right. We believe the
 flag is a mistake and are asking for a review. Until it is lifted, people who pay with Varial will see it.
+
+**Gasless covers the fee of paying on Stellar.** The account must already exist and keep the minimum balance
+Stellar asks for, which stays the customer's. Sending from Base needs a little ETH there. Accepting a new asset
+and withdrawing to a bank use the account's own XLM. We cover up to 100 XLM of fees a day on testnet and 2 on
+mainnet.
 
 **Failed payments cost a fee.** No assets move, but Stellar still charges for a failed transaction. The
 sponsor pays it.

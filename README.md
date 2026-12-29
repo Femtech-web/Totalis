@@ -9,6 +9,9 @@ A merchant asks for an exact amount. The customer pays it with one balance, seve
 investment, credit against something they would rather keep, or USDC on Base. The merchant is paid in their
 own account. There is no new wallet, no deposit and nobody holding the money in between.
 
+**Paying on Stellar is gasless.** Totalis covers the network fee, so customers need no spare XLM. From Base, they
+pay Base's own small fee in ETH, and Totalis covers the Stellar side.
+
 [**Make a payment, no wallet needed**](https://totalis.femdev.site) ·
 [Buy a print from Halden, our example shop](https://halden.femdev.site) ·
 [Documentation](https://totalis.femdev.site/docs) ·
@@ -172,7 +175,7 @@ the public ledgers without using Totalis's own code.
 | All of it, or none of it     | Broke the last conversion of three                                | [Everything was undone](https://stellar.expert/explorer/testnet/tx/6b7cc0b58c2e07835719e0c04bc8fc9d56af9366d04b5828d40674b17433c86f). No balance changed                                                                                                                                  |
 | Paid once                    | Had two customers pay the same request in the same moment         | Stellar [took one](https://stellar.expert/explorer/testnet/tx/ecef3afdab441ea69f9716476679ddff93920c1ff9619022b33676ea9aef8747) and [refused the other](https://stellar.expert/explorer/testnet/tx/96f6e88585af84e18bf849385a2bd6ec8ae4563dd165ece5731f125dc196e139), who kept everything |
 | No debt without a payment    | Took away part of the customer's money after they approved a loan | [No loan, no collateral, no payment](https://stellar.expert/explorer/testnet/tx/51de6c34b638635bfc7276abdfeddc2aea1c7132c1e16f19d0cf5751c13b62b0)                                                                                                                                         |
-| No spare XLM needed          | Emptied the customer's XLM first                                  | [Paid](https://stellar.expert/explorer/testnet/tx/3c24fea02600d11306a4f8a6bfcb6249ad0ad16b1e1c61eac231c96d3dacdd80). The checkout covers the network fee                                                                                                                                  |
+| Gasless on Stellar           | Emptied the customer's XLM first                                  | [Paid](https://stellar.expert/explorer/testnet/tx/3c24fea02600d11306a4f8a6bfcb6249ad0ad16b1e1c61eac231c96d3dacdd80). The checkout covers the network fee                                                                                                                                  |
 | A payment from Base finishes | Closed the page two seconds after paying, on the live site        | [The merchant was paid](https://stellar.expert/explorer/testnet/tx/eceffd18a122c069850b0e2f7e29cd7781e2aca1ba58fc27e5b4041caef25057) 12 seconds after the money left Base                                                                                                                 |
 | A shop cannot be tricked     | Paid for a cheap order and claimed an expensive one               | The shop refused it. [The real order](https://stellar.expert/explorer/testnet/tx/eca9e52ee06e0ea9c6c27809abecc96a82c0bac19aa98d5c95b06808007e2f10) was accepted                                                                                                                           |
 
@@ -207,11 +210,13 @@ Two things we did not expect, and report because they matter:
 | Borrowing the missing part           | **Open**                      | **Closed.** The Blend pools we read were paused or frozen, and the contract is not audited                                    |
 | Being paid on Base                   | **Open**                      | **Closed** until the contract is audited                                                                                      |
 
-The first real payment went through on 29 December 2026, between two accounts of ours: the merchant received
-[exactly 1 USDC from 9.0427631 XLM](https://stellar.expert/explorer/public/tx/63d7a08bf7007cb62487ecd73a3468ee7b392124c95d0d522fc908be1a2504ad),
-approved once in the Varial wallet, and our sponsor paid the network fee of 0.00006 XLM. Paying from Base and
-withdrawing naira are rehearsed or checked, but have not moved real money yet. All of it stays limited to
-invited accounts. The settlement contract has not been independently audited. [Everything Totalis does not do](docs/limitations.md).
+Both ways of paying have moved real money, on 29 December 2026, between accounts of ours:
+
+- **From Stellar:** the merchant received [exactly 1 USDC from 9.0427631 XLM](https://stellar.expert/explorer/public/tx/63d7a08bf7007cb62487ecd73a3468ee7b392124c95d0d522fc908be1a2504ad), approved once in the Varial wallet. Totalis paid the network fee of 0.00006 XLM.
+- **From Base:** 1.000131 USDC [left an OKX wallet on Base](https://basescan.org/tx/0x63903747ff143f212a89c0347e035da82772efbf254e6bd3e3274f6af6f7c878) and [1.000001 USDC reached the merchant on Stellar](https://stellar.expert/explorer/public/tx/ed07dbfae1130ead37f094a27165bb4819a05f580042e1c62c6310d26eded635) 7 seconds later.
+
+Payments stay limited to invited accounts while we open gradually. No naira withdrawal has been made yet. The
+settlement contract has not been independently audited. [Everything Totalis does not do](docs/limitations.md).
 
 ## Where it goes from here
 

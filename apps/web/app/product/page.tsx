@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 const pay = ({ stellar, base }: Mainnet): Row[] => [
   {
     title: "One balance",
-    body: "The common case. A customer holding XLM or euros pays a USDC price without visiting an exchange first.",
+    body: "The common case. A customer holding XLM or euros pays a USDC price without visiting an exchange first. Paying on Stellar is gasless, because Totalis covers the network fee.",
     status: "testnet",
     mainnet: stellar,
   },

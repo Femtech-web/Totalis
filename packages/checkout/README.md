@@ -4,7 +4,8 @@ Asset-funded checkout for Stellar. Customers pay with eligible assets they alrea
 several together, part of an investment, credit, or USDC on Base. You receive exactly what you
 request, in your own account.
 
-There is no API key and nobody holds the money in between.
+There is no API key and nobody holds the money in between. Paying on Stellar is gasless: the checkout covers the
+network fee.
 
 > **Open to everyone on testnet**, with test money. Mainnet payments are limited to invited accounts
 > while they are opened gradually. The settlement contract has not been independently audited and runs

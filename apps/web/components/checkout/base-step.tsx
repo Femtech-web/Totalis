@@ -161,6 +161,7 @@ function Review({
             { label: "Circle's fee, at most", value: fullMoney(quote.fee, request.asset) },
             { label: "Leaves your wallet", value: fullMoney(quote.burned, request.asset) },
             { label: `${chain.name} network fee`, value: "Paid by you, in ETH" },
+            { label: "Stellar network fee", value: "Covered for you" },
           ]}
         />
       </div>

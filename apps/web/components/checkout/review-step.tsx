@@ -108,8 +108,8 @@ export function ReviewStep({ checkout, request }: { checkout: Checkout; request:
             {across
               ? converting
                 ? "Two approvals, because Stellar cannot convert and leave for another chain at once. If you stop after the first, the USDC stays in your wallet."
-                : "You hold enough USDC, so one approval pays. Stellar's network fee is covered for you."
-              : "Either all of it goes through or none of it does. The network fee is covered for you."}
+                : "You hold enough USDC, so one approval pays. It is gasless: Stellar's network fee is covered for you."
+              : "Either all of it goes through or none of it does. It is gasless: the network fee is covered for you."}
           </p>
         </>
       )}

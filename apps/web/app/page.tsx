@@ -73,7 +73,8 @@ export default function Home() {
             </h1>
             <p className="max-w-[38ch] text-[17px] leading-relaxed text-slate lg:pb-2">
               Totalis is asset-funded checkout for Stellar. Customers pay with eligible assets they
-              already hold, and merchants receive exactly what they request.
+              already hold, and merchants receive exactly what they request. Paying on Stellar is
+              gasless: we cover the network fee.
             </p>
           </div>
           <div className="mt-12 sm:mt-16">
