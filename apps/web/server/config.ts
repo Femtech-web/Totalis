@@ -1,10 +1,12 @@
 import "server-only";
-import { Keypair } from "@stellar/stellar-sdk";
+import { Keypair, StrKey } from "@stellar/stellar-sdk";
 import {
   isRemote,
   NETWORKS,
+  parseEvmAddress,
   ONE,
   parseAmount,
+  toDecimal,
   TotalisError,
   type NetworkConfig,
   type NetworkName,
@@ -23,13 +25,13 @@ function key(name: string): Keypair {
       cause: `${name} is missing`,
     });
   }
-  return Keypair.fromSecret(secret);
+  return Keypair.fromSecret(secret.trim());
 }
 
 export const faucetKey = () => key("TOTALIS_FAUCET_SECRET");
 
 export interface Pilot {
-  /** Stellar accounts allowed to pay or be paid. */
+  /** Accounts allowed to pay or be paid, on Stellar and on Base. */
   accounts: ReadonlySet<string>;
   /** The most one payment can be, in the settlement asset. */
   maximum: Stroops;
@@ -63,6 +65,34 @@ function mainnetMaximum(): Stroops {
   return cap < CEILING ? cap : CEILING;
 }
 
+const isOn = (name: string) => /^(on|true)$/i.test((process.env[name] ?? "").trim());
+
+/** Everyone invited to pay or be paid on mainnet. Base addresses ignore upper and lower case. */
+export function pilotAccounts(): ReadonlySet<string> {
+  const listed = (process.env.TOTALIS_PILOT_ACCOUNTS ?? "").split(/[\s,]+/).filter(Boolean);
+  return new Set(listed.map(accountKey));
+}
+
+function accountKey(account: string): string {
+  try {
+    return parseEvmAddress(account);
+  } catch {
+    return account;
+  }
+}
+
+export const isInvited = (account: string) => pilotAccounts().has(accountKey(account));
+
+/** The settings mainnet still needs, by name. Never their values. */
+export function missingSettings(): string[] {
+  const { TOTALIS_MAINNET_SPONSOR_SECRET: secret = "" } = process.env;
+  return [
+    !isOn("TOTALIS_MAINNET_PILOT") && "TOTALIS_MAINNET_PILOT",
+    pilotAccounts().size === 0 && "TOTALIS_PILOT_ACCOUNTS",
+    !StrKey.isValidEd25519SecretSeed(secret.trim()) && "TOTALIS_MAINNET_SPONSOR_SECRET",
+  ].filter((name): name is string => Boolean(name));
+}
+
 /**
  * Mainnet needs three separate things to be set, and its own key. Any one missing keeps it off,
  * and a testnet key can never sign for it.
@@ -76,14 +106,13 @@ export function serviceFor(name: NetworkName): Service {
       pilot: null,
     };
   }
-  const accounts = (process.env.TOTALIS_PILOT_ACCOUNTS ?? "").split(",").map((item) => item.trim());
-  const listed = new Set(accounts.filter(Boolean));
-  if (process.env.TOTALIS_MAINNET_PILOT !== "on" || listed.size === 0) {
-    throw new TotalisError("sponsorship_denied", "Mainnet payments are switched off.");
+  const accounts = pilotAccounts();
+  if (!isOn("TOTALIS_MAINNET_PILOT") || accounts.size === 0) {
+    throw new TotalisError("sponsorship_denied", "Mainnet payments are not open yet.");
   }
   return {
     ...deliveryService("mainnet"),
-    pilot: { accounts: listed, maximum: mainnetMaximum() },
+    pilot: { accounts, maximum: mainnetMaximum() },
   };
 }
 
@@ -100,12 +129,16 @@ export function deliveryService(name: NetworkName): Omit<Service, "pilot"> {
   };
 }
 
-/** The most a new mainnet payment from Base may be. Throws while the operator keeps it off. */
+/**
+ * The most a new mainnet payment from Base may be. It is part of the pilot, for the same invited
+ * accounts, and has a second switch because money that leaves Base cannot be called back.
+ */
 export function baseMaximum(): Stroops {
-  if (process.env.TOTALIS_MAINNET_BASE !== "on") {
-    throw new TotalisError("sponsorship_denied", "Paying from Base is switched off on mainnet.");
+  const { pilot } = serviceFor("mainnet");
+  if (!isOn("TOTALIS_MAINNET_BASE")) {
+    throw new TotalisError("sponsorship_denied", "Paying from Base is not open on mainnet yet.");
   }
-  return mainnetMaximum();
+  return pilot!.maximum;
 }
 
 /** Both sides have to be in the pilot, the amount under the cap, the merchant paid in USDC. */
@@ -115,11 +148,16 @@ export function assertPilot(service: Service, request: PaymentRequest, payer?: s
   const refuse = (message: string): never => {
     throw new TotalisError("sponsorship_denied", message);
   };
-  if (isRemote(request.to)) refuse("The mainnet pilot only settles on Stellar.");
-  if (request.asset !== network.circleUsdc) refuse("The mainnet pilot settles in USDC only.");
+  if (isRemote(request.to)) refuse("On mainnet, payments can only arrive on Stellar for now.");
+  if (request.asset !== network.circleUsdc)
+    refuse("On mainnet, merchants are paid in USDC only for now.");
   if (parseAmount(request.amount) > pilot.maximum) {
-    refuse("This payment is above the mainnet pilot's limit.");
+    refuse(
+      `Mainnet payments are limited to ${toDecimal(pilot.maximum).replace(/\.?0+$/, "")} USDC.`,
+    );
   }
-  if (!pilot.accounts.has(request.to)) refuse("This merchant is not in the mainnet pilot.");
-  if (payer && !pilot.accounts.has(payer)) refuse("This wallet is not in the mainnet pilot.");
+  if (!pilot.accounts.has(request.to))
+    refuse("This merchant is not invited to mainnet payments yet.");
+  if (payer && !pilot.accounts.has(payer))
+    refuse("This wallet is not invited to mainnet payments yet.");
 }

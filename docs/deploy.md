@@ -64,64 +64,94 @@ It takes effect on every server within seconds, without a deploy. The checkout s
 Payments already sent still settle. The key is read from `.secrets`. On another machine, pass it as
 `TOTALIS_SPONSOR`.
 
-## The mainnet pilot
+## Mainnet
 
-This uses real money. It is for accounts you control or have invited, up to 8 USDC a payment.
+This uses real money. It is for accounts you control or have invited, up to 8 USDC a payment. Everyone else
+sees that payments are not open.
 
-**1. Prepare three separate accounts.**
+**1. Prepare the accounts.** They must be different accounts.
 
-| Account  | What it needs                                                                                                        |
-| -------- | -------------------------------------------------------------------------------------------------------------------- |
-| Sponsor  | 15 XLM. Create its key with `pnpm mainnet:key`, which prints only the address. Use it for nothing else               |
-| Payer    | Something to pay with, such as 15 XLM. A wallet you control                                                          |
-| Merchant | 3 XLM, and it must accept Circle's USDC. The Request payment page can add that with the wallet, once 3 XLM are there |
+| Account           | What it needs                                                                                            |
+| ----------------- | -------------------------------------------------------------------------------------------------------- |
+| Sponsor, Stellar  | 15 XLM. Create its key with `pnpm mainnet:key`, which prints only the address. Use it for nothing else   |
+| Merchant, Stellar | About 3 XLM, and it must accept Circle's USDC. Request payment can add that with your wallet, on Mainnet |
+| Payer, Stellar    | Something to pay with, such as 15 XLM                                                                    |
+| Payer, Base       | For a 1 USDC payment, about 1.01 USDC and a little ETH, in MetaMask or another wallet                    |
 
-15 XLM covers about five payments at once. Each sets aside 1.5 XLM until its request expires, and the
-server stops when 5 XLM are left.
+15 XLM covers about five Stellar payments at once. Each sets aside 1.5 XLM until its request expires, and the
+server stops when 5 XLM are left. Delivering a payment from Base costs about 0.025 XLM.
 
-**2. Add these to the checkout project** as sensitive variables, for Production only:
+**2. Set these on the checkout project** in Vercel, for the Production environment:
 
-| Variable                         | Value                                                               |
-| -------------------------------- | ------------------------------------------------------------------- |
-| `TOTALIS_MAINNET_SPONSOR_SECRET` | The sponsor's key. The command below copies it, unseen              |
-| `TOTALIS_PILOT_ACCOUNTS`         | The payer's and the merchant's addresses, comma separated           |
-| `TOTALIS_PILOT_MAX`              | Optional. At most 8, which is also the default. Applies to Base too |
-| `TOTALIS_MAINNET_PILOT`          | `on`. Add this last                                                 |
+| Variable                         | Value                                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------------------- |
+| `TOTALIS_MAINNET_SPONSOR_SECRET` | The sponsor's key, as a sensitive variable. The command below copies it, unseen             |
+| `TOTALIS_PILOT_ACCOUNTS`         | The merchant's `G...`, the Stellar payer's `G...` and the Base payer's `0x...`, with commas |
+| `TOTALIS_MAINNET_PILOT`          | `on`                                                                                        |
+| `TOTALIS_MAINNET_BASE`           | `on`, to also accept USDC on Base from the `0x...` accounts                                 |
+| `TOTALIS_PILOT_MAX`              | Optional. Lowers the limit of 8 USDC. It can never raise it                                 |
 
 ```bash
 # macOS. Copies the key without showing it. Paste it into Vercel, then copy something else.
 node -p "JSON.parse(fs.readFileSync('.secrets/mainnet-sponsor.json')).sponsor" | tr -d '\n' | pbcopy
 ```
 
-**3. Redeploy, then check.** This reads and calculates. It sends nothing:
+**3. Redeploy.** Vercel applies variables to new deployments only. A variable added after the last
+deployment, or set for Preview only, has no effect on the live site.
+
+**4. Check.** This names anything that is still missing, never its value:
 
 ```bash
-pnpm mainnet:check <payer address> <merchant address>      # for 1 USDC. Add an amount to test another
+curl "https://<checkout>/api/service?network=mainnet"
 ```
 
-Every line should say OK. It confirms the accounts, the trustline, the funds, the network fee and that
-the live site has the pilot on with the limit you expect.
+`closed` and `base.closed` should be `null` and `missing` empty. Then check the exact payment. It reads and
+calculates, and sends nothing:
 
-**4. Pay.** Switch to Mainnet at the top of the site. On Request payment, ask for 1 USDC to the merchant's
-address. Open the link, connect the payer's wallet and read the amounts before you approve.
+```bash
+pnpm mainnet:check <Stellar payer G...> <merchant G...>    # for 1 USDC. Add an amount to test another
+pnpm mainnet:check <Base payer 0x...> <merchant G...>
+```
 
-**5. Afterwards.** `pnpm ops:release mainnet` returns the 1.5 XLM of each expired request.
+Every line should say OK.
 
-**To stop:** `pnpm ops:pause mainnet "Paused."`, then remove `TOTALIS_MAINNET_PILOT` and redeploy.
+**5. Pay.** Switch to Mainnet at the top of the site. On Request payment, ask for 1 USDC to the merchant's
+address and open the link.
 
-Only balance payments in Circle's USDC on Stellar are accepted. Credit and payments to Base stay closed. So
-does the naira cash out, until the exchange loses less than 3%.
+- From Stellar: connect the payer's wallet, read the amounts, approve once.
+- From Base: choose **Pay with USDC on Base**. The wallet asks twice, first to allow Circle this exact amount,
+  then to pay. The second one cannot be called back. The receipt usually appears within a minute.
 
-## Paying from Base on mainnet
+Then look at the merchant's account yourself, on [stellar.expert](https://stellar.expert/explorer/public).
 
-This also uses real money, and it is **open to anyone** who has a payment link, up to 8 USDC. It has a switch
-of its own and needs no list of accounts. The USDC cannot be called back once it leaves Base.
+**6. Afterwards.** `pnpm ops:release mainnet` returns the 1.5 XLM of each expired request.
 
-1. The sponsor account above must exist and hold XLM. It pays about 0.025 XLM to deliver each payment.
-2. Add `TOTALIS_MAINNET_BASE` with the value `on` to the checkout project, and redeploy.
-3. Pay yourself first. Request 1 USDC to a Stellar account you control that accepts USDC, and pay it with
-   MetaMask from Base. You need about 1.01 USDC and a little ETH there.
-4. Wait until the page says Paid, and see the USDC in your Stellar account, before you share a link.
+**To stop:** `pnpm ops:pause mainnet "Paused."` stops new payments on every server within seconds. Removing
+`TOTALIS_MAINNET_PILOT` and redeploying closes mainnet for good. Keep `TOTALIS_MAINNET_SPONSOR_SECRET` in
+place while anything is on its way from Base, because the server needs it to finish.
 
-To stop new payments, remove the variable and redeploy, or run `pnpm ops:pause mainnet "Paused."`. Keep
-`TOTALIS_MAINNET_SPONSOR_SECRET` in place: payments already on their way need it to finish.
+### When a customer closes the page
+
+USDC that has left Base must still be delivered on Stellar. The server does this by itself: right after the
+customer pays, when anyone opens a payment page, and twice a day through the scheduled calls in
+`apps/web/vercel.json`. It finds unfinished payments from the last day in Base's public log. To run it at once:
+
+```bash
+curl "https://<checkout>/api/deliver"    # answers with how many it finished
+```
+
+### A naira withdrawal
+
+It opens for invited accounts when mainnet payments are open, LINK is paying out, 10,000 NGN costs less than the
+limit, and the market cost is under 3%. The [cash-out page](https://totalis-checkout.vercel.app/app/cash-out)
+says which of these is in the way. The price moves during the day, so try again if it is close.
+
+1. Use an invited Stellar account with about 7.5 USDC and 2 XLM. If it already holds 10,000 NGNC, it needs only
+   the XLM.
+2. On Cash out, on Mainnet, connect it and continue with 10,000 NGN. Approve the sign-in. It cannot move money.
+3. Give LINK your identity and bank details, on LINK's page. LINK decides whether and when to accept them.
+4. Come back. Check the price and approve buying the NGNC. It arrives in your own account.
+5. Check LINK's fee and the amount, then approve sending it.
+6. Wait for LINK to report it paid, and confirm it in the bank account.
+
+You can stop after any step. Until step 5 the money is in your own account. After it, only LINK can return it.

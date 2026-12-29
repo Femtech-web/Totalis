@@ -20,6 +20,8 @@ import {
   contractWord,
   evmWord,
   inboundHook,
+  readArrival,
+  readHook,
   readInbound,
   REMOTE_UNIT,
   type InboundTransfer,
@@ -55,7 +57,7 @@ export interface InboundProgress {
   stage: "departed" | "attested" | "settled";
   chain: RemoteChain;
   hash: EvmHash;
-  message?: { body: string; attestation: string; transfer: InboundTransfer };
+  message?: SignedMessage & { transfer: InboundTransfer };
   receipt?: PaymentReceipt;
 }
 
@@ -187,24 +189,99 @@ export async function findInbound(
   request: PaymentRequest,
   payer: EvmAddress,
 ): Promise<EvmHash | null> {
+  const hook = inboundHook(request);
+  const logs = await recentBurns(chain, payer);
+  return logs.find(({ data }) => data.toLowerCase().includes(hook))?.transactionHash ?? null;
+}
+
+interface BurnLog {
+  transactionHash: EvmHash;
+  data: string;
+}
+
+async function recentBurns(chain: RemoteChain, payer?: EvmAddress): Promise<BurnLog[]> {
   const head = BigInt(await evmCall<string>(chain, "eth_blockNumber", []));
   const from = head > LOOKBACK_BLOCKS ? head - LOOKBACK_BLOCKS : 0n;
-  const logs = await evmCall<{ transactionHash: EvmHash; data: string }[]>(chain, "eth_getLogs", [
+  return evmCall<BurnLog[]>(chain, "eth_getLogs", [
     {
       address: chain.tokenMessenger,
       fromBlock: `0x${from.toString(16)}`,
       toBlock: "latest",
-      topics: [BURNED, `0x${evmWord(chain.usdc)}`, `0x${evmWord(payer)}`],
+      topics: [BURNED, `0x${evmWord(chain.usdc)}`, ...(payer ? [`0x${evmWord(payer)}`] : [])],
     },
   ]);
-  const hook = inboundHook(request);
-  return logs.find(({ data }) => data.toLowerCase().includes(hook))?.transactionHash ?? null;
+}
+
+export interface Departure {
+  hash: EvmHash;
+  /** The merchant's account on Stellar. */
+  account: string;
+}
+
+/**
+ * Every Totalis payment that left this chain in the last day, from its public log. It lets a server
+ * finish payments whose customer closed the page, without having been told about them.
+ */
+export async function listInbound(
+  network: NetworkConfig,
+  chain: RemoteChain,
+): Promise<Departure[]> {
+  const forwarder = contractWord(network.bridge.forwarder);
+  return (await recentBurns(chain)).flatMap(({ transactionHash: hash, data }) => {
+    const words = data.replace(/^0x/, "").toLowerCase().match(/.{64}/g) ?? [];
+    const [, recipient, domain, , , , offset] = words;
+    if (recipient !== forwarder || parseInt(domain!, 16) !== network.bridge.domain) return [];
+    const start = parseInt(offset!, 16) / 32;
+    const length = parseInt(words[start] ?? "0", 16);
+    const account = readHook(
+      words
+        .slice(start + 1)
+        .join("")
+        .slice(0, length * 2),
+    );
+    return account ? [{ hash, account }] : [];
+  });
+}
+
+/** What Circle signed for a payment to this account, or null while it has not. */
+export async function loadArrival(
+  network: NetworkConfig,
+  chain: RemoteChain,
+  { hash, account }: Departure,
+): Promise<SignedMessage | null> {
+  const signed = await signedMessages(network, chain, hash);
+  const match = signed.find(({ message }) => {
+    const arrival = readArrival(network, message);
+    return arrival !== null && readHook(arrival.hook) === account;
+  });
+  return match ? { body: match.message, attestation: match.attestation } : null;
 }
 
 interface CircleMessage {
   status: string;
   message: string;
   attestation: string;
+}
+
+export interface SignedMessage {
+  body: string;
+  attestation: string;
+}
+
+async function signedMessages(
+  network: NetworkConfig,
+  chain: RemoteChain,
+  hash: EvmHash,
+): Promise<CircleMessage[]> {
+  try {
+    const { messages } = await getJson<{ messages: CircleMessage[] }>(
+      `${network.bridge.apiUrl}/v2/messages/${chain.domain}?transactionHash=${hash}`,
+    );
+    return messages.filter(({ status }) => status === "complete");
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 404) return [];
+    throw error;
+  }
 }
 
 /** Where a payment sent from another chain is now. Null if that transaction is not this payment. */
@@ -216,16 +293,7 @@ export async function trackInbound(
 ): Promise<InboundProgress | null> {
   if (!isEvmHash(hash)) return null;
   const departed: InboundProgress = { stage: "departed", chain, hash };
-  let messages: CircleMessage[];
-  try {
-    ({ messages } = await getJson<{ messages: CircleMessage[] }>(
-      `${network.bridge.apiUrl}/v2/messages/${chain.domain}?transactionHash=${hash}`,
-    ));
-  } catch (error) {
-    if (error instanceof HttpError && error.status === 404) return departed;
-    throw error;
-  }
-  const signed = messages.filter(({ status }) => status === "complete");
+  const signed = await signedMessages(network, chain, hash);
   if (signed.length === 0) return departed;
   const match = signed.flatMap(({ message, attestation }) => {
     const transfer = readInbound(network, request, message);
@@ -244,7 +312,7 @@ export const isEvmHash = (hash: string): hash is EvmHash => /^0x[0-9a-f]{64}$/i.
 /** Mints on Stellar and pays the merchant in one step. Anyone may send it; only they are paid. */
 export async function buildInboundDelivery(
   network: NetworkConfig,
-  { body, attestation }: { body: string; attestation: string },
+  { body, attestation }: SignedMessage,
   sender: Payer,
 ): Promise<Transaction> {
   const bytes = (hex: string) => xdr.ScVal.scvBytes(Buffer.from(hex.replace(/^0x/, ""), "hex"));

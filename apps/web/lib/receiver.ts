@@ -15,7 +15,7 @@ import {
   type Stroops,
 } from "@totalis/core";
 import { StrKey } from "@stellar/stellar-sdk";
-import { loadService } from "./service";
+import { loadService, NOT_INVITED } from "./service";
 import { readTransaction, type ConnectedWallet } from "./wallet";
 
 export type ReceiverCheck =
@@ -58,10 +58,10 @@ export async function checkReceiver(receiver: Receiver): Promise<ReceiverCheck> 
     }
     const [problem, service] = await Promise.all([
       findReceiverProblem(network, account, asset, amount),
-      network.access === "pilot" ? loadService(network.name, account) : null,
+      network.access === "pilot" ? loadService(network.name, [account]) : null,
     ]);
-    if (service?.invited === false && service.base.closed) {
-      return { state: "problem", message: "This account is not in the mainnet pilot." };
+    if (service?.invited === false) {
+      return { state: "problem", message: NOT_INVITED };
     }
     if (problem === "no_trustline") return { state: "needs-asset" };
     if (problem) return { state: "problem", message: PROBLEMS[problem](network.name) };

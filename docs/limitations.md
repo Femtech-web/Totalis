@@ -1,10 +1,10 @@
 # What Totalis does not do
 
-**Mainnet payments are small and mostly closed.** Anyone can use mainnet for live prices and wallet checks.
-Two routes can take real money, each with its own switch and at most 8 USDC a payment: from Stellar
-balances, between invited accounts only, and from USDC on Base. We rehearsed both with the real server code
-on test money. No real payment has gone through either yet. The settlement contract is not part of them and
-has not been audited.
+**Mainnet payments are for invited accounts.** Anyone can use mainnet for live prices and wallet checks.
+Payments are limited to listed accounts and 8 USDC each, from Stellar balances or from USDC on Base. Both
+routes are rehearsed with the real server code on test money. No real payment has gone through either yet,
+and they stay restricted until one has. The settlement contract is not part of them and has not been
+independently audited.
 
 **Failed payments cost a fee.** No assets move, but Stellar still charges for a failed transaction. The
 sponsor pays it.
@@ -17,6 +17,8 @@ merchant and the customer.
 Each balance payment creates a marker account whose address comes from the request, so a second one
 fails whole. Loans and payments to Base use the contract's own record. What remains:
 
+- Base does not know which requests are paid. Two payments of the same request sent from Base within the same
+  minute can both arrive.
 - A loan and a balance payment for the same request, seconds apart, could both succeed. The two records
   are separate. Our server checks both first, which covers everything but that moment.
 - Someone can always send a merchant money outside Totalis.
@@ -35,8 +37,8 @@ asks the market each minute.
 
 - We have run **one** payment funded by selling part of a tokenized investment. It used TESOURO from
   Etherfuse's own sandbox, bought on testnet's public market. Nobody sells enough of it there to offer
-  it to visitors. The practice wallet uses TBILL instead, a stand-in we issue and quote at the mainnet
-  price of Etherfuse's USTRY.
+  it to visitors. The practice wallet uses TBILL instead, a practice token we issue and quote at the
+  mainnet price of Etherfuse's USTRY.
 - We have not run a payment backed by a tokenized investment as **collateral**. The testnet pool does
   not accept any, and the mainnet pools that do were not lending on 29 December 2026.
 - GILTS, EUROB and KTB had too few buyers. BENJI can only be redeemed through its issuer.
@@ -44,7 +46,7 @@ asks the market each minute.
   WisdomTree: SPXU, TECH and EQTY. WisdomTree approves each holder, and on 29 December 2026 nobody was
   offering to buy any of them on Stellar's market. We list them as redeemed through the issuer. If a buyer
   appears, the checkout can use them without a change, and still asks first.
-- The practice wallet with shares uses SHARE, a stand-in we issue at an invented price. Its issuer approves
+- The practice wallet with shares uses SHARE, a practice token we issue at a price of our own. Its issuer approves
   each holder, as WisdomTree does. After we withdrew that approval, the wallet could no longer pay with it.
 - Every single-company token we found, such as TSLA, NVDA or AAPL, had an issuer we could not verify. We do
   not list those.
@@ -74,33 +76,42 @@ $0.11. The checkout says so in the loan details.
   it cannot see one that is still on its way. `verifyPayment` reports extras.
 - Our server sends the last transaction. It keeps going if the customer closes the page: we closed it
   within two seconds, twice, and the merchant was paid 12 and 15 seconds after the money left Base. If the
-  page closes before our server hears about the payment, or Circle takes longer than about 40 seconds, it
-  waits until the same link is opened again. After about a day Circle has to sign again, which we do not
-  automate.
+  server never hears about a payment, it finds it in Base's public log, when anyone next opens a payment page
+  or at the latest in one of two scheduled runs a day. In the rehearsal nobody tells the server, and the
+  payment still arrives. It looks back one day. After that Circle has to sign again, which we do not automate.
+- That search depends on a public Base server that answers log queries. If it is down, payments still finish
+  while the page is open or when the link is opened again.
 - The customer needs a little ETH on Base for gas.
 - On mainnet this carries real risk. The USDC cannot be called back once it leaves Base, and the merchant is
   paid only after Circle signs and our server delivers. Our contract is not involved. The page checks the
   merchant's account and our limits again right before the customer approves.
-- The 8 USDC limit is enforced by our page, because the customer's own wallet makes the payment on Base. If
-  someone goes around it, we still deliver the money rather than leave it stuck.
+- The 8 USDC limit and the list of invited accounts are enforced by our page, because the customer's own
+  wallet makes the payment on Base. If someone goes around them, we still deliver the money when the link is
+  opened, rather than leave it stuck.
 - Our server can spend 2 XLM a day on mainnet fees, and a delivery costs about 0.025. New payments from Base
   stop at half of that, so the rest is kept for money already on its way.
 
 ## Local currency
 
-- The working cash out uses the Stellar Development Foundation's test provider. It reports a completed
+- On testnet the cash out uses the Stellar Development Foundation's test provider. It reports a completed
   payout and pays no bank.
-- The same steps are built for LINK, which pays Nigerian banks, and it accepts our sign-in. They are
-  closed. Its smallest payout is 10,000 naira. On 29 December 2026 that cost about 7.1 USDC, which fits our 8
-  USDC limit, but the thin market would have lost 5% to 6% of it, and we refuse more than 3%. The cash-out
-  page checks both live and opens to pilot accounts only when both fit.
-- We have not run a payout with LINK. It would also need LINK's identity check and real money.
+- Naira goes through LINK, which pays Nigerian banks and works only with real money. LINK takes its own token,
+  NGNC, from 10,000 at a time, so Totalis first buys it with the merchant's USDC. Few people sell it. On 29
+  December 2026 the best single route lost 5% to 6%. Spread over four pools the loss was between 2.9% and
+  3.3%, for about 6.90 USDC. We refuse more than 3%, so the route opens and closes with the market.
+- We have run every step on testnet, against the Stellar Development Foundation's test provider and its own test
+  token: sign in, give details, buy the token with USDC, send it and read back a finished payout. We have also run
+  the split purchase there. We have not run a withdrawal with LINK: it needs LINK's identity check and real
+  money. LINK accepts our sign-in.
+- LINK lists no fee for 10,000 NGNC. The rate and time to the bank are LINK's.
+- Providers that pay Nigerian banks from USDC directly exist, such as Paycrest from Base. Using one needs a
+  verified business account with them, so it is not built.
 - A provider's status is its own word. The ledger proves the provider was sent USDC, not that a bank
   was paid.
 
 ## Everything else
 
-**Some test assets are stand-ins.** Nobody was selling Circle's test EURC, so we issue a test euro, and a
+**Some test assets are ours.** Nobody was selling Circle's test EURC, so we issue a test euro, and a
 test Treasury token for the same reason. We refresh their prices from mainnet and buy and sell them
 ourselves. Credit uses the test dollar that Blend's pool lends. All are labelled. USDC is Circle's.
 

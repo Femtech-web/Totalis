@@ -8,10 +8,10 @@ import {
   type Transaction,
 } from "@stellar/stellar-sdk";
 import { parseAmount, type Stroops } from "../amounts";
-import { assetCode, assetIssuer, toSdkAsset, type AssetId } from "../assets/asset";
+import { assetCode, assetIssuer, NATIVE, toSdkAsset, type AssetId } from "../assets/asset";
 import { TotalisError } from "../errors";
 import { getJson } from "../http";
-import type { NetworkConfig } from "../network";
+import { NETWORKS, type NetworkConfig } from "../network";
 import type { Payer } from "../execution/build";
 
 /**
@@ -26,6 +26,8 @@ export interface PayoutProvider {
   network: NetworkConfig["name"];
   asset: AssetId;
   currencies: readonly string[];
+  /** Where its asset can be bought with USDC. Absent when it takes USDC itself. */
+  hubs?: readonly AssetId[];
   /** True when it moves no real money. Shown wherever a payout is shown. */
   sandbox: boolean;
 }
@@ -47,6 +49,12 @@ export const PAYOUT_PROVIDERS: readonly PayoutProvider[] = [
     network: "mainnet",
     asset: "NGNC:GASBV6W7GGED66MXEVC7YZHTWWYMSVYEY35USF2HJZBLABLYIFQGXZY6",
     currencies: ["NGN"],
+    hubs: [
+      NATIVE,
+      NETWORKS.mainnet.circleUsdc,
+      "AQUA:GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA",
+      "yXLM:GARDNV3Q7YGT4AKSDF25LT32YSCCW4EV22Y2TV3I2PU2MMXJTEDL5T55",
+    ],
     sandbox: false,
   },
 ];

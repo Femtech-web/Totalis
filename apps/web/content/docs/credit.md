@@ -1,6 +1,6 @@
 A customer who would rather not sell can borrow the missing part against something they keep. The loan is between them and [Blend](https://blend.capital), an open lending protocol. You are paid in full straight away, and never see the loan.
 
-> **Testnet only.** On 29 December 2026 the mainnet pools we read were paused or frozen, so Totalis does not offer credit there.
+> **Testnet only.** The lending pools on mainnet that could be used were paused or frozen on 29 December 2026, and the contract has not been independently audited. Totalis does not offer credit there.
 
 ## What the customer sees
 

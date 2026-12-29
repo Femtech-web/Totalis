@@ -86,7 +86,7 @@ export function PowerPanel() {
         )}
         {network.name === "testnet" && (
           <p className="text-[13px] text-slate">
-            Testnet prices are invented.{" "}
+            Testnet prices are not real prices.{" "}
             <UseNetwork name="mainnet">Use real prices from mainnet</UseNetwork>
           </p>
         )}

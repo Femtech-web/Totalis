@@ -1,24 +1,19 @@
 import {
-  buildInboundDelivery,
   decodeRequest,
   inboundChain,
   inboundIncluded,
-  loadAccount,
-  submitClassic,
   TotalisError,
   trackInbound,
   type InboundProgress,
-  type PaymentRequest,
 } from "@totalis/core";
-import { reserveDelivery } from "@/server/budget";
-import { deliveryService, type Service } from "@/server/config";
+import { deliveryService } from "@/server/config";
+import { deliver, sweep } from "@/server/delivery";
 import { errorResponse, rateLimiter, readJson } from "@/server/http";
 
 export const maxDuration = 60;
 
 const limit = rateLimiter(30, 60_000);
 const PATIENCE_MS = 40_000;
-const delivering = new Set<string>();
 
 /**
  * Finishes a payment that was sent from another chain: waits for Circle to sign it, then submits
@@ -47,7 +42,9 @@ export async function POST(incoming: Request): Promise<Response> {
       progress = found;
       if (progress.stage === "settled" || Date.now() > until) break;
       if (progress.stage === "departed") await inboundIncluded(chain, progress.hash);
-      else await deliver(service, request, progress);
+      else if (progress.message) {
+        await deliver(service, { hash: progress.hash, account: request.to }, progress.message);
+      }
       await new Promise((resolve) => setTimeout(resolve, 1_500));
     }
     const { stage, receipt } = progress;
@@ -57,31 +54,23 @@ export async function POST(incoming: Request): Promise<Response> {
   }
 }
 
-async function deliver(
-  service: Omit<Service, "pilot">,
-  request: PaymentRequest,
-  { hash, message }: InboundProgress,
-): Promise<void> {
-  if (!message || delivering.has(hash)) return;
-  delivering.add(hash);
-  const { network, sponsor } = service;
-  let release: (() => void) | undefined;
+/**
+ * Finishes every payment that is still on its way, on both networks. Vercel calls it twice a day
+ * (vercel.json), and visits to the checkout do the same in between.
+ */
+export async function GET(incoming: Request): Promise<Response> {
   try {
-    const account = await loadAccount(network, sponsor.publicKey());
-    if (!account) throw new TotalisError("network_unavailable", "The sponsor is not set up.");
-    const transaction = await buildInboundDelivery(network, message, {
-      address: sponsor.publicKey(),
-      sequence: account.sequence,
-    });
-    release = await reserveDelivery(service, request.to, BigInt(transaction.fee));
-    transaction.sign(sponsor);
-    await submitClassic(network, transaction, Number(transaction.timeBounds!.maxTime));
+    limit(incoming);
+    const [testnet, mainnet] = await Promise.all(
+      (["testnet", "mainnet"] as const).map((name) =>
+        sweep(name).catch((error: unknown) => {
+          if (!(error instanceof TotalisError)) console.error("sweep", name, error);
+          return 0;
+        }),
+      ),
+    );
+    return Response.json({ finished: { testnet, mainnet } });
   } catch (error) {
-    // Someone else may have delivered it, or our sequence number was taken. The caller looks again.
-    if (error instanceof TotalisError && error.code === "sponsorship_denied") throw error;
-    console.error("delivery", hash, error);
-  } finally {
-    release?.();
-    delivering.delete(hash);
+    return errorResponse(error);
   }
 }

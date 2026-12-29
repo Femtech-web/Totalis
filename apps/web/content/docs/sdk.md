@@ -8,13 +8,13 @@ npm install @usetotalis/checkout
 
 The client holds no secret and keeps no state.
 
-| Option         | Type                       | Meaning                                                                                                     |
-| -------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `network`      | `"testnet"` or `"mainnet"` | Mainnet links can be created, but only [pilot accounts](/docs/configuration#the-mainnet-pilot) can pay them |
-| `account`      | `string`                   | Your Stellar address, or `baseAccount(...)`                                                                 |
-| `asset`        | `string`, optional         | `"USDC"` for Circle's own USDC, `"native"` for XLM, or `"CODE:ISSUER"`. USDC if left out                    |
-| `merchantName` | `string`, optional         | Shown at checkout. Up to 60 characters                                                                      |
-| `checkoutUrl`  | `string`, optional         | Your own copy of the checkout, if you [host one](/docs/configuration)                                       |
+| Option         | Type                       | Meaning                                                                                  |
+| -------------- | -------------------------- | ---------------------------------------------------------------------------------------- |
+| `network`      | `"testnet"` or `"mainnet"` | Mainnet payments are open to [invited accounts](/docs/configuration#mainnet) only        |
+| `account`      | `string`                   | Your Stellar address, or `baseAccount(...)`                                              |
+| `asset`        | `string`, optional         | `"USDC"` for Circle's own USDC, `"native"` for XLM, or `"CODE:ISSUER"`. USDC if left out |
+| `merchantName` | `string`, optional         | Shown at checkout. Up to 60 characters                                                   |
+| `checkoutUrl`  | `string`, optional         | Your own copy of the checkout, if you [host one](/docs/configuration)                    |
 
 ## `createPayment(payment)`
 

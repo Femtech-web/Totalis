@@ -57,6 +57,8 @@ export interface PlanOptions {
   /** A source is only used down to this loss against its fair value. */
   maxLossBps?: number;
   claimables?: readonly ClaimableFunds[];
+  /** Assets their owner would rather keep. Sold only for what the other balances cannot cover. */
+  lastResort?: ReadonlySet<AssetId>;
 }
 
 export const DEFAULT_SLIPPAGE_BPS = 100n;
@@ -65,6 +67,11 @@ export const DEFAULT_MAX_LOSS_BPS = 300;
 const EXTRA_ASSET_PENALTY_BPS = 25;
 /** Selling something costs its owner more than the spread, so plans that sell less win ties. */
 const CONVERSION_PENALTY_BPS = 5;
+/**
+ * Applies to what is sold of a last resort. It is above the most any balance may lose, so an
+ * ordinary balance always goes first unless it would cover too little to be worth a conversion.
+ */
+const LAST_RESORT_PENALTY_BPS = 500;
 /** Money already in the settlement asset is spent first, unless it covers less than this share. */
 const DUST_SHARE_BPS = 100n;
 const MAX_SOURCES = 8;
@@ -190,8 +197,8 @@ function price(
   options: PlanOptions,
   context: Context,
 ): PricedSource[] {
-  const first = ({ source }: { source: PricedSource }) =>
-    source.asset === context.settlement ? 0 : 1;
+  const turn = ({ source: { asset } }: { source: PricedSource }) =>
+    asset === context.settlement ? 0 : options.lastResort?.has(asset) ? 2 : 1;
   return sources
     .flatMap((source) => {
       if (source.spendable <= 0n) return [];
@@ -211,20 +218,29 @@ function price(
     .filter(({ reach }) => reach > 0)
     .sort((a, b) => b.reach - a.reach)
     .slice(0, MAX_SOURCES)
-    .sort((a, b) => first(a) - first(b) || a.rate - b.rate)
+    .sort((a, b) => turn(a) - turn(b) || a.rate - b.rate)
     .map(({ source }) => source);
 }
 
 /** What a plan costs the customer beyond the spread, in settlement units. */
-function inconvenience(legs: readonly Leg[], amount: Stroops): number {
+function inconvenience(
+  legs: readonly Leg[],
+  amount: Stroops,
+  lastResort: ReadonlySet<AssetId> = new Set(),
+): number {
   const converted = legs.filter(({ path }) => path.length > 1);
   const dust = legs.some(
     ({ path, delivers }) => path.length === 1 && delivers * 10_000n < amount * DUST_SHARE_BPS,
   );
   const extra = Math.max(0, converted.length - 1) + (dust ? 1 : 0);
-  const sold = converted.reduce((sum, { delivers }) => sum + Number(delivers), 0);
+  const total = (parts: readonly Leg[]) =>
+    parts.reduce((sum, { delivers }) => sum + Number(delivers), 0);
+  const kept = converted.filter(({ asset }) => lastResort.has(asset));
   return (
-    (Number(amount) * EXTRA_ASSET_PENALTY_BPS * extra + sold * CONVERSION_PENALTY_BPS) / 10_000
+    (Number(amount) * EXTRA_ASSET_PENALTY_BPS * extra +
+      total(converted) * CONVERSION_PENALTY_BPS +
+      total(kept) * LAST_RESORT_PENALTY_BPS) /
+    10_000
   );
 }
 
@@ -242,7 +258,7 @@ function bestPlan(
     const subset = priced.filter((_, index) => mask & (1 << index));
     const result = fill(market, subset, amount, context);
     if (result.delivered !== amount || result.legs.length !== subset.length) continue;
-    const score = result.cost + inconvenience(result.legs, amount);
+    const score = result.cost + inconvenience(result.legs, amount, options.lastResort);
     if (!best || score < best.score) best = { legs: result.legs, cost: result.cost, score };
   }
   return best ?? { reachable: fill(market, priced, amount, context).delivered };
@@ -251,9 +267,9 @@ function bestPlan(
 /**
  * Chooses which assets fund an exact payment.
  *
- * Money already in the settlement asset goes first, so nothing is sold that did not need to be.
- * One conversion is preferred over several at a comparable cost. Unclaimed funds are only touched
- * when the wallet's own balances cannot cover the payment.
+ * Money already in the settlement asset goes first, so nothing is sold that did not need to be, and
+ * investments go last. One conversion is preferred over several at a comparable cost. Unclaimed
+ * funds are only touched when the wallet's own balances cannot cover the payment.
  */
 export function planPayment(
   market: MarketSnapshot,

@@ -71,4 +71,6 @@ for (const order of await findOpenOrders()) {
 
 ## If someone pays twice
 
-Stellar refuses a second payment of the same request, with one narrow exception described in [Security and limits](/docs/security#paying-twice). If it happens, `duplicates` lists the extra payments. That money is in your account and you owe it back to each `payer`.
+Stellar refuses a second payment from balances for the same request. A second one can still arrive in the cases listed in [Security and limits](/docs/security#paying-twice), mainly when it comes from Base. `duplicates` lists anything extra. That money is in your account and you owe it back to each `payer`.
+
+Ship on the first `paid`, whatever `duplicates` says, and handle the extra payment as a refund.

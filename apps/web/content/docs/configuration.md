@@ -29,12 +29,12 @@ The sponsor can spend its own XLM on fees. It cannot change a payment or send on
 
 The server reads the sponsor's account before each payment, so the limits hold across restarts and across servers.
 
-| Limit                                 | Testnet | Mainnet pilot |
-| ------------------------------------- | ------- | ------------- |
-| Network fees each day                 | 100 XLM | 2 XLM         |
-| Payments from one wallet each day     | 40      | 5             |
-| XLM set aside to stop double payments | 4,000   | 45            |
-| Stops when the balance falls below    | 100 XLM | 5 XLM         |
+| Limit                                 | Testnet | Mainnet |
+| ------------------------------------- | ------- | ------- |
+| Network fees each day                 | 100 XLM | 2 XLM   |
+| Payments from one wallet each day     | 40      | 5       |
+| XLM set aside to stop double payments | 4,000   | 45      |
+| Stops when the balance falls below    | 100 XLM | 5 XLM   |
 
 Two servers that accept payments in the same second can pass a limit by those few payments.
 
@@ -46,35 +46,45 @@ pnpm ops:release testnet
 
 ## Mainnet
 
-Mainnet has two separate switches, both off unless an operator turns them on.
+Mainnet payments are opened gradually, to invited accounts first. They stay off until an operator sets all three of these:
 
-### The mainnet pilot
+| Variable                         | Meaning                                                                                             |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `TOTALIS_MAINNET_PILOT`          | `on`                                                                                                |
+| `TOTALIS_PILOT_ACCOUNTS`         | Who can take part: Stellar `G...` accounts and Base `0x...` accounts, separated by commas or spaces |
+| `TOTALIS_MAINNET_SPONSOR_SECRET` | A funded mainnet account that pays network fees, and is used for nothing else                       |
 
-Paying from Stellar balances is only for a small group of invited accounts. It stays off unless an operator sets all three of these on purpose:
+And, if you want them:
 
-| Variable                         | Meaning                                                |
-| -------------------------------- | ------------------------------------------------------ |
-| `TOTALIS_MAINNET_PILOT`          | Must be exactly `on`                                   |
-| `TOTALIS_PILOT_ACCOUNTS`         | The accounts allowed to take part, separated by commas |
-| `TOTALIS_MAINNET_SPONSOR_SECRET` | A mainnet account used for nothing else                |
+| Optional variable      | Meaning                                                        |
+| ---------------------- | -------------------------------------------------------------- |
+| `TOTALIS_MAINNET_BASE` | `on` also accepts USDC on Base, from the invited `0x` accounts |
+| `TOTALIS_PILOT_MAX`    | Lowers the limit per payment. It can never raise it            |
 
-Even then:
+What always holds:
 
 - The payer and the merchant must both be on the list.
-- A payment can be 8 USDC at most. `TOTALIS_PILOT_MAX` can lower that, never raise it.
-- Only balances can be used. Credit and payments to Base stay off.
-- The naira cash out opens only when LINK's minimum fits under this limit and the exchange loses less than 3%. [The price did not fit](/docs/cash-out#nigerian-naira) on 29 December 2026.
+- A payment can be 8 USDC at most.
+- Credit and payments to Base stay off, because they need the contract.
 - A testnet key can never sign for mainnet.
 
-`pnpm mainnet:rehearse` runs the same server code and limits with testnet money. `pnpm mainnet:check` says what a real payment between two accounts still needs, without sending anything. [Every step](https://github.com/Femtech-web/Totalis/blob/main/docs/deploy.md#the-mainnet-pilot).
+A server reads these when it starts, so redeploy after changing them. Then ask it what is still missing. It answers with names, never values:
 
-No real payment has gone through it yet. The contract is not part of the pilot and has not been audited.
+```bash Terminal
+curl "https://your-checkout.example/api/service?network=mainnet"
+```
 
-### Paying from Base
+`pnpm mainnet:check` goes further, and says what a real payment between two accounts still needs, without sending anything. [Every step](https://github.com/Femtech-web/Totalis/blob/main/docs/deploy.md#mainnet).
 
-`TOTALIS_MAINNET_BASE` set to `on` lets anyone pay a mainnet request with USDC on Base, up to the same limit. It is separate from the pilot because it uses only Circle's contracts, not ours. The money cannot be called back once it leaves Base.
+### Payments on their way from Base
 
-Switching it off stops new payments. Those already on their way are still delivered, as long as the sponsor's key stays in place. No real payment has been made this way yet.
+USDC that has left Base cannot be called back, so the server always finishes delivering it, even when the customer closes the page or you switch mainnet off. It finds these payments in Base's public log, so it does not need to be told about them. This happens whenever someone uses the checkout, and twice a day through the scheduled call in `apps/web/vercel.json`. If you host it elsewhere, call this on a schedule:
+
+```bash Terminal
+curl "https://your-checkout.example/api/deliver"
+```
+
+Keep the sponsor's key in place while anything is on its way.
 
 ## Stop everything
 

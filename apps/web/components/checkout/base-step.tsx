@@ -122,8 +122,8 @@ export function BaseStep({
       )}
       {!signing && (
         <p className="mt-5 max-w-[52ch] text-[14px] text-slate">
-          {merchant} is not paid until Stellar confirms it. Keep this page open. If you close it,
-          open the same link in this browser and it carries on.
+          {merchant} is not paid until Stellar confirms it. If you close this page the payment still
+          carries on, and this link will show the receipt.
         </p>
       )}
     </div>

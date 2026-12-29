@@ -17,6 +17,7 @@ export * from "./market/routes";
 export * from "./market/snapshot";
 export * from "./network";
 export * from "./payout/anchor";
+export * from "./payout/purchase";
 export * from "./planning/plan";
 export * from "./planning/quote";
 export * from "./reconciliation/receipt";

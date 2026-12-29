@@ -28,7 +28,14 @@ export function PageIntro({
   );
 }
 
-export type Availability = "testnet" | "mainnet" | "pilot" | "sandbox" | "read" | "closed";
+export type Availability =
+  | "testnet"
+  | "mainnet"
+  | "pilot"
+  | "sandbox"
+  | "read"
+  | "paused"
+  | "closed";
 
 const LABEL: Record<Availability, string> = {
   testnet: "On testnet",
@@ -36,11 +43,12 @@ const LABEL: Record<Availability, string> = {
   pilot: "Invited only",
   sandbox: "Provider sandbox",
   read: "Live, read only",
+  paused: "Temporarily unavailable",
   closed: "Not open yet",
 };
 
 export function Status({ of }: { of: Availability }) {
-  const open = of !== "read" && of !== "closed";
+  const open = of !== "read" && of !== "paused" && of !== "closed";
   return (
     <span className="inline-flex items-center gap-2 text-[14px] whitespace-nowrap text-slate">
       <span
@@ -56,6 +64,8 @@ export interface Row {
   title: string;
   body: ReactNode;
   status: Availability;
+  /** The same thing on mainnet, when `status` describes testnet. */
+  mainnet?: "pilot" | "paused" | "closed";
   /** Fees, limits and timing, for rows that are a route money can take. */
   facts?: { label: string; value: ReactNode }[];
   action?: ReactNode;
@@ -70,10 +80,10 @@ export function Rows({
 }) {
   return (
     <ul className="mt-10 border-b border-line">
-      {rows.map(({ title, body, status, facts, action }) => (
+      {rows.map(({ title, body, status, mainnet, facts, action }) => (
         <li
           key={title}
-          className="grid gap-x-10 gap-y-2 border-t border-line py-6 md:grid-cols-[minmax(0,4fr)_minmax(0,6fr)_150px]"
+          className="grid gap-x-10 gap-y-2 border-t border-line py-6 md:grid-cols-[minmax(0,4fr)_minmax(0,6fr)_176px]"
         >
           <Heading className="text-[20px] leading-snug font-medium tracking-[-0.02em]">
             {title}
@@ -89,6 +99,11 @@ export function Rows({
           </div>
           <p className="md:text-right">
             <Status of={status} />
+            {mainnet && (
+              <span className="block text-[13px] text-slate">
+                Mainnet: {LABEL[mainnet].toLowerCase()}
+              </span>
+            )}
           </p>
         </li>
       ))}

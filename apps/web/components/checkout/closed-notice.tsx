@@ -5,7 +5,7 @@ export function ClosedNotice({ network, reason }: { network: NetworkName; reason
   return (
     <Notice
       title={
-        network === "mainnet" ? "Payments are not open on mainnet" : "Payments are paused right now"
+        network === "mainnet" ? "This payment cannot be made yet" : "Payments are paused right now"
       }
     >
       {reason} You were not charged.

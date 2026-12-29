@@ -9,7 +9,7 @@ import {
   type AssetId,
   type NetworkConfig,
 } from "@totalis/core";
-import { isInvestment } from "@/lib/assets";
+import { isInvestment } from "@totalis/core";
 import { errorMessage } from "@/lib/format";
 import { checkReceiver, needsAssetMessage } from "@/lib/receiver";
 import { Button } from "../ui/button";
@@ -25,17 +25,12 @@ export interface Samples {
   remote: string;
 }
 
-/** Real money: a small cap, paid in USDC on Stellar. */
+/** Real money: a small cap, invited accounts, paid in USDC on Stellar. */
 export interface Limit {
   maximum: string;
-  payers: "pilot" | "base" | "both";
+  /** Whether customers can also pay from USDC on Base. */
+  fromBase: boolean;
 }
-
-const PAYERS: Record<Limit["payers"], string> = {
-  pilot: "from an invited Stellar account",
-  base: "from USDC on Base",
-  both: "from USDC on Base or an invited Stellar account",
-};
 
 const tidy = (amount: string) => amount.trim().replace(/,/g, "").replace(/^\./, "0.");
 
@@ -115,7 +110,7 @@ export function RequestForm({
           htmlFor="amount"
           hint={
             limit &&
-            `Real money. At most ${Number(limit.maximum)} USDC, paid ${PAYERS[limit.payers]}.`
+            `Real money. At most ${Number(limit.maximum)} USDC, from an invited account on Stellar${limit.fromBase ? " or Base" : ""}.`
           }
         >
           <Input

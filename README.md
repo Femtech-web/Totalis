@@ -2,12 +2,12 @@
 
 **Pay with the value you already own.**
 
-Totalis is universal asset-funded checkout infrastructure for Stellar. A merchant asks for an exact
-amount. The customer pays from what they already hold: one balance, several together, part of an
-investment, credit against something they would rather keep, or USDC on Base. The merchant receives exactly
-what they asked for, in their own account.
+Totalis is universal asset-funded checkout infrastructure for Stellar. Customers pay with eligible assets
+they already hold, while merchants receive exactly what they request.
 
-There is no new wallet, no deposit and nobody holding the money in between.
+A merchant asks for an exact amount. The customer pays it with one balance, several together, part of an
+investment, credit against something they would rather keep, or USDC on Base. The merchant is paid in their
+own account. There is no new wallet, no deposit and nobody holding the money in between.
 
 [**Make a payment, no wallet needed**](https://totalis-checkout.vercel.app) ·
 [Buy a print from Halden, our example shop](https://totalis-storefront.vercel.app) ·
@@ -66,8 +66,8 @@ the bill:
 | 4 USDC, some XLM, 3 EURC                     | All three combined into one payment                         |
 | 4 USDC, 120 XLM the owner would rather keep  | A choice: convert some XLM, or borrow 6 USDC against it     |
 | 4 USDC, plus 8 USDC sent but not yet claimed | The 8 USDC claimed and spent, with one approval             |
-| 4 USDC and 20 stand-in Treasury tokens       | Part of them sold, only after you agree                     |
-| 4 USDC and 3 shares of a stand-in fund       | About half of one share sold, only after you agree          |
+| 4 USDC and 20 practice Treasury tokens       | Part of them sold, only after you agree                     |
+| 4 USDC and 3 shares of a practice fund       | About half of one share sold, only after you agree          |
 | The first wallet, and a shop that is on Base | Payment from Stellar, and USDC arriving at the shop on Base |
 
 Then use the app with your own wallet or without one:
@@ -86,6 +86,15 @@ on Base.
 
 ![A merchant asks for 10 USDC. The checkout reads the wallet and live markets and plans the mix. The customer signs once. One Stellar transaction pays the merchant exactly 10 USDC, or nothing moves.](docs/media/how-it-works.png)
 
+Two kinds of payment, and they finish differently:
+
+- **On Stellar, one transaction.** Every conversion, any loan and the payment happen together or not at all,
+  and it is final in about five seconds. Stellar itself refuses a second payment from balances for the same
+  request.
+- **To or from Base, in steps.** The money leaves one network, Circle signs for it, and it arrives on the
+  other, usually within a minute. Totalis calls it paid only when it has arrived. Our server finishes the
+  delivery even if the customer closes the page.
+
 ## See it in a shop: Halden Print Room
 
 A checkout is only useful inside somebody else's shop, so we built one.
@@ -94,7 +103,7 @@ its own server and its own Stellar account. All it has from us is the `@usetotal
 
 ![Three real screens. A customer presses Buy on a 10 USDC print. The Totalis checkout covers it with 4 USDC, some XLM and some EURC. The shop checks the ledger and says the print is in the queue.](docs/media/halden.png)
 
-This is a [real testnet purchase](https://stellar.expert/explorer/testnet/tx/c40da2a9378b71a03f924fba8536ee98529c92639c26590bdfe0d2f661b9e843).
+This is a [real testnet purchase](https://stellar.expert/explorer/testnet/tx/b5ffea576694371805ac06761b2762e9f460eaae76efed01dae5154563292caf).
 You can make the same one in a minute. Open the shop, press **Buy this print**, and pick a practice wallet.
 
 Here is what the shop does at each step:
@@ -187,20 +196,22 @@ Two things we did not expect, and report because they matter:
 
 ## What is open, and where
 
-| Capability                                        | Where it stands                                                                                                                                                                                                          |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Paying from balances, investments, credit or Base | **Open on testnet.** Anyone can try it with test money                                                                                                                                                                   |
-| Live mainnet prices, wallet checks and assets     | **Open, read only**                                                                                                                                                                                                      |
-| Mainnet payments from Stellar                     | **Invited pilot only.** At most 8 USDC, listed accounts, one stop switch. Rehearsed with test money. No real payment has gone through it yet                                                                             |
-| Mainnet payments from Base                        | **Built, with its own switch.** At most 8 USDC. The payment passes a dry run against Circle's live contracts. No real one has been made yet                                                                              |
-| Cash out to a bank                                | **Provider sandbox.** The provider reports a completed payout and pays no bank                                                                                                                                           |
-| Cash out in naira                                 | **Closed.** The provider's minimum fits our limit, but the exchange would lose 5% to 6%, and we allow 3%                                                                                                                 |
-| Credit on mainnet                                 | **Closed.** The Blend pools we read had borrowing paused or frozen                                                                                                                                                       |
-| Paying with tokenized shares                      | **Open on testnet** with a stand-in fund whose issuer approves every holder, as real ones do. **Waiting on mainnet:** WisdomTree's genuine funds have no buyers on Stellar's market. They start working when one appears |
+| Capability                           | Testnet                       | Mainnet                                                                                                                       |
+| ------------------------------------ | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Prices, wallet checks and assets     | Open                          | **Open**, live and read only                                                                                                  |
+| Paying from Stellar balances         | **Open**                      | **Invited accounts**, at most 8 USDC, with one stop switch                                                                    |
+| Paying from USDC on Base             | **Open**                      | **Invited accounts**, at most 8 USDC, with a switch of its own                                                                |
+| Selling part of a tokenized treasury | **Open**, practice assets     | **Invited accounts**, for treasuries that have buyers. USTRY, CETES, TESOURO and USDY had them on 29 December 2026            |
+| Paying with tokenized shares         | **Open**, a practice fund     | **Not possible yet.** WisdomTree's genuine funds have no buyers on Stellar's market. They start working when one appears      |
+| Withdrawing to a bank                | **Provider sandbox**, no bank | **Naira, for invited accounts**, through LINK, while the market cost stays under 3%. It was right at that edge when we looked |
+| Borrowing the missing part           | **Open**                      | **Closed.** The Blend pools we read were paused or frozen, and the contract is not audited                                    |
+| Being paid on Base                   | **Open**                      | **Closed** until the contract is audited                                                                                      |
 
-The settlement contract has not been audited. [Everything Totalis does not do](docs/limitations.md).
+The mainnet routes are rehearsed with the real server code and test money. No real payment or withdrawal has
+gone through them yet, so they stay limited to invited accounts until one has. The settlement contract has
+not been independently audited. [Everything Totalis does not do](docs/limitations.md).
 
-## Beyond the hackathon
+## Where it goes from here
 
 More kinds of value keep arriving on Stellar: other currencies, treasuries, funds. The DTCC
 [plans to bring tokenized US securities](https://www.coindesk.com/business/2026/05/27/dtcc-plans-to-bring-tokenized-assets-to-stellar-in-latest-wall-street-blockchain-push)
@@ -221,10 +232,10 @@ What comes next, and what each step is waiting for:
 
 | Next                        | What it needs                                                                                      |
 | --------------------------- | -------------------------------------------------------------------------------------------------- |
-| Open mainnet to more people | A successful pilot, then an audit of the contract for credit and payments to Base                  |
+| Open mainnet to more people | Verified payments between invited accounts, then an independent audit of the contract              |
 | Credit with real assets     | A mainnet lending pool that accepts new loans. The code reads their status live                    |
 | Tokenized shares on mainnet | Buyers on the open market, or a redemption route agreed with the issuer. The code is ready         |
-| Bank payouts                | A better exchange price, or a provider paid directly in USDC. Its identity check for each merchant |
+| Larger bank payouts         | More NGNC for sale, or a provider that pays banks from USDC directly and has approved us to use it |
 | More chains                 | Circle's protocol reaches others. Each one needs its own tests before we offer it                  |
 
 ## System design
@@ -268,7 +279,7 @@ pnpm dev:storefront     # shop on http://localhost:3001
 | `pnpm evidence`         | Runs the scenarios above on testnet and records them                     |
 | `pnpm evidence:verify`  | Checks the recorded transactions against the public ledgers              |
 | `pnpm sdk:check`        | Installs the packed SDK in a new project and uses it there               |
-| `pnpm mainnet:rehearse` | Runs the pilot's real server code and limits, with testnet money         |
+| `pnpm mainnet:rehearse` | Runs the real mainnet server code and limits, with testnet money         |
 | `pnpm mainnet:check`    | Says what a mainnet payment between two accounts still needs. Reads only |
 | `pnpm testnet:maintain` | Refreshes test prices and returns the sponsor's reserves                 |
 | `pnpm ops:pause`        | Stops or resumes all new payments at once                                |

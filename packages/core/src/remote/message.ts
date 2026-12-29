@@ -39,15 +39,19 @@ export interface InboundTransfer {
   guaranteed: Stroops;
 }
 
-/**
- * Reads a message that brings USDC to Stellar, and returns it only if it pays this request: from a
- * chain we know, through Circle's forwarder, to this merchant, for this order, and enough.
- */
-export function readInbound(
+/** The account a hook written by `inboundHook` pays, or null when somebody else wrote it. */
+export function readHook(hook: string): string | null {
+  const [header, account, id] = [hook.slice(0, 64), hook.slice(64, 176), hook.slice(176)];
+  const address = Buffer.from(account, "hex").toString("utf8");
+  const ours = parseInt(header, 16) === 56 && id.length === 64;
+  return ours && StrKey.isValidEd25519PublicKey(address) ? address : null;
+}
+
+/** Reads a message that brings USDC to Stellar through Circle's forwarder, whoever it pays. */
+export function readArrival(
   network: Pick<NetworkConfig, "bridge">,
-  request: PaymentRequest,
   message: string,
-): InboundTransfer | null {
+): (InboundTransfer & { hook: string }) | null {
   const hex = message.replace(/^0x/, "").toLowerCase();
   if (hex.length < HOOK * 2) return null;
   const at = (start: number, length: number) => hex.slice(start * 2, (start + length) * 2);
@@ -59,15 +63,31 @@ export function readInbound(
     parseInt(at(8, 4), 16) !== network.bridge.domain ||
     at(108, 32) !== forwarder ||
     at(BODY + 4, 32) !== evmWord(chain.usdc) ||
-    at(BODY + 36, 32) !== forwarder ||
-    hex.slice(HOOK * 2) !== inboundHook(request)
+    at(BODY + 36, 32) !== forwarder
   ) {
     return null;
   }
   const burned = units(BODY + 68);
-  const guaranteed = burned - units(BODY + 132);
-  if (guaranteed < parseAmount(request.amount)) return null;
-  return { chain, payer: `0x${at(BODY + 112, 20)}`, burned, guaranteed };
+  return {
+    chain,
+    payer: `0x${at(BODY + 112, 20)}`,
+    burned,
+    guaranteed: burned - units(BODY + 132),
+    hook: hex.slice(HOOK * 2),
+  };
+}
+
+/** The same, but only if it pays this merchant, for this order, and enough. */
+export function readInbound(
+  network: Pick<NetworkConfig, "bridge">,
+  request: PaymentRequest,
+  message: string,
+): InboundTransfer | null {
+  const arrival = readArrival(network, message);
+  if (!arrival) return null;
+  const { hook, ...transfer } = arrival;
+  const pays = hook === inboundHook(request) && transfer.guaranteed >= parseAmount(request.amount);
+  return pays ? transfer : null;
 }
 
 export const inboundPayer = ({ chain, payer }: InboundTransfer): string =>

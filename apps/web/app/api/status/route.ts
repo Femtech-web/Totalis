@@ -1,6 +1,7 @@
 import {
   decodeRequest,
   findPayment,
+  inboundChain,
   isExpired,
   isRemote,
   NETWORKS,
@@ -9,6 +10,7 @@ import {
   verifyTransaction,
   type PaymentRequest,
 } from "@totalis/core";
+import { sweepLater } from "@/server/delivery";
 import { errorResponse } from "@/server/http";
 
 const HEADERS = { "access-control-allow-origin": "*", "cache-control": "no-store" };
@@ -20,6 +22,7 @@ export async function GET(incoming: Request): Promise<Response> {
     const request = decodeRequest(query.get("request") ?? "");
     const { network, to, asset, amount, reference, expiresAt } = request;
     const answer = await (isRemote(to) ? remoteStatus : localStatus)(request, query.get("tx"));
+    if (!answer && inboundChain(NETWORKS[network], request)) sweepLater(network);
     return Response.json(
       {
         id: requestId(request),

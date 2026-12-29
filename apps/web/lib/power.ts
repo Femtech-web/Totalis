@@ -1,4 +1,5 @@
 import {
+  isInvestment,
   ONE,
   purchasingPower,
   quoteFrom,
@@ -11,7 +12,6 @@ import {
   type SupportedAsset,
   type Wallet,
 } from "@totalis/core";
-import { isInvestment } from "./assets";
 import { money } from "./format";
 
 export type GroupId = "ready" | "convert" | "claim" | "invest" | "stuck";

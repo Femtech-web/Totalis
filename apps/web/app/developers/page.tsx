@@ -57,7 +57,7 @@ const PIECES = [
   },
   {
     title: "Contract",
-    body: "Used only for credit and payments to other chains. It keeps nothing, has no owner and cannot be upgraded.",
+    body: "Used only for credit and payments to other chains, on testnet until it is audited. It keeps nothing, has no owner and cannot be upgraded.",
     href: "/docs/security",
     label: "Security and limits",
   },
@@ -124,11 +124,11 @@ export default function DevelopersPage() {
         </section>
         <section className={SECTION} aria-labelledby="feedback">
           <h2 id="feedback" className={HEADING}>
-            Tell us what is missing
+            Tell us what you need
           </h2>
           <p className="mt-4 max-w-[60ch] text-slate">
-            If you run a shop or a service on Stellar, we would like to hear what stops you from
-            using this. An issue on GitHub is enough.
+            If you run a shop or a service on Stellar, we would like to hear what would help you
+            accept payments this way. An issue on GitHub is enough.
           </p>
           <ButtonLink href={FEEDBACK_URL} tone="quiet" mark="↗" className="mt-6">
             Give feedback

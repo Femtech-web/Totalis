@@ -2,6 +2,7 @@ import { countUnlisted, loadAccount, readHoldings, type Holding } from "../accou
 import { loadClaimables, type Claimable } from "../accounts/claimable";
 import { maximum, parseAmount, type Stroops } from "../amounts";
 import { NATIVE, type AssetId } from "../assets/asset";
+import { isInvestment } from "../assets/registry";
 import { TotalisError } from "../errors";
 import { feeAllowance, QUOTE_SECONDS, type Payer } from "../execution/build";
 import { loadMarket } from "../market/horizon";
@@ -94,6 +95,9 @@ export function quoteFrom(
   const claimables = options.includeClaimables === false ? [] : wallet.claimables;
   const planOptions = {
     hubs: network.hubs,
+    lastResort: new Set(
+      wallet.holdings.filter(({ asset }) => isInvestment(asset)).map(({ asset }) => asset.id),
+    ),
     claimables: claimables
       .filter(({ asset }) => !excluded.has(asset.id))
       .map(({ id, asset, amount: waiting, needsTrustline }) => ({

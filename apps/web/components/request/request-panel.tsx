@@ -18,7 +18,6 @@ export function RequestPanel({ samples }: { samples: Samples }) {
   const token = created?.network === network ? created.token : null;
   const pilot = service?.closed === null ? service.pilot : null;
   const fromBase = service?.base.closed === null;
-  const maximum = pilot?.maximum ?? service?.base.maximum;
 
   const onCreated = (next: string) => {
     saveRequest(next);
@@ -36,20 +35,20 @@ export function RequestPanel({ samples }: { samples: Samples }) {
           samples={samples}
           onCreated={onCreated}
         />
-      ) : maximum ? (
+      ) : pilot ? (
         <RequestForm
           key={network}
           network={NETWORKS.mainnet}
-          limit={{ maximum, payers: pilot ? (fromBase ? "both" : "pilot") : "base" }}
+          limit={{ maximum: pilot.maximum, fromBase }}
           onCreated={onCreated}
         />
       ) : (
         <div className="space-y-5 border border-line bg-surface p-5 sm:p-8">
           <Notice
-            title={service ? "Mainnet payments are closed" : "Asking whether mainnet is open"}
+            title={service ? "Mainnet payments are not open yet" : "Asking whether mainnet is open"}
           >
             {service &&
-              `Nobody can pay a mainnet link right now, so we do not make them. When it opens, a payment can be ${MAINNET_CEILING} USDC at most.`}
+              `They open to invited accounts first, and you can make links here once they do. A payment can be ${MAINNET_CEILING} USDC at most.`}
           </Notice>
           {service && <UseNetwork name="testnet">Request a payment on testnet instead</UseNetwork>}
         </div>

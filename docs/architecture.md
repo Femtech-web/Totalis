@@ -31,7 +31,7 @@ We looked at where one could help, and each case already had a better record:
 | Whether it was paid                    | On the ledger, readable without us                                   |
 | What the sponsor has spent today       | In the sponsor's own history on the ledger                           |
 | Whether payments are paused            | A note on the sponsor's account                                      |
-| A payment on its way from Base         | On Base and at Circle. The customer's browser also keeps its hash    |
+| A payment on its way from Base         | In Base's log and at Circle. The customer's browser keeps its hash   |
 | Links made on the Request payment page | In their browser only, as a convenience                              |
 | Whether an order was shipped           | In the merchant's database, where it belongs. `fulfilOnce` claims it |
 
@@ -48,7 +48,8 @@ today.
    uses the book or the pool, whichever is cheaper, as Stellar does.
 3. **Which to use.** Every combination of up to eight assets is priced. Market depth used by one asset
    is not available to the next. Money already in the merchant's asset goes first, then the plan that
-   loses least, with one conversion preferred over several.
+   loses least, with one conversion preferred over several. Investments go last, for only what the other
+   balances cannot cover. The customer can untick any balance to change that.
 
 Before any of this, the merchant's account is checked: that it exists, accepts the asset, is not frozen,
 has room for the amount and does not need a memo. The Request payment page runs the same checks while the
@@ -134,9 +135,28 @@ waits for that signature, then sends one Stellar transaction to the forwarder. I
 the USDC and passes it to the merchant in the same step. Anyone could send it, because the account to
 pay is fixed inside the signed message.
 
+The page may close before the server hears of the payment, so the server also looks for itself. Every payment
+is in Base's public log, with the merchant's account and the request id inside. A sweep reads the last day of
+that log, asks Circle for each signature and delivers what has not arrived. It runs after anyone checks a
+request that could be paid from Base, at most once a minute on each server, and twice a day on a schedule. It
+is safe to repeat, because Circle's contract accepts each message once. On mainnet it serves invited merchants
+only, so strangers cannot spend the fee budget.
+
 The receipt is rebuilt from that Stellar transaction: Circle's forwarder, a known chain, this merchant,
 this request id, and at least the full amount. The customer adds Circle's fee on top, and any part of it
 that Circle did not use goes to the merchant.
+
+## Withdrawing to a bank
+
+A withdrawal is separate from a payment and never touches the contract. The merchant signs in to a provider
+with SEP-10 and gives it their details on its own page, through SEP-24. The provider's record is the state, so
+signing in again on any device finds an unfinished withdrawal.
+
+LINK, the naira provider, takes its own token rather than USDC. After LINK has accepted the withdrawal and named
+the exact amount, Totalis plans the purchase in twenty pieces, each on whichever route is cheapest after the
+ones before it. Pieces on the same route are merged, so the result is one transaction of a few
+`pathPaymentStrictReceive` operations back to the merchant's own account, each with a limit. The purchase is
+held to the same 3% as a payment. Sending the token to LINK is a second approval, with the memo LINK gave.
 
 ## Paying the network fee
 
@@ -154,18 +174,19 @@ database. A note on the sponsor's account stops every server at once.
 ## Networks
 
 Testnet and mainnet have separate asset lists, addresses, keys and limits. A request names its network
-and the name is part of its id. Mainnet refuses payments unless an operator turns on a pilot, lists the
-accounts and supplies a separate key. It then allows 8 USDC at most, from balances only. The contract is
-not deployed there.
+and the name is part of its id. An address on Base carries its chain's number, so a request cannot point at the
+wrong Base network either. Mainnet refuses payments unless an operator turns it on, lists the accounts and
+supplies a separate key. It then allows 8 USDC at most, from balances only. The contract is not deployed there.
 
-Paying from Base on mainnet has its own switch, because it needs neither our contract nor an invitation.
-Switching it off stops new payments only. `/api/deliver` needs just the sponsor's key, so money that has
-already left Base always finishes.
+Paying from Base on mainnet has a second switch and uses the same list, with the payer's `0x` address on it.
+Switching it off stops new payments only. Delivery needs just the sponsor's key, so money that has already left
+Base always finishes. `/api/service` says what is open and names any setting that is missing, never its value.
 
 `pnpm mainnet:rehearse` runs the mainnet routes and limits with test money. It pays exactly 8 USDC, then
 shows that a second payment, a larger one, an unlisted payer, an unlisted merchant and a merchant on another
-chain are all refused, and that the stop switch works. It then pays from Base with the pilot off, switches
-Base off while the money is on its way, and shows that the merchant is still paid.
+chain are all refused, and that the stop switch works. It buys another currency over several routes in one
+transaction. Then it pays from Base, switches everything off while the money is on its way, tells the server
+nothing, and shows that the merchant is still paid.
 
 ## When something goes wrong
 

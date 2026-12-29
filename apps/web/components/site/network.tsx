@@ -37,9 +37,10 @@ export function NetworkSwitch({ className = "" }: { className?: string }) {
   );
 }
 
-/** Whether payments are open on the chosen network. Null while it is being asked. */
-export function useService(): ServiceStatus | null {
-  const network = useNetwork();
+/** Whether payments are open, on the chosen network or a fixed one. Null while it is asked. */
+export function useService(fixed?: NetworkName): ServiceStatus | null {
+  const chosen = useNetwork();
+  const network = fixed ?? chosen;
   const [service, setService] = useState<ServiceStatus | null>(null);
   useEffect(() => {
     let active = true;
@@ -59,9 +60,7 @@ export function NetworkLine() {
     return <p className="text-slate lg:hidden">Test money, no value</p>;
   }
   const pilot = service?.closed === null ? service.pilot : null;
-  const fromBase = service?.base.closed === null;
-  const open = pilot !== null || fromBase;
-  const most = Number(pilot?.maximum ?? service?.base.maximum);
+  const open = pilot !== null;
   return (
     <p className={open ? "text-alert" : "text-slate"}>
       <span className={`font-medium ${open ? "" : "text-ink"}`}>
@@ -71,8 +70,8 @@ export function NetworkLine() {
         </span>
       </span>
       {open
-        ? `${fromBase ? "Anyone on Base" : "Invited accounts"} can pay up to ${most} USDC of real money.`
-        : "Payments are closed."}
+        ? `Invited accounts can pay up to ${Number(pilot.maximum)} USDC of real money.`
+        : "Payments are not open yet."}
     </p>
   );
 }

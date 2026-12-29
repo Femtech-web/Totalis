@@ -41,7 +41,7 @@ A `TotalisError` has a `code` for your program and a `message` you can show to p
 | `price_moved`             | A price passed the limit the customer approved. Nothing was spent | Try again                                                      |
 | `own_offer`               | The customer's own exchange offer is in the way                   | Cancel the offer                                               |
 | `rejected_transaction`    | The transaction is not exactly this payment                       | Start again from the checkout                                  |
-| `sponsorship_denied`      | A spending limit was reached, or the network is closed            | Wait, or see [the limits](/docs/configuration#spending-limits) |
+| `sponsorship_denied`      | A limit was reached, or the account is not invited on mainnet     | Wait, or see [the limits](/docs/configuration#spending-limits) |
 | `payments_paused`         | The operator stopped new payments                                 | Try later                                                      |
 | `bridge_unavailable`      | Circle's service did not answer, or Base is off                   | Try later. Check the status first                              |
 | `payout_unavailable`      | The cash-out provider did not answer                              | Try later                                                      |

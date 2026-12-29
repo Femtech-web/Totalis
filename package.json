@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Pay with the value you already own. Combined-balance payments for Stellar.",
+  "description": "Universal asset-funded checkout infrastructure for Stellar.",
   "license": "MIT",
   "packageManager": "pnpm@11.9.0",
   "engines": {

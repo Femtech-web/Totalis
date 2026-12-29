@@ -39,9 +39,9 @@ import {
   type Wallet,
 } from "@totalis/core";
 import { postJson } from "@/lib/api";
-import { isInvestment } from "@/lib/assets";
+import { isInvestment } from "@totalis/core";
 import { errorMessage } from "@/lib/format";
-import { loadService, type ServiceStatus } from "@/lib/service";
+import { loadService, NOT_INVITED, type ServiceStatus } from "@/lib/service";
 import {
   connectWallet,
   openPracticeWallet,
@@ -146,7 +146,7 @@ export function useCheckout(request: PaymentRequest, token: string) {
 
   useEffect(() => {
     let active = true;
-    void loadService(network.name).then((status) => active && setService(status));
+    void loadService(network.name, [request.to]).then((status) => active && setService(status));
     const resume = remote
       ? trackRemotePayment(network, request).then((progress) => {
           if (progress && active) follow(progress);
@@ -232,13 +232,8 @@ export function useCheckout(request: PaymentRequest, token: string) {
         await assertMerchant();
         const connected = await connect();
         if (network.access === "pilot") {
-          const { invited } = await loadService(network.name, connected.address);
-          if (invited === false) {
-            throw new TotalisError(
-              "sponsorship_denied",
-              "This wallet is not in the mainnet pilot. Nothing was charged.",
-            );
-          }
+          const { invited } = await loadService(network.name, [request.to, connected.address]);
+          if (invited === false) throw new TotalisError("sponsorship_denied", NOT_INVITED);
         }
         setWallet(connected);
         setStage("quoting");
@@ -252,7 +247,7 @@ export function useCheckout(request: PaymentRequest, token: string) {
         setStage("connect");
       }
     },
-    [assertMerchant, loadCredit, network, refresh],
+    [assertMerchant, loadCredit, network, refresh, request.to],
   );
 
   const connect = useCallback(() => open(() => connectWallet(network)), [network, open]);

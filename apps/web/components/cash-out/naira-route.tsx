@@ -1,9 +1,28 @@
+"use client";
+
+import { useService } from "@/components/site/network";
 import { HEADING, SECTION, Status } from "@/components/site/page";
 import { Facts } from "@/components/ui/disclosure";
 import { percent } from "@/lib/format";
-import { MOST_LOSS, type NairaTerms } from "@/lib/payout";
+import { MOST_LOSS, nairaAvailability, type NairaTerms } from "@/lib/payout";
+import { MAINNET_CEILING } from "@/lib/service";
 
-export function NairaRoute({ terms: { open, smallest, cost, rate, loss } }: { terms: NairaTerms }) {
+const naira = (amount: number) => `${amount.toLocaleString("en")} NGN`;
+const checked = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "UTC",
+});
+
+const Checking = () => <span className="text-[14px] text-slate">Checking availability</span>;
+
+/** Withdrawing to a Nigerian bank: what it costs now, and whether it is open. */
+export function NairaRoute({ terms }: { terms: NairaTerms }) {
+  const { smallest, cost, rate, loss, fee, checkedAt } = terms;
+  const service = useService("mainnet");
+  const pilot = service?.closed === null ? service.pilot : null;
+  const maximum = pilot ? Number(pilot.maximum) : MAINNET_CEILING;
+  const { open, buying, reasons } = nairaAvailability(terms, pilot ? maximum : null);
   return (
     <section
       className={`${SECTION} grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]`}
@@ -11,53 +30,55 @@ export function NairaRoute({ terms: { open, smallest, cost, rate, loss } }: { te
     >
       <div>
         <h2 id="naira" className={HEADING}>
-          Naira is next
+          Naira, to a Nigerian bank
         </h2>
         <p className="mt-4 max-w-[46ch] text-slate">
-          LINK pays Nigerian bank accounts in exchange for NGNC, its naira token on Stellar. It
-          speaks the same open standard as the provider above, so the steps are the same.
+          Withdraw what you have been paid to a Nigerian bank account. LINK, the provider, redeems
+          NGNC, its naira token on Stellar, and sends naira to your bank.
         </p>
         <p className="mt-4 max-w-[46ch] text-slate">
-          The steps are built and LINK accepts our sign-in. It works only with real money and checks
-          each merchant itself. Few people sell NGNC, so buying enough for its smallest payout has
-          lost more than we allow. So we have not run one.
+          You can start with USDC. Totalis buys the NGNC for you at a price you approve, and only
+          after LINK has accepted your details.
         </p>
+        <div className="mt-6">
+          {service ? <Status of={open ? "pilot" : "paused"} /> : <Checking />}
+          <p className="mt-2 max-w-[46ch] text-[14px] text-slate">
+            {buying
+              ? "Real money, for invited merchants. It opens to more accounts once the first withdrawals are verified."
+              : open
+                ? `Invited merchants who already hold NGNC can withdraw. Buying it here is paused while the market costs more than ${percent(MOST_LOSS, 0)}.`
+                : service && `${reasons.join(" ")} It opens to invited merchants first.`}
+          </p>
+        </div>
       </div>
       <div>
         <Facts
           rows={[
-            { label: "Status in Totalis", value: <Status of="closed" /> },
+            { label: "Your bank receives", value: naira(smallest - (fee ?? 0)) },
+            { label: "You pay", value: cost === null ? "No price now" : `${cost.toFixed(2)} USDC` },
             {
-              label: "LINK accepts cash outs",
-              value: open === null ? "No answer" : open ? "Yes, says LINK today" : "Not today",
+              label: "Rate",
+              value: rate === null ? "No price now" : `1 USDC for ${naira(Math.round(rate))}`,
             },
-            { label: "Smallest payout", value: `${smallest.toLocaleString("en")} NGN` },
             {
-              label: "USDC to buy that much NGNC now",
-              value: cost === null ? "Nobody is selling" : `${cost.toFixed(2)} USDC`,
+              label: "Market cost, inside that rate",
+              value:
+                loss === null
+                  ? "No price now"
+                  : `${percent(loss, 2)}, and we stop at ${percent(MOST_LOSS, 0)}`,
             },
-            ...(rate === null
-              ? []
-              : [
-                  {
-                    label: "Rate at that size",
-                    value: `1 USDC for ${Math.round(rate).toLocaleString("en")} NGN`,
-                  },
-                ]),
-            ...(loss === null
-              ? []
-              : [
-                  {
-                    label: "Lost to a thin market",
-                    value: `${percent(loss)}${loss > MOST_LOSS ? ", so our checkout would refuse it" : ""}`,
-                  },
-                ]),
+            {
+              label: "LINK's fee",
+              value: fee === null ? "Shown by LINK" : fee === 0 ? "None listed" : naira(fee),
+            },
+            { label: "Smallest withdrawal", value: naira(smallest) },
+            { label: "Largest for now", value: `${maximum} USDC` },
             { label: "Identity check", value: "By LINK, on its own pages" },
           ]}
         />
         <p className="border-t border-line pt-3 text-[13px] text-slate">
-          Read from LINK and the Stellar mainnet market within the last five minutes. LINK&apos;s
-          own fee is shown on its page and not included here.
+          LINK&apos;s terms and Stellar&apos;s market at {checked.format(checkedAt * 1000)} UTC.
+          LINK confirms its fee before you send anything.
         </p>
       </div>
     </section>

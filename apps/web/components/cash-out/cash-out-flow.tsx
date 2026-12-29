@@ -4,12 +4,14 @@ import { useState, type FormEvent } from "react";
 import {
   assetCode,
   formatAmount,
+  isFairPurchase,
   parseAmount,
   type CashOut,
   type NetworkName,
 } from "@totalis/core";
 import { useCashOut } from "@/hooks/use-cash-out";
-import { dateTime, fullMoney, money, shortAddress } from "@/lib/format";
+import { dateTime, fullMoney, money, percent, shortAddress } from "@/lib/format";
+import { MOST_LOSS, type NairaTerms } from "@/lib/payout";
 import { Button, TextButton } from "../ui/button";
 import { Facts } from "../ui/disclosure";
 import { External } from "../ui/external";
@@ -19,7 +21,14 @@ import { Steps } from "../ui/steps";
 
 type State = ReturnType<typeof useCashOut>;
 
-export function CashOutFlow({ network }: { network: NetworkName }) {
+export function CashOutFlow({
+  network,
+  terms,
+}: {
+  network: NetworkName;
+  /** Today's price, for a provider that is paid in its own token. */
+  terms?: NairaTerms;
+}) {
   const state = useCashOut(network);
   const { wallet, cashOut, error, unfinished, provider } = state;
   return (
@@ -29,11 +38,11 @@ export function CashOutFlow({ network }: { network: NetworkName }) {
       aria-label="Cash out"
     >
       <p className="mb-6 inline-block border border-mist px-2 py-0.5 text-[13px] text-slate">
-        {provider.sandbox ? "Sandbox · no bank is paid" : "Private pilot · real money"}
+        {provider.sandbox ? "Sandbox · no bank is paid" : "Invited merchants · real money"}
       </p>
       {!wallet && <ConnectAccount state={state} />}
       {wallet && unfinished.length > 0 && <Unfinished state={state} />}
-      {wallet && !cashOut && unfinished.length === 0 && <AmountForm state={state} />}
+      {wallet && !cashOut && unfinished.length === 0 && <AmountForm state={state} terms={terms} />}
       {wallet && cashOut && <Progress state={state} cashOut={cashOut} />}
       {error && (
         <div className="mt-6">
@@ -50,10 +59,8 @@ function ConnectAccount({ state: { anchor, busy, connect, provider } }: { state:
     <div>
       <h2 className="text-[26px] font-medium tracking-[-0.03em]">Which account holds the money?</h2>
       <p className="mt-2 max-w-[48ch] text-slate">
-        Use the account your customers pay into. It has to hold {symbol}
-        {provider.sandbox
-          ? "."
-          : `. If it holds USDC, swap some for ${symbol} in your wallet first.`}
+        Use the account your customers pay into.{" "}
+        {provider.hubs ? `It can hold USDC, ${symbol} or both.` : `It has to hold ${symbol}.`}
       </p>
       <Button
         tone="dark"
@@ -80,8 +87,8 @@ function ConnectAccount({ state: { anchor, busy, connect, provider } }: { state:
   );
 }
 
-function AmountForm({ state }: { state: State }) {
-  const { anchor, wallet, balance, provider, busy, start } = state;
+function AmountForm({ state, terms }: { state: State; terms?: NairaTerms }) {
+  const { anchor, wallet, funds, provider, busy, start } = state;
   const [amount, setAmount] = useState(provider.sandbox ? "5" : "10000");
   const symbol = assetCode(provider.asset);
   const submit = (event: FormEvent) => {
@@ -92,12 +99,18 @@ function AmountForm({ state }: { state: State }) {
     <form onSubmit={submit}>
       <h2 className="text-[26px] font-medium tracking-[-0.03em]">How much to cash out?</h2>
       <p className="mt-2 text-slate">
-        {balance === null ? "" : `${money(balance, provider.asset)} available in `}
+        {funds &&
+          `${[
+            (funds.token > 0n || !provider.hubs) && money(funds.token, provider.asset),
+            provider.hubs && money(funds.usdc, state.network.circleUsdc),
+          ]
+            .filter(Boolean)
+            .join(" and ")} available in `}
         <span className="font-mono text-[13px]">{shortAddress(wallet!.address)}</span>
       </p>
       <div className="mt-6">
         <Field
-          label={`Amount in ${symbol}`}
+          label={provider.hubs ? "Amount in naira" : `Amount in ${symbol}`}
           htmlFor="cash-out-amount"
           hint={
             anchor?.minimum != null &&
@@ -127,6 +140,12 @@ function AmountForm({ state }: { state: State }) {
             ? "Opening the provider"
             : `Continue at ${provider.name}`}
       </Button>
+      {terms?.cost != null && (
+        <p className="mt-4 text-[14px] text-slate">
+          {terms.smallest.toLocaleString("en")} NGN costs about {terms.cost.toFixed(2)} USDC now.
+          You see the exact price before you approve it.
+        </p>
+      )}
       <p className="mt-3 text-[13px] text-slate">
         First you sign in to the provider with your wallet, then give it your bank details in its
         own window. Nothing is sent until you approve it here.
@@ -167,7 +186,8 @@ function Unfinished({ state: { unfinished, provider, resume } }: { state: State 
 const currency = (asset: string | null) => asset?.replace("iso4217:", "") ?? "";
 
 function Progress({ state, cashOut }: { state: State; cashOut: CashOut }) {
-  const { provider, payment, formUrl, busy, send, reset, network } = state;
+  const { provider, payment, bought, purchase, mustBuy, formUrl, busy, network } = state;
+  const { buy, send, reset } = state;
   const { stage } = cashOut;
   const sent = payment !== null;
   const waiting = stage === "incomplete";
@@ -182,7 +202,9 @@ function Progress({ state, cashOut }: { state: State; cashOut: CashOut }) {
           ? "Money sent, bank payment under way"
           : waiting
             ? "Give your bank details to the provider"
-            : "Check it, then send";
+            : mustBuy
+              ? `Buy the ${assetCode(provider.asset)}, then send it`
+              : "Check it, then send";
   return (
     <div>
       <h2 className="text-[26px] font-medium tracking-[-0.03em]">{headline}</h2>
@@ -199,6 +221,24 @@ function Progress({ state, cashOut }: { state: State; cashOut: CashOut }) {
               ) : undefined,
               state: waiting ? "active" : "done",
             },
+            ...(mustBuy || bought
+              ? [
+                  {
+                    label: `${assetCode(provider.asset)}, bought with your USDC`,
+                    detail: bought ? (
+                      <External
+                        href={`${network.explorerUrl}/tx/${bought}`}
+                        className="font-mono text-[13px]"
+                      >
+                        {shortAddress(bought)} ↗
+                      </External>
+                    ) : (
+                      "It arrives in your own account first."
+                    ),
+                    state: bought ? ("done" as const) : ("active" as const),
+                  },
+                ]
+              : []),
             {
               label: `Your ${assetCode(provider.asset)}, from your wallet`,
               detail: sent ? (
@@ -211,7 +251,7 @@ function Progress({ state, cashOut }: { state: State; cashOut: CashOut }) {
               ) : (
                 "Sent only when you approve it below."
               ),
-              state: sent || done ? "done" : waiting ? "waiting" : "active",
+              state: sent || done ? "done" : waiting || mustBuy ? "waiting" : "active",
             },
             {
               label: "The bank payment, by the provider",
@@ -253,7 +293,40 @@ function Progress({ state, cashOut }: { state: State; cashOut: CashOut }) {
           />
         </div>
       )}
-      {stage === "ready" && !sent && (
+      {stage === "ready" && !sent && mustBuy && (
+        <div className="mt-6">
+          {purchase ? (
+            <Facts
+              rows={[
+                { label: "You buy", value: fullMoney(purchase.received, purchase.to) },
+                { label: "Costs about", value: money(purchase.expected, purchase.from) },
+                { label: "At most", value: money(purchase.limit, purchase.from) },
+                { label: "Market cost, inside that price", value: percent(purchase.loss) },
+              ]}
+            />
+          ) : (
+            <p className="text-[14px] text-slate">Finding the best price</p>
+          )}
+          {purchase && !isFairPurchase(purchase) && (
+            <Notice title="The market is too thin right now">
+              We stop at {percent(MOST_LOSS, 0)}. The price is checked every 20 seconds, and nothing
+              has been spent.
+            </Notice>
+          )}
+          <Button
+            tone="primary"
+            mark="→"
+            className="mt-7 min-h-14 w-full text-[17px]"
+            disabled={busy !== null || !purchase || !isFairPurchase(purchase)}
+            onClick={() => void buy()}
+          >
+            {busy === "buying"
+              ? "Approve it in your wallet"
+              : `Buy ${purchase ? fullMoney(purchase.received, purchase.to) : assetCode(provider.asset)}`}
+          </Button>
+        </div>
+      )}
+      {stage === "ready" && !sent && !mustBuy && (
         <Button
           tone="primary"
           mark="→"

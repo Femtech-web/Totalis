@@ -2,7 +2,9 @@
  * Says whether a mainnet pilot payment would work, and what is missing. It reads and calculates.
  * It never signs with a customer's key and never sends anything.
  *
- *   pnpm mainnet:check <payer G…> <merchant G…> [amount, 1 USDC unless given]
+ *   pnpm mainnet:check <payer G… or 0x…> <merchant G…> [amount, 1 USDC unless given]
+ *
+ * An 0x… payer pays from Base.
  */
 import {
   buildPayment,
@@ -12,12 +14,15 @@ import {
   getJson,
   inspectPayment,
   loadAccount,
+  loadInboundFunds,
   loadSponsorState,
   NETWORKS,
   ONE,
   parseAmount,
+  quoteInbound,
   quotePayment,
   TotalisError,
+  type EvmAddress,
 } from "@totalis/core";
 import { sponsorKey } from "./keys";
 
@@ -31,10 +36,11 @@ const OUR_BASE_FEE = 10_000;
 
 const [payer, merchant, amount = "1"] = process.argv.slice(2);
 if (!payer || !merchant) {
-  console.error("Usage: pnpm mainnet:check <payer G…> <merchant G…> [amount]");
+  console.error("Usage: pnpm mainnet:check <payer G… or 0x…> <merchant G…> [amount]");
   process.exit(1);
 }
 
+const fromBase = payer.startsWith("0x");
 let missing = 0;
 const say = (ok: boolean, text: string) => {
   if (!ok) missing++;
@@ -90,7 +96,25 @@ const problem = await findReceiverProblem(
 );
 say(problem === null, `merchant can receive USDC${problem ? `: ${problem}` : ""}`);
 
-{
+const chain = network.bridge.chains[0]!;
+if (fromBase) {
+  const request = createRequest({
+    network: "mainnet",
+    to: merchant,
+    asset: network.circleUsdc,
+    amount,
+    title: "Readiness check",
+  });
+  const [{ burned }, funds] = await Promise.all([
+    quoteInbound(network, request, chain),
+    loadInboundFunds(chain, payer as EvmAddress),
+  ]);
+  say(
+    funds.usdc >= burned,
+    `payer needs ${formatAmount(burned)} USDC on ${chain.name} and holds ${formatAmount(funds.usdc)}`,
+  );
+  say(funds.gas > 0n, `payer ${funds.gas > 0n ? "holds" : "needs a little"} ETH for gas`);
+} else {
   try {
     const quote = await quotePayment(network, payer, network.circleUsdc, amount, {
       sponsored: true,
@@ -126,23 +150,24 @@ interface Service {
   sponsor: string | null;
   pilot: { maximum: string } | null;
   invited?: boolean;
-  base?: { closed: string | null; maximum: string | null };
+  missing?: string[];
+  base: { closed: string | null; maximum: string | null };
 }
-const ask = (account: string) =>
-  getJson<Service>(`${SITE}/api/service?network=mainnet&account=${account}`);
-const [forPayer, forMerchant] = await Promise.all([ask(payer), ask(merchant)]);
+const site = await getJson<Service>(
+  `${SITE}/api/service?network=mainnet&account=${merchant}&account=${payer}`,
+);
+const closed = fromBase ? site.base.closed : site.closed;
+const maximum = Number(fromBase ? site.base.maximum : site.pilot?.maximum);
+const where = SITE.replace(/^https?:\/\//, "");
 say(
-  forPayer.closed === null,
-  `${SITE.replace("https://", "")} ${forPayer.closed === null ? `is open, up to ${Number(forPayer.pilot?.maximum)} USDC` : `is closed: ${forPayer.closed}`}`,
+  closed === null,
+  `${where} is ${closed === null ? `open, up to ${maximum} USDC` : `closed: ${closed}`}`,
 );
-if (forPayer.closed === null) {
-  say(forPayer.sponsor === sponsor, "the live site uses this sponsor");
-  say(Boolean(forPayer.invited && forMerchant.invited), "both accounts are invited");
-  say(Number(amount) <= Number(forPayer.pilot?.maximum), `${amount} USDC is within the limit`);
+for (const name of site.missing ?? []) say(false, `${name} is not set on that server`);
+if (closed === null) {
+  if (site.sponsor) say(site.sponsor === sponsor, "that server uses this sponsor");
+  say(site.invited === true, "both accounts are invited");
+  say(Number(amount) <= maximum, `${amount} USDC is within the limit`);
 }
-const { base } = forPayer;
-console.log(
-  `INFO    paying from Base ${base?.closed === null ? `is open, up to ${Number(base.maximum)} USDC` : "is switched off"}`,
-);
 console.log(missing ? `\n${missing} still missing.` : "\nReady for a payment you approve.");
 process.exitCode = missing ? 1 : 0;

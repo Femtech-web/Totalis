@@ -14,7 +14,7 @@ import {
   type RemoteQuote,
 } from "@totalis/core";
 import type { Checkout } from "@/hooks/use-checkout";
-import { isInvestment } from "@/lib/assets";
+import { isInvestment } from "@totalis/core";
 import { approximate, fullMoney, money, percent } from "@/lib/format";
 import { Button } from "../ui/button";
 import { ClosedNotice } from "./closed-notice";
@@ -345,7 +345,24 @@ function Holdings({
           </li>
         );
       })}
+      {plan && sellsBeside(plan, quote) && (
+        <li className="border-t border-line py-4 text-[14px] text-slate">
+          Your other balances go first, so less of the investment is sold. Untick one to keep it and
+          sell more of the investment instead.
+        </li>
+      )}
     </ul>
+  );
+}
+
+/** True when an investment is sold in the same payment as something the customer could keep. */
+function sellsBeside({ legs, settlement }: PaymentPlan, { holdings }: Quote): boolean {
+  const investments = new Set(
+    holdings.filter(({ asset }) => isInvestment(asset)).map(({ asset }) => asset.id),
+  );
+  return (
+    legs.some(({ asset }) => investments.has(asset)) &&
+    legs.some(({ asset }) => asset !== settlement && !investments.has(asset))
   );
 }
 

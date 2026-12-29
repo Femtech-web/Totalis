@@ -15,9 +15,9 @@ An asset is used when all of these hold:
 
 Some Stellar assets represent government bonds or funds. There are two separate ways to use one, and the customer has to agree to either.
 
-**Sell part of it.** Totalis converts just enough to cover the bill. The checkout says that it is selling part of an investment, and asks for consent first.
+**Sell part of it.** Ordinary balances always go first, and Totalis sells only what they cannot cover. The checkout says that it is selling part of an investment, and asks for consent. The customer can also choose to keep another balance and sell more of the investment instead.
 
-**Borrow against it.** The investment stays theirs and is locked as collateral. No lending pool on mainnet currently accepts new loans, so this [cannot be done today](/docs/credit).
+**Borrow against it.** The investment stays theirs and is locked as collateral. This works [on testnet only](/docs/credit) for now.
 
 | Asset                 | Issuer             | For a 5 USDC payment, on 29 December 2026                     |
 | --------------------- | ------------------ | ------------------------------------------------------------- |
@@ -29,26 +29,31 @@ Some Stellar assets represent government bonds or funds. There are two separate 
 
 You hold a token from the issuer, not the bond or the share itself. The issuer's terms apply.
 
-The mainnet results are quotes, not payments. On testnet we have run one payment from start to finish that sold part of a TESOURO balance, using the sandbox token Etherfuse issues itself. Nobody sells enough of it there for everyone to try, so the "Money in an investment" practice wallet holds TBILL, a stand-in we issue and price like USTRY. [See it on the ledger](https://stellar.expert/explorer/testnet/tx/f3f5af0a120fdb3d6f6d72dea909ef407735e00c27b9ac39cff8ffa2f847f8ba).
+These results are quotes from the live market, not completed payments. They change through the day, and the [assets page](/assets) checks them every minute.
 
 ### Tokenized shares
 
-WisdomTree's three funds hold company shares and are genuine. WisdomTree approves every holder, and there were no offers to buy them on Stellar's market when we looked, so they cannot pay for anything on mainnet today. If buyers appear, checkout can use them without a change, and still asks the customer first.
+WisdomTree's three funds hold company shares and are genuine. WisdomTree approves every holder, and nobody was offering to buy them on Stellar's market when we looked, so they cannot pay for anything on mainnet today. If buyers appear, checkout can use them, and still asks the customer first.
 
-On testnet you can try it now. The "Shares in a fund" practice wallet holds SHARE, a stand-in we issue at an invented price. Its issuer approves each holder, like the real ones. [A payment that sold half a share](https://stellar.expert/explorer/testnet/tx/b8df01f789fa2e2f63cfb34f3c665d3da5d1727e81ce11be07f09e805a22f60d).
+### Practice assets
+
+On testnet, two practice wallets hold tokens that Totalis issues so you can see the whole flow. They have no value and are not investments.
+
+- **TBILL** stands in for a treasury token, priced like USTRY.
+- **SHARE** stands in for a share fund. Its issuer approves each holder, as WisdomTree does.
 
 > We do not list tokens of single companies. Every one we found on Stellar using codes such as TSLA, AAPL or NVDA came from an issuer we could not verify.
 
 ## Networks
 
-| Network         | Payments                                               | What it is for                                                      |
-| --------------- | ------------------------------------------------------ | ------------------------------------------------------------------- |
-| Stellar testnet | Open                                                   | Test money. Balances, credit and Base settlement                    |
-| Stellar mainnet | [Invited pilot](/docs/configuration#the-mainnet-pilot) | Live prices and balances for everyone. Payments for listed accounts |
-| Base Sepolia    | Open                                                   | Where you receive test USDC                                         |
-| Base            | [Own switch](/docs/configuration#paying-from-base)     | Paying a mainnet request with USDC, up to 8 USDC                    |
+| Network         | Payments                                        | What it is for                                       |
+| --------------- | ----------------------------------------------- | ---------------------------------------------------- |
+| Stellar testnet | Open                                            | Test money. Balances, credit, and Base both ways     |
+| Base Sepolia    | Open                                            | Test USDC, to pay with or to receive                 |
+| Stellar mainnet | [Invited accounts](/docs/configuration#mainnet) | Up to 8 USDC a payment. Prices are live for everyone |
+| Base            | [Invited accounts](/docs/configuration#mainnet) | Paying a mainnet request with USDC, up to 8 USDC     |
 
-Testnet assets are worthless copies. The checkout always shows which network it is on.
+Testnet assets have no value. The checkout always shows which network it is on.
 
 ## What you can receive
 

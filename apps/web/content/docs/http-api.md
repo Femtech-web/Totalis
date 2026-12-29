@@ -34,7 +34,7 @@ Add `&tx=<hash>` when you know the transaction. It makes the lookup faster.
 
 `status` is `open`, `in_transit`, `paid` or `expired`. Payments to Base carry `delivery` instead of `receipt`. A receipt's `method` is `balances`, `credit` or `bridge`, which is USDC sent from Base.
 
-> Compare `network`, `to`, `asset`, `amount` and `reference` with your own order before you ship. Anyone can write a request for a smaller amount and pay it.
+> Compare `network`, `to`, `asset`, `amount` and `reference` with your own order before you ship. Anyone can write a request for a smaller amount and pay it. Then record the `id` in your database before shipping, so that two checks of the same order [ship it once](/docs/verify#ship-it-once).
 
 If you would rather not depend on our server, run [your own copy](/docs/configuration) or use the [SDK](/docs/sdk), which reads the ledger directly.
 
@@ -86,7 +86,7 @@ def is_paid(token, account, amount, reference):
 curl "https://totalis-checkout.vercel.app/api/service?network=testnet"
 ```
 
-`closed` is `null` when payments are open, or a sentence that says why they are not.
+`closed` is `null` when payments are open, or a sentence that says why they are not. `base.closed` says the same about paying from Base. On mainnet, add `&account=` for each account to see whether they are `invited`.
 
 ## Errors
 

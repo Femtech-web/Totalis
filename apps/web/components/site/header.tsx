@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FEEDBACK_URL, GITHUB_URL, NPM_URL, SHOP_URL } from "@/lib/links";
+import { MAINNET_CEILING } from "@/lib/service";
 import { NavLinks } from "./nav-links";
 import { NetworkLine, NetworkSwitch } from "./network";
 import { ThemeToggle } from "./theme-toggle";
@@ -114,8 +115,9 @@ export function SiteFooter() {
     <footer className="mx-auto mt-24 max-w-[1160px] px-5 pb-10 sm:px-10">
       <div className="flex flex-wrap justify-between gap-x-10 gap-y-4 border-t border-line pt-6 text-[13px] text-slate">
         <p className="max-w-[58ch]">
-          Anyone can pay on Stellar testnet, with test money. On mainnet, prices and balances are
-          live, and payments are small or closed. The contract has not been audited.
+          Open to everyone on Stellar testnet, with test money. On mainnet, payments are for invited
+          accounts, up to {MAINNET_CEILING} USDC each. The settlement contract has not been
+          independently audited.
         </p>
         <ul className="flex flex-wrap gap-x-5">
           {FOOTER_LINKS.map(({ href, label }) => (

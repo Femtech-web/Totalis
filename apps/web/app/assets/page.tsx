@@ -79,7 +79,7 @@ const INVESTMENTS: Record<NetworkName, string> = {
   mainnet:
     "A customer has to agree before any of these is sold, every time. Borrowing against one is a separate choice, and depends on a lending pool that is open.",
   testnet:
-    "TBILL and SHARE are stand-ins we issue, so you can try this. SHARE has an issuer that approves every holder, as real share funds do. The rest are Etherfuse's own sandbox tokens, at prices that mean nothing. A customer still has to agree before any is sold.",
+    "Practice versions, with no value. Totalis issues TBILL and SHARE, and SHARE's issuer approves every holder, as real share funds do. The others are Etherfuse's sandbox tokens. A customer still has to agree before any is sold.",
 };
 
 async function Live({ network }: { network: NetworkName }) {
@@ -111,7 +111,7 @@ async function Live({ network }: { network: NetworkName }) {
       {network === "testnet" && (
         <div className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border border-line bg-surface px-5 py-3">
           <p className="max-w-[62ch]">
-            These are test assets, worth nothing. The real ones trade on mainnet.
+            You are looking at practice assets. The real ones trade on mainnet.
           </p>
           <UseNetwork name="mainnet">See what real assets can pay now</UseNetwork>
         </div>
@@ -133,8 +133,8 @@ async function Live({ network }: { network: NetworkName }) {
       <p className="mt-6 text-[14px] text-slate">
         Checked {checked} UTC on Stellar {network}. A route that loses more than 3% is refused.{" "}
         {network === "mainnet"
-          ? "These are prices, not offers. Paying from a mainnet wallet is limited to invited accounts."
-          : "Testnet prices are invented."}
+          ? "These are prices, not offers. Paying on mainnet is limited to invited accounts."
+          : "Testnet prices are not real prices."}
       </p>
     </>
   );

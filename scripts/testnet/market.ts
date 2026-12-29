@@ -29,16 +29,16 @@ const price = (value: number) => value.toFixed(7);
 export interface TestAssets {
   usdc: string;
   euro: string;
-  /** Our stand-in investment. Nobody sells Etherfuse's sandbox tokens in useful amounts. */
+  /** Our practice investment. Nobody sells Etherfuse's sandbox tokens in useful amounts. */
   treasury: string;
-  /** Our stand-in share fund. */
+  /** Our practice share fund. */
   share: string;
   /** Blend's own test dollar. It has no other market, and credit payments are made in it. */
   blendUsdc: string;
 }
 
 /**
- * Makes markets only where testnet has none: our three stand-ins, and Blend's test dollar. All but
+ * Makes markets only where testnet has none: our three practice tokens, and Blend's test dollar. All but
  * the share fund are quoted at today's mainnet prices. Circle's USDC trades against XLM in a deep public pool that
  * belongs to nobody here, so its testnet price is whatever that pool says.
  */

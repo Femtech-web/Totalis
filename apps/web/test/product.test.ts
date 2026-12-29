@@ -2,7 +2,7 @@ import { createRequest, encodeRequest, MarketSnapshot, NETWORKS, ONE } from "@to
 import { Keypair } from "@stellar/stellar-sdk";
 import { describe, expect, it } from "vitest";
 import { exampleWallet } from "../lib/examples";
-import { payoutProblems, type NairaTerms } from "../lib/payout";
+import { nairaAvailability, type NairaTerms } from "../lib/payout";
 import { describePower } from "../lib/power";
 import { parseSaved } from "../lib/requests";
 
@@ -20,28 +20,34 @@ function market(prices: Record<string, bigint>): MarketSnapshot {
   return snapshot;
 }
 
-describe("a naira payout inside the pilot", () => {
-  const terms: NairaTerms = { open: true, smallest: 10_000, cost: 4.9, rate: 2_040, loss: 0.01 };
-  it("opens only when nothing stands in the way", () => {
-    expect(payoutProblems(terms, 8)).toEqual([]);
+describe("a naira withdrawal inside the pilot", () => {
+  const terms: NairaTerms = {
+    open: true,
+    smallest: 10_000,
+    fee: 0,
+    cost: 6.87,
+    rate: 1_455,
+    loss: 0.029,
+    checkedAt: 1_798_527_600,
+  };
+  it("opens when LINK pays out, it fits the cap and the price is fair", () => {
+    expect(nairaAvailability(terms, 8)).toEqual({ open: true, buying: true, reasons: [] });
   });
   it.each([
-    ["the smallest payout costs more than the cap", { cost: 9.4 }, 1],
-    ["the market is too thin", { loss: 0.059 }, 1],
-    ["nobody is selling", { cost: null, rate: null, loss: null }, 1],
-    ["the provider is silent", { open: null }, 1],
-    ["the provider is closed", { open: false }, 1],
-    [
-      "the real terms of 29 December 2026: affordable, but too thin",
-      { cost: 7.11, loss: 0.059 },
-      1,
-    ],
-    ["both the size and the price are wrong", { cost: 9.4, loss: 0.059 }, 2],
-  ])("stays closed when %s", (_, change, count) => {
-    expect(payoutProblems({ ...terms, ...change }, 8)).toHaveLength(count);
+    ["the pilot is closed", {}, null],
+    ["it costs more than the cap", { cost: 9.4 }, 8],
+    ["the cap was lowered", {}, 1],
+    ["nobody is selling", { cost: null, rate: null, loss: null }, 8],
+    ["the provider is silent", { open: null }, 8],
+    ["the provider is closed", { open: false }, 8],
+  ])("stays closed when %s, and says why", (_, change, maximum) => {
+    const { open, buying, reasons } = nairaAvailability({ ...terms, ...change }, maximum);
+    expect([open, buying, reasons.length]).toEqual([false, false, 1]);
   });
-  it("respects a cap that was lowered further", () => {
-    expect(payoutProblems(terms, 1)).toHaveLength(1);
+  it("stops buying in a thin market, but lets accounts that hold NGNC withdraw", () => {
+    const { open, buying, reasons } = nairaAvailability({ ...terms, loss: 0.031 }, 8);
+    expect([open, buying]).toEqual([true, false]);
+    expect(reasons).toEqual([expect.stringContaining("lose 3.10%")]);
   });
 });
 

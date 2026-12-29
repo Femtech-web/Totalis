@@ -17,7 +17,8 @@ const GROUPS: { id: GroupId; title: string; about: string }[] = [
   {
     id: "invest",
     title: "Investments",
-    about: "Kept, unless the owner agrees to sell part of one at checkout.",
+    about:
+      "Kept, unless the owner agrees to sell part of one. Other balances go first, and the owner can choose to keep those instead.",
   },
   { id: "stuck", title: "Cannot pay today", about: "Held, but no use at checkout right now." },
 ];
@@ -34,7 +35,7 @@ export function PowerReport({ state, power }: { state: PowerState; power: Power 
     <section aria-live="polite" className="mt-8 border border-line bg-surface p-5 sm:p-8">
       {source === "example" && (
         <p className="mb-5 inline-block border border-mist px-2 py-0.5 text-[13px] text-slate">
-          Example · invented balances, live {network.name} prices
+          Example wallet · live {network.name} prices
         </p>
       )}
       <h2 className="text-[26px] leading-tight font-medium tracking-[-0.03em]">
@@ -91,14 +92,19 @@ export function PowerReport({ state, power }: { state: PowerState; power: Power 
   );
 }
 
-function headline({ quote, selling }: Power): string {
+function headline({ quote, selling, groups }: Power): string {
   if (quote.result.ok) {
     const { legs } = quote.result.plan;
     return legs.length === 1
       ? `Yes, from ${assetCode(legs[0]!.asset)} alone`
       : `Yes, from ${legs.length} balances together`;
   }
-  if (selling.result.ok) return "Yes, if part of an investment is sold";
+  if (selling.result.ok) {
+    const sold = selling.result.plan.legs
+      .filter(({ asset }) => groups.invest.some((row) => row.asset.id === asset))
+      .reduce((sum, { delivers }) => sum + delivers, 0n);
+    return `Yes, if ${money(sold, selling.settlement)} comes from an investment`;
+  }
   return `Not yet. It can reach ${money(selling.reachable, selling.settlement)}`;
 }
 

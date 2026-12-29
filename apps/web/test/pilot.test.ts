@@ -7,8 +7,8 @@ import {
   type PaymentRequest,
 } from "@totalis/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { assertPilot, baseMaximum, deliveryService, serviceFor } from "../server/config";
-import { baseProblem } from "../lib/service";
+import { assertPilot, baseMaximum, deliveryService, isInvited, serviceFor } from "../server/config";
+import { baseProblem, NOT_INVITED } from "../lib/service";
 import { describeService } from "../server/service";
 
 const { circleUsdc, bridge } = NETWORKS.mainnet;
@@ -53,7 +53,7 @@ afterEach(() => vi.unstubAllEnvs());
 describe("the mainnet pilot", () => {
   it.each([
     ["the switch", { TOTALIS_MAINNET_PILOT: "" }],
-    ["the exact word", { TOTALIS_MAINNET_PILOT: "true" }],
+    ["a clear yes", { TOTALIS_MAINNET_PILOT: "maybe" }],
     ["a list of accounts", { TOTALIS_PILOT_ACCOUNTS: "" }],
     ["accounts that are not blank", { TOTALIS_PILOT_ACCOUNTS: " , " }],
   ])("stays closed without %s", (_, change) => {
@@ -69,15 +69,32 @@ describe("the mainnet pilot", () => {
     expect(serviceFor("testnet").sponsor.publicKey()).toBe(testSponsor.publicKey());
   });
 
-  it("tells visitors it is closed instead of failing", async () => {
-    set({ TOTALIS_MAINNET_PILOT: "" });
-    expect(await describeService("mainnet")).toEqual({
+  it("tells visitors it is closed, and names what is missing without its value", async () => {
+    set({ TOTALIS_MAINNET_PILOT: "", TOTALIS_MAINNET_SPONSOR_SECRET: "SNOTAKEY" });
+    const status = await describeService("mainnet");
+    expect(status).toEqual({
       network: "mainnet",
-      closed: "Mainnet payments are switched off.",
+      closed: "Mainnet payments are not open yet.",
       sponsor: null,
       pilot: null,
-      base: { closed: "Paying from Base is switched off on mainnet.", maximum: null },
+      missing: ["TOTALIS_MAINNET_PILOT", "TOTALIS_MAINNET_SPONSOR_SECRET"],
+      base: { closed: "Mainnet payments are not open yet.", maximum: null },
     });
+    expect(JSON.stringify(status)).not.toContain("SNOTAKEY");
+  });
+
+  it.each(["on", "ON", " on ", "true"])("reads %j as switched on", (value) => {
+    set({ TOTALIS_MAINNET_PILOT: value });
+    expect(refusal(() => serviceFor("mainnet"))).toBe("allowed");
+  });
+
+  it("invites Stellar and Base accounts from one list, however it is written", () => {
+    const wallet = "0x9d1422E3cC4Ff32d34b703Be6C0D0B15539352E7";
+    set({ TOTALIS_PILOT_ACCOUNTS: `${merchant.publicKey()}\n${wallet} ` });
+    expect(isInvited(merchant.publicKey())).toBe(true);
+    expect(isInvited(wallet.toLowerCase())).toBe(true);
+    expect(isInvited(stranger.publicKey())).toBe(false);
+    expect(isInvited(`0x${"12".repeat(20)}`)).toBe(false);
   });
 
   it("caps payments at 8 USDC, and the environment can only lower that", () => {
@@ -143,23 +160,36 @@ describe("paying from Base on mainnet", () => {
   const base = async () => (await describeService("mainnet")).base;
   afterEach(() => vi.unstubAllGlobals());
 
-  it("has its own switch, which the pilot's does not turn on", () => {
+  it("needs its own switch as well as the pilot's", () => {
     expect(refusal(baseMaximum)).toBe("sponsorship_denied");
-    set({ TOTALIS_MAINNET_BASE: "true" });
+    set({ TOTALIS_MAINNET_BASE: "on", TOTALIS_MAINNET_PILOT: "" });
     expect(refusal(baseMaximum)).toBe("sponsorship_denied");
+    set({ TOTALIS_MAINNET_BASE: "on" });
+    expect(refusal(baseMaximum)).toBe("allowed");
   });
 
-  it("opens without opening the pilot, under the same cap", async () => {
+  it("opens for invited accounts only, under the pilot's cap", async () => {
     ledger();
-    set({ TOTALIS_MAINNET_BASE: "on", TOTALIS_MAINNET_PILOT: "" });
-    const status = await describeService("mainnet");
+    const wallet = `0x${"ab".repeat(20)}`;
+    set({
+      TOTALIS_MAINNET_BASE: "on",
+      TOTALIS_PILOT_ACCOUNTS: `${merchant.publicKey()},${wallet}`,
+    });
+    const status = await describeService("mainnet", [merchant.publicKey(), wallet]);
     expect(status).toMatchObject({
-      closed: "Mainnet payments are switched off.",
+      closed: null,
+      invited: true,
+      missing: [],
       base: { closed: null, maximum: "8.0000000" },
     });
     expect(baseProblem(status, "8")).toBeNull();
     expect(baseProblem(status, "8.000001")).toContain("limited to 8 USDC");
-    expect(refusal(() => serviceFor("mainnet"))).toBe("sponsorship_denied");
+    for (const outsider of [
+      [merchant.publicKey(), `0x${"cd".repeat(20)}`],
+      [stranger.publicKey(), wallet],
+    ]) {
+      expect(baseProblem(await describeService("mainnet", outsider), "1")).toBe(NOT_INVITED);
+    }
   });
 
   it("closes to new payments when paused, or while money is still kept for deliveries", async () => {

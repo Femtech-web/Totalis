@@ -92,7 +92,7 @@ export const DOC_GROUPS: readonly { title: string; pages: readonly DocPage[] }[]
       {
         slug: "configuration",
         title: "Host it yourself",
-        description: "Settings, spending limits, the mainnet pilot and the stop switch.",
+        description: "Settings, spending limits, mainnet and the stop switch.",
       },
       {
         slug: "security",

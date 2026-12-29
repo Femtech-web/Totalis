@@ -17,6 +17,10 @@ export interface SupportedAsset {
   note?: string;
 }
 
+/** Something its owner chose to hold. Sold only with their agreement, and only after the rest. */
+export const isInvestment = ({ kind }: Pick<SupportedAsset, "kind">) =>
+  kind === "tokenized-security";
+
 /**
  * Assets are matched by issuer, never by code: thousands of Stellar assets reuse the code "USDC".
  * Listing an asset only makes it a candidate. Whether it can fund a payment is decided by the
@@ -174,10 +178,10 @@ export const TESTNET_ASSETS: readonly SupportedAsset[] = [
   {
     id: `EURC:${testnet.testEuroIssuer}`,
     code: "EURC",
-    name: "stand-in euro",
+    name: "practice euro",
     issuer: "Totalis testnet",
     kind: "stablecoin",
-    note: "A stand-in euro issued by Totalis for testing. Not issued by Circle.",
+    note: "A practice euro issued by Totalis for testing. Not issued by Circle.",
   },
   {
     id: "USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56",
@@ -190,23 +194,23 @@ export const TESTNET_ASSETS: readonly SupportedAsset[] = [
   {
     id: `TBILL:${testnet.testEuroIssuer}`,
     code: "TBILL",
-    name: "stand-in Treasury token",
+    name: "practice Treasury token",
     issuer: "Totalis testnet",
     kind: "tokenized-security",
     represents:
       "Practice money that behaves like a token backed by US Treasury notes, at the same price.",
-    note: "A stand-in investment issued by Totalis for testing. Backed by nothing.",
+    note: "A practice investment issued by Totalis for testing. Backed by nothing.",
   },
   {
     id: `SHARE:${testnet.testShareIssuer}`,
     code: "SHARE",
-    name: "stand-in share fund",
+    name: "practice share fund",
     issuer: "Totalis testnet",
     kind: "tokenized-security",
     represents:
       "Practice money that behaves like a share of a fund that holds company shares. Its price is invented.",
     restricted: "Its issuer approves every holder, as real share funds do.",
-    note: "A stand-in share issued by Totalis for testing. Backed by nothing.",
+    note: "A practice share issued by Totalis for testing. Backed by nothing.",
   },
   {
     id: "USTRY:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",

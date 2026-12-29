@@ -6,7 +6,7 @@ import { HEADING, PageIntro, Rows, SECTION, SHELL, type Row } from "@/components
 import { OnNetwork } from "@/components/site/on-network";
 import { TextLink } from "@/components/site/text-link";
 import { Facts } from "@/components/ui/disclosure";
-import { payoutProblems, type NairaTerms } from "@/lib/payout";
+import { nairaAvailability, type NairaTerms } from "@/lib/payout";
 import { MAINNET_CEILING, type ServiceStatus } from "@/lib/service";
 import { cached } from "@/server/cached";
 import { readNaira } from "@/server/naira";
@@ -55,8 +55,8 @@ const onchainMainnet = ({ closed, pilot, base }: ServiceStatus): Row[] => [
   {
     title: "Stellar account, paid from Stellar",
     body: pilot
-      ? "Circle's USDC, between accounts we have invited. Real money."
-      : "Built, and switched off. It opens to a few invited accounts first, in Circle's USDC.",
+      ? "Circle's USDC, between invited accounts. Real money."
+      : "Circle's USDC. It opens to invited accounts first.",
     status: pilot && !closed ? "pilot" : "closed",
     facts: [
       { label: "Fee to you", value: NO_FEE },
@@ -69,9 +69,9 @@ const onchainMainnet = ({ closed, pilot, base }: ServiceStatus): Row[] => [
   {
     title: "Stellar account, paid from Base",
     body: base.closed
-      ? `Built, and closed. ${base.closed}`
-      : "Circle's USDC, from anyone who has it on Base. Real money, and it cannot be called back once it leaves Base.",
-    status: base.closed ? "closed" : "mainnet",
+      ? "Circle's USDC on Base. It opens to invited accounts first."
+      : "Circle's USDC on Base, from invited accounts. Real money, and it cannot be called back once it leaves Base.",
+    status: base.closed ? "closed" : "pilot",
     facts: [
       { label: "Fee to you", value: NO_FEE },
       { label: "Paid by the customer", value: "Circle's fee of about 0.013%, and gas on Base" },
@@ -82,7 +82,7 @@ const onchainMainnet = ({ closed, pilot, base }: ServiceStatus): Row[] => [
   },
   {
     title: "Base account",
-    body: "Closed. It needs our settlement contract, which has not been audited, so it stays on testnet.",
+    body: "Available on testnet. It uses our settlement contract, which opens on mainnet only after an independent audit.",
     status: "closed",
   },
 ];
@@ -95,7 +95,7 @@ interface TestTerms {
 const bankTestnet = (terms: TestTerms | null): Row[] => [
   {
     title: "US and Canadian dollars",
-    body: "Through the Stellar Development Foundation's test provider. It walks through the real steps with invented bank details, and pays no bank.",
+    body: "Through the Stellar Development Foundation's test provider, with test money and invented bank details. No bank is paid.",
     status: "sandbox",
     facts: [
       { label: "You send", value: "USDC you have already received" },
@@ -110,42 +110,53 @@ const bankTestnet = (terms: TestTerms | null): Row[] => [
   },
   {
     title: "Nigerian naira",
-    body: "LINK, the provider, works only with real money, so there is nothing to try on testnet.",
+    body: "Through LINK, which pays Nigerian banks with real money only. It is a mainnet route.",
     status: "closed",
     action: (
       <NetworkLink name="mainnet" href="/app/cash-out#naira">
-        See its live terms on mainnet
+        See today&apos;s terms on mainnet
       </NetworkLink>
     ),
   },
 ];
 
-const bankMainnet = (naira: NairaTerms, { pilot }: ServiceStatus): Row[] => {
-  const problems = payoutProblems(naira, pilot ? Number(pilot.maximum) : MAINNET_CEILING);
-  const open = pilot !== null && problems.length === 0;
+const bankMainnet = (naira: NairaTerms, { closed, pilot }: ServiceStatus): Row[] => {
+  const { open, reasons } = nairaAvailability(
+    naira,
+    pilot && !closed ? Number(pilot.maximum) : null,
+  );
   return [
     {
       title: "Nigerian naira",
-      body: open
-        ? "LINK redeems its NGNC token to Nigerian banks, after its own identity checks."
-        : `Closed for now. ${problems.join(" ")}`,
-      status: open ? "pilot" : "closed",
+      body: [
+        "To any Nigerian bank LINK serves, after its own identity check. You can start with USDC.",
+        ...reasons,
+      ].join(" "),
+      status: open ? "pilot" : "paused",
       facts: [
         { label: "Smallest", value: `${naira.smallest.toLocaleString("en")} NGN` },
         {
           label: "Costs",
-          value: naira.cost === null ? "Nobody is selling" : `${naira.cost.toFixed(2)} USDC`,
+          value: naira.cost === null ? "No price now" : `${naira.cost.toFixed(2)} USDC`,
         },
         {
           label: "Rate at that size",
           value:
             naira.rate === null
-              ? "None"
+              ? "No price now"
               : `1 USDC for ${Math.round(naira.rate).toLocaleString("en")} NGN`,
         },
-        { label: "Identity check", value: "By LINK, on its own pages" },
+        {
+          label: "LINK's fee",
+          value:
+            naira.fee === null
+              ? "Shown by LINK"
+              : naira.fee === 0
+                ? "None listed"
+                : `${naira.fee.toLocaleString("en")} NGN`,
+        },
       ],
-      action: <TextLink href="/app/cash-out#naira">See the live terms</TextLink>,
+      action: <TextLink href="/app/cash-out#naira">Withdraw in naira</TextLink>,
     },
   ];
 };

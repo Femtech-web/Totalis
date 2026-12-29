@@ -3,8 +3,9 @@ import { PROFILES } from "@/components/checkout/profiles";
 import { Code } from "@/components/site/code";
 import { SiteFooter, SiteHeader } from "@/components/site/header";
 import { HeroDemo } from "@/components/site/hero-demo";
-import { ButtonLink } from "@/components/ui/button";
 import { HEADING, SECTION } from "@/components/site/page";
+import { TextLink } from "@/components/site/text-link";
+import { ButtonLink } from "@/components/ui/button";
 import { SHOP_URL } from "@/lib/links";
 import { reach } from "@/lib/study";
 
@@ -26,15 +27,19 @@ const PAYMENTS = [
 const GUARANTEES = [
   {
     title: "The full amount, in one asset",
-    body: "The merchant asks for USDC and receives USDC, to the last decimal, whatever the customer paid with.",
+    body: "The merchant asks for USDC and receives USDC, never less than the price, whatever the customer paid with.",
   },
   {
-    title: "All of it or none of it",
-    body: "On Stellar, every conversion and the payment are one transaction. If any part fails, no balance moves.",
+    title: "On Stellar, all or nothing",
+    body: "Every conversion and the payment settle in one transaction, final in about five seconds. If any part fails, no balance moves.",
   },
   {
-    title: "Once, with a public receipt",
-    body: "Stellar refuses a second payment for the same request, and anyone can check the first without trusting us.",
+    title: "Across chains, in steps",
+    body: "Money to or from Base leaves one network, then arrives on the other, usually within a minute. It counts as paid only once it arrives.",
+  },
+  {
+    title: "Paid once, and provable",
+    body: "Stellar refuses a second payment from balances for the same request. If one arrives from Base or beside a loan, your check lists it so you can refund it.",
   },
 ];
 
@@ -49,7 +54,10 @@ const result = await totalis.verifyPayment(
   payment.token,
   { amount: "10", reference: "HPR-1042" },
 );
-if (result.status === "paid") ship();`;
+if (result.status === "paid") {
+  // Ships once, however often this runs.
+  await fulfilOnce(orders, result.id, ship);
+}`;
 
 export default function Home() {
   return (
@@ -64,8 +72,8 @@ export default function Home() {
               <span className="text-slate">you already own.</span>
             </h1>
             <p className="max-w-[38ch] text-[17px] leading-relaxed text-slate lg:pb-2">
-              Totalis is checkout for Stellar. Customers pay from the balances, investments or
-              credit they have, and the merchant receives the exact amount.
+              Totalis is asset-funded checkout for Stellar. Customers pay with eligible assets they
+              already hold, and merchants receive exactly what they request.
             </p>
           </div>
           <div className="mt-12 sm:mt-16">
@@ -78,9 +86,8 @@ export default function Home() {
             Seven payments that are usually hard
           </h2>
           <p className="mt-4 max-w-[56ch] text-slate">
-            Each opens a real checkout on testnet. The first six come with a stocked practice
-            wallet, need nothing installed and take under thirty seconds. Testnet prices are
-            invented, so some amounts look odd.
+            Each opens the full checkout on Stellar testnet, with test money at test prices. The
+            first six come with a funded practice wallet, so there is nothing to install.
           </p>
           <ul className="mt-10 border-b border-line">
             {PAYMENTS.map(({ title, outcome, href }) => (
@@ -111,16 +118,19 @@ export default function Home() {
 
         <section className={SECTION} aria-labelledby="promise">
           <h2 id="promise" className={HEADING}>
-            What a payment always does
+            What you can rely on
           </h2>
-          <dl className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-3">
+          <dl className="mt-10 grid gap-x-16 gap-y-10 md:grid-cols-2">
             {GUARANTEES.map(({ title, body }) => (
               <div key={title}>
                 <dt className="text-[20px] leading-snug font-medium tracking-[-0.02em]">{title}</dt>
-                <dd className="mt-3 text-slate">{body}</dd>
+                <dd className="mt-3 max-w-[52ch] text-slate">{body}</dd>
               </div>
             ))}
           </dl>
+          <p className="mt-10">
+            <TextLink href="/docs/security">What is guaranteed, and by whom</TextLink>
+          </p>
         </section>
 
         <Reach />
@@ -170,8 +180,8 @@ function Reach() {
         {usdc.uplift}% more accounts could pay the same invoice
       </h2>
       <p className="mt-4 max-w-[60ch] text-slate">
-        We took {accounts.toLocaleString("en")} accounts that recently paid someone on Stellar
-        mainnet and asked how many could pay 10 USDC, or 10 EURC, at live prices. The rarer the
+        We checked {accounts.toLocaleString("en")} accounts that had recently paid someone on
+        Stellar mainnet, and how many could pay 10 USDC, or 10 EURC, at live prices. The rarer the
         currency you ask for, the more this matters.
       </p>
       <div className="mt-10 grid gap-x-16 gap-y-12 md:grid-cols-2">

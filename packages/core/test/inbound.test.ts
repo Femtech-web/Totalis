@@ -1,8 +1,8 @@
 import { Address, xdr } from "@stellar/stellar-sdk";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { NETWORKS } from "../src/network";
 import { reconcile } from "../src/reconciliation/receipt";
-import { inboundCall, inboundChain, priceInbound } from "../src/remote/inbound";
+import { inboundCall, inboundChain, listInbound, priceInbound } from "../src/remote/inbound";
 import { inboundHook, readInbound } from "../src/remote/message";
 import { createRequest } from "../src/requests/request";
 
@@ -59,6 +59,54 @@ describe("USDC arriving from another chain", () => {
     ["a fee that could leave too little", swap(280, (900_000).toString(16).padStart(64, "0"))],
   ])("refuses %s", (_, altered) => {
     expect(readInbound(network, request, altered)).toBeNull();
+  });
+});
+
+describe("finding payments nobody told us about", () => {
+  const word = (value: bigint | number) => value.toString(16).padStart(64, "0");
+  const burn = (hook: string, change: { recipient?: string; domain?: number } = {}) => ({
+    transactionHash: `0x${"cd".repeat(32)}`,
+    data: `0x${[
+      word(1_000_000),
+      change.recipient ?? message.slice(184 * 2, 216 * 2),
+      word(change.domain ?? network.bridge.domain),
+      word(0),
+      message.slice(108 * 2, 140 * 2),
+      word(260),
+      word(8 * 32),
+      word(1_000),
+      word(hook.length / 2),
+      hook.padEnd(Math.ceil(hook.length / 64) * 64, "0"),
+    ].join("")}`,
+  });
+  const listed = async (...logs: ReturnType<typeof burn>[]) => {
+    vi.stubGlobal("fetch", async (_: string, { body }: { body: string }) =>
+      Response.json({
+        jsonrpc: "2.0",
+        id: 1,
+        result: body.includes("eth_getLogs") ? logs : "0x100000",
+      }),
+    );
+    return listInbound(network, chain);
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("reads the merchant from the chain's own log", async () => {
+    expect(await listed(burn(inboundHook(request)))).toEqual([
+      { hash: `0x${"cd".repeat(32)}`, account: merchant },
+    ]);
+  });
+
+  it("ignores transfers that are not Totalis payments to Stellar", async () => {
+    const hook = inboundHook(request);
+    const others = [
+      burn(""),
+      burn("634e78"),
+      burn(hook.slice(0, -2)),
+      burn(hook, { domain: 6 }),
+      burn(hook, { recipient: "11".repeat(32) }),
+    ];
+    expect(await listed(...others)).toEqual([]);
   });
 });
 

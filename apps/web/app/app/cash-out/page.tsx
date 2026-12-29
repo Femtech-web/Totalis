@@ -29,16 +29,16 @@ export default async function CashOutPage() {
               <span className="text-slate">to bank.</span>
             </h1>
             <p className="mt-6 max-w-[42ch] text-slate">
-              A second step, for money you have already received. A provider takes your USDC and
-              pays your bank account. It checks who you are on its own pages, and we never see those
-              details.
+              A second step, for money you have already received. A payout provider takes your USDC
+              and pays your bank account. It checks who you are on its own pages, and we never see
+              those details.
             </p>
             <p className="mt-4 max-w-[42ch] text-slate">
               Not been paid yet? <TextLink href="/app">Request a payment</TextLink>
             </p>
             <p className="mt-4 max-w-[42ch] text-slate mainnet:hidden">
-              This page uses the Stellar Development Foundation&apos;s test provider. Every step is
-              real except the last: no bank is paid.
+              On testnet this runs against the Stellar Development Foundation&apos;s test provider,
+              with test money. No bank is paid.
             </p>
           </div>
           <OnNetwork name="testnet">

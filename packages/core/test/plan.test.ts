@@ -161,4 +161,47 @@ describe("payment planning", () => {
       }
     }
   });
+
+  describe("with an investment the customer agreed to sell", () => {
+    const FUND = "FUND";
+    const withFund = () => {
+      const snapshot = market();
+      // Cheaper to sell than anything else, which must not matter.
+      snapshot.setBook(FUND, USDC, [{ n: 1n, d: 1n, amount: units(10_000) }]);
+      snapshot.setBook(USDC, FUND, [{ n: 1n, d: 1n, amount: units(10_000) }]);
+      return snapshot;
+    };
+    const sold = (sources: FundingSource[]) => {
+      const result = planPayment(withFund(), sources, USDC, units(10), {
+        ...options,
+        lastResort: new Set([FUND]),
+      });
+      if (!result.ok) throw new Error("short");
+      expect(result.plan.legs.reduce((sum, leg) => sum + leg.delivers, 0n)).toBe(units(10));
+      return Object.fromEntries(
+        result.plan.legs.map(({ asset, delivers }) => [asset, Number(delivers) / 1e7]),
+      );
+    };
+    const fund = { asset: FUND, spendable: units(20) };
+
+    it("spends every ordinary balance first and sells only what is missing", () => {
+      const parts = sold([...wallet(4, 40, 1), fund]);
+      expect(Object.keys(parts)).toEqual([USDC, XLM, EURC, FUND]);
+      expect(parts[XLM]).toBeCloseTo(3.96, 1);
+      expect(parts[EURC]).toBeCloseTo(1.07, 1);
+      expect(parts[FUND]).toBeLessThan(1.1);
+    });
+
+    it("leaves the investment alone when the rest is enough", () => {
+      expect(sold([...wallet(4, 500, 0), fund])).not.toHaveProperty(FUND);
+    });
+
+    it("does not add a conversion for pennies", () => {
+      expect(Object.keys(sold([...wallet(4, 0.5, 0), fund]))).toEqual([USDC, FUND]);
+    });
+
+    it("still covers everything when the customer unticks the rest", () => {
+      expect(sold([wallet(4, 0, 0)[0]!, fund])).toEqual({ [USDC]: 4, [FUND]: 6 });
+    });
+  });
 });

@@ -1,6 +1,6 @@
 ## A complete shop
 
-[Halden Print Room](https://totalis-storefront.vercel.app) is a small shop that sells three prints. It has its own server and its own design, and knows nothing about Totalis beyond the package. [Its source](https://github.com/Femtech-web/Totalis/tree/main/examples/storefront) is about three files:
+[Halden Print Room](https://totalis-storefront.vercel.app) is a small shop that sells three prints. It has its own server and its own design, and knows nothing about Totalis beyond the package. [Its source](https://github.com/Femtech-web/Totalis/tree/main/examples/storefront) is open. The integration is three files:
 
 | File                              | What it does                               |
 | --------------------------------- | ------------------------------------------ |
@@ -26,6 +26,30 @@ export async function POST(request: Request) {
   return Response.json({ id: order.id, url: payment.url });
 }
 ```
+
+Confirm on your server, and ship once. The customer's page can call this as often as it likes:
+
+```ts app/api/orders/confirm/route.ts
+import { fulfilOnce } from "@usetotalis/checkout";
+import { store } from "@/lib/fulfilment"; // your database, see "Ship it once"
+import { totalis } from "@/lib/totalis";
+
+export async function POST(request: Request) {
+  const { id, hash } = await request.json();
+  const order = await findOrder(id);
+  const result = await totalis.verifyPayment(order.token, {
+    amount: order.amount, // from your records, never from the page
+    reference: order.id,
+    hash, // optional, makes the lookup faster
+  });
+  if (result.status === "paid") {
+    await fulfilOnce(store, result.id, () => ship(order));
+  }
+  return Response.json({ status: result.status });
+}
+```
+
+`fulfilOnce` ships for one confirmation only, even when several arrive together. [How to write the store](/docs/verify#ship-it-once).
 
 ## Express
 

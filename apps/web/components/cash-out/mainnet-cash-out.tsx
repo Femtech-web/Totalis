@@ -2,30 +2,47 @@
 
 import { UseNetwork, useService } from "@/components/site/network";
 import { Notice } from "@/components/ui/notice";
-import { MAINNET_CEILING } from "@/lib/service";
-import { payoutProblems, type NairaTerms } from "@/lib/payout";
+import { nairaAvailability, type NairaTerms } from "@/lib/payout";
 import { CashOutFlow } from "./cash-out-flow";
 
-/** Real payouts open only when they fit inside the pilot's own limits. */
+/** Real withdrawals open only when they fit inside mainnet's own limits. */
 export function MainnetCashOut({ terms }: { terms: NairaTerms }) {
   const service = useService();
   const pilot = service?.closed === null ? service.pilot : null;
-  const problems = payoutProblems(terms, pilot ? Number(pilot.maximum) : MAINNET_CEILING);
-  if (pilot && problems.length === 0) return <CashOutFlow network="mainnet" />;
+  const { open, buying, reasons } = nairaAvailability(
+    terms,
+    pilot ? Number(pilot.maximum) : service ? null : 0,
+  );
+  if (pilot && open) {
+    return (
+      <div className="space-y-4">
+        {!buying && (
+          <Notice title="Bring your own NGNC for now">
+            {reasons.join(" ")} Accounts that already hold NGNC can still withdraw.
+          </Notice>
+        )}
+        <CashOutFlow network="mainnet" terms={terms} />
+      </div>
+    );
+  }
   return (
-    <div className="space-y-5 border border-line bg-surface p-5 sm:p-8">
-      <Notice title="Real payouts are not open">
-        <ul className="space-y-1.5">
-          {!pilot && service && <li>The mainnet pilot is closed, and a payout is part of it.</li>}
-          {problems.map((problem) => (
-            <li key={problem}>{problem}</li>
-          ))}
-        </ul>
-      </Notice>
+    <div className="space-y-5 self-start border border-line bg-surface p-5 sm:p-8">
+      <h2 className="text-[26px] font-medium tracking-[-0.03em]">
+        {service ? "Withdrawals are temporarily unavailable" : "Checking availability"}
+      </h2>
+      {service && (
+        <Notice>
+          <ul className="space-y-1.5">
+            {reasons.map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
+        </Notice>
+      )}
       <p className="text-[14px] text-slate">
-        These are our own safety limits, so we are not lifting them to make a payout work.
+        Your USDC stays in your own account until a withdrawal can go through.
       </p>
-      <UseNetwork name="testnet">Try the test provider on testnet</UseNetwork>
+      <UseNetwork name="testnet">Practice a withdrawal on testnet</UseNetwork>
     </div>
   );
 }

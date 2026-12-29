@@ -6,7 +6,7 @@ Totalis
 
 ## One line
 
-Totalis is universal asset-funded checkout infrastructure for Stellar. Customers pay using eligible assets
+Totalis is universal asset-funded checkout infrastructure for Stellar. Customers pay with eligible assets
 they already hold, while merchants receive exactly what they request.
 
 ## Description
@@ -16,7 +16,7 @@ to stop, exchange something, and come back.
 
 Totalis does it on the payment page. It reads the customer's balances, works out what each is really worth
 right now, and delivers the exact amount to the merchant in one Stellar transaction. If any part fails,
-nothing moves.
+nothing moves. Payments to or from Base cross in steps instead, and count as paid only when they arrive.
 
 The merchant receives the asset they asked for even when the customer:
 
@@ -50,9 +50,10 @@ currency, and each new asset with a known issuer and real buyers can become a wa
 - A Soroban contract that joins the customer's balance and a Blend loan in one atomic call, and sends USDC
   to Base through Circle's CCTP
 - Circle's forwarder on Stellar, to pay a merchant from USDC that started on Base
-- SEP-10 and SEP-24, to cash out through an anchor
-- Tokenized treasuries and share funds, matched by issuer and sold only with consent. Shares are a stand-in
-  on testnet, because the genuine funds have no buyers on Stellar yet
+- SEP-10 and SEP-24, to withdraw to a bank through an anchor, and a purchase split over several pools to buy the
+  naira token one of them redeems
+- Tokenized treasuries and share funds, matched by issuer and sold only with consent. Shares are a practice
+  fund on testnet, because the genuine ones have no buyers on Stellar yet
 
 ## What to try
 
@@ -69,10 +70,11 @@ No wallet is needed for these.
 ## Status
 
 Open to anyone on testnet, with seventeen scenarios recorded and checked independently. Mainnet prices and
-wallet checks are live. Mainnet payments are at most 8 USDC, behind two switches: from Stellar balances
-between invited accounts, and from USDC on Base. Both have been rehearsed with test money, and no real
-payment has gone through either yet. The cash out is a provider's sandbox and pays no
-bank. The contract is not audited. Limits are listed in `docs/limitations.md`.
+wallet checks are live. Mainnet payments, from Stellar balances or from USDC on Base, are limited to invited
+accounts and 8 USDC each. Both routes have been rehearsed with test money, and no real payment has gone through
+either yet. Naira withdrawals through LINK follow the same rules, and open only while the market cost is under
+3%. On testnet the cash out uses a provider's sandbox and pays no bank. The contract has not been independently
+audited. Limits are listed in `docs/limitations.md`.
 
 ## Links
 

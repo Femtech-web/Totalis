@@ -1,5 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "pnpm --filter @usetotalis/checkout build && next build"
+  "buildCommand": "pnpm --filter @usetotalis/checkout build && next build",
+  "crons": [
+    { "path": "/api/deliver", "schedule": "0 5 * * *" },
+    { "path": "/api/deliver", "schedule": "0 17 * * *" }
+  ]
 }

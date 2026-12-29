@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default: "Totalis: pay with the value you already own", template: "%s · Totalis" },
   description:
-    "Asset-funded checkout for Stellar. Customers pay from the balances and investments they hold, and the merchant receives the exact amount they asked for.",
+    "Universal asset-funded checkout infrastructure for Stellar. Customers pay with eligible assets they already hold, while merchants receive exactly what they request.",
   openGraph: { type: "website", siteName: "Totalis" },
 };
 

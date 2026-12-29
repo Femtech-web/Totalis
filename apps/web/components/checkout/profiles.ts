@@ -30,13 +30,13 @@ export const PROFILES: readonly Profile[] = [
   {
     id: "investment",
     title: "Money in an investment",
-    holdings: "4 USDC and 20 stand-in Treasury tokens",
+    holdings: "4 USDC and 20 practice Treasury tokens",
     outcome: "Nothing is sold until you allow it. Then only what the payment needs.",
   },
   {
     id: "shares",
     title: "Shares in a fund",
-    holdings: "4 USDC and 3 stand-in fund shares",
+    holdings: "4 USDC and 3 practice fund shares",
     outcome: "Sells about half of one share, if you allow it. Its issuer approves each holder.",
   },
 ];

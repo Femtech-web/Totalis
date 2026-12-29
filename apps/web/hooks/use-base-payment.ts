@@ -27,7 +27,7 @@ import {
 import { postJson } from "@/lib/api";
 import { connectEvm, type EvmWallet } from "@/lib/evm";
 import { errorMessage } from "@/lib/format";
-import { baseProblem, loadService } from "@/lib/service";
+import { baseProblem, loadService, type ServiceStatus } from "@/lib/service";
 
 export type BaseStage =
   | "start"
@@ -164,13 +164,14 @@ export function useBasePayment(
       setWallet(connected);
       const earlier = await findInbound(chain, request, connected.address);
       if (earlier) return follow({ hash: earlier, payer: connected.address });
+      assertOpen(await loadService(network.name, [request.to, connected.address]), request.amount);
       await load(connected.address);
       setStage("review");
     } catch (cause) {
       setError(errorMessage(cause));
       setStage("start");
     }
-  }, [chain, follow, load, request]);
+  }, [chain, follow, load, network.name, request]);
 
   const pay = useCallback(async () => {
     if (!wallet || busy.current) return;
@@ -187,11 +188,10 @@ export function useBasePayment(
       if (earlier) return follow({ hash: earlier, payer: wallet.address });
       // Nothing can be undone after this, so both are asked again: would it arrive, and may it?
       const [service] = await Promise.all([
-        loadService(network.name),
+        loadService(network.name, [request.to, wallet.address]),
         assertCanReceive(network, request.to, request.asset, parseAmount(request.amount)),
       ]);
-      const closed = baseProblem(service, request.amount);
-      if (closed) throw new TotalisError("payments_paused", closed);
+      assertOpen(service, request.amount);
       if (funds.usdc < quote.burned) {
         throw new TotalisError("insufficient_value", "This wallet no longer has enough USDC.");
       }
@@ -212,6 +212,11 @@ export function useBasePayment(
   }, [chain, follow, load, network, request, settle, wallet]);
 
   return { stage, wallet, review, sent, error, connect, pay };
+}
+
+function assertOpen(service: ServiceStatus, amount: string): void {
+  const closed = baseProblem(service, amount);
+  if (closed) throw new TotalisError("payments_paused", closed);
 }
 
 async function untilIncluded(chain: RemoteChain, hash: EvmHash): Promise<void> {

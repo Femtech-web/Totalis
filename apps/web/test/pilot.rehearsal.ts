@@ -12,14 +12,19 @@ import { Keypair, Operation, type Transaction } from "@stellar/stellar-sdk";
 import {
   approvalCall,
   buildPayment,
+  buildPurchase,
   createRequest,
   encodeRequest,
   inboundCall,
   inboundChain,
   inboundIncluded,
   loadInboundFunds,
+  loadMarket,
+  loadWallet,
   NETWORKS,
+  ONE,
   PAUSE_ENTRY,
+  planPurchase,
   quoteInbound,
   quotePayment,
   remoteAccount,
@@ -33,11 +38,14 @@ import { privateKeyToAccount } from "viem/accounts";
 import { baseSepolia } from "viem/chains";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ensureFunded, loadKeys, send } from "../../../scripts/testnet/accounts";
-import { POST as deliver } from "../app/api/deliver/route";
 import { GET as service } from "../app/api/service/route";
 import { GET as status } from "../app/api/status/route";
 import { POST as submit } from "../app/api/submit/route";
+import { sweep } from "../server/delivery";
 import { buildDemoGrant } from "../server/demo-wallet";
+
+// The routes sweep after answering. Here the sweep is called on purpose instead.
+vi.mock("next/server", () => ({ after: () => undefined }));
 
 const { testnet } = NETWORKS;
 Object.assign(NETWORKS.mainnet, {
@@ -90,7 +98,6 @@ async function sign(request: PaymentRequest, from: Keypair): Promise<Transaction
 interface Answer {
   http: number;
   status?: string;
-  stage?: string;
   error?: { code: string; message: string };
   receipt?: { received: string; payer: string; method: string };
 }
@@ -171,25 +178,48 @@ describe("the mainnet pilot, with test money", () => {
   });
 });
 
-describe("paying from Base, with the pilot switched off", () => {
-  it("takes the money, and still delivers it after Base is switched off too", async () => {
-    vi.stubEnv("TOTALIS_MAINNET_PILOT", undefined);
-    vi.stubEnv("TOTALIS_MAINNET_BASE", "on");
-    const about = async () =>
-      (await service(new Request("http://pilot.test/?network=mainnet"))).json();
-    expect(await about()).toMatchObject({
-      closed: "Mainnet payments are switched off.",
-      base: { closed: null, maximum: "8.0000000" },
+describe("a withdrawal in another currency, with test money", () => {
+  it("buys the provider's token over every route it chose, in one transaction", async () => {
+    const eurc = testnet.assets.find(({ code }) => code === "EURC")!.id;
+    const held = async () => {
+      const { holdings, payer: owner } = await loadWallet(testnet, other.publicKey());
+      return { owner, eurc: holdings.find(({ asset }) => asset.id === eurc) };
+    };
+    const before = await held();
+    const market = await loadMarket(testnet, [testnet.circleUsdc], eurc);
+    const purchase = planPurchase(market, testnet.circleUsdc, eurc, ONE / 2n, testnet.hubs)!;
+    const transaction = buildPurchase(testnet, purchase, before.owner, {
+      openTrustline: !before.eurc,
     });
+    transaction.sign(other);
+    await submitClassic(testnet, transaction, Number(transaction.timeBounds!.maxTime));
+    const after = await held();
+    expect(after.eurc!.balance - (before.eurc?.balance ?? 0n)).toBe(ONE / 2n);
+  });
+});
 
+describe("paying from Base, with test money", () => {
+  it("delivers after the customer has gone and everything is switched off", async () => {
     const request = ask({ amount: "1" });
-    const fromStellar = await pay(request, other);
-    expect(fromStellar).toMatchObject({ http: 403, error: { code: "sponsorship_denied" } });
-
     const chain = inboundChain(mainnet, request)!;
     const secret = new URL("../../../.secrets/evm-merchant.json", import.meta.url);
     const { key } = JSON.parse(readFileSync(secret, "utf8")) as { key: string };
     const account = privateKeyToAccount(`0x${key.padStart(64, "0")}`);
+    const about = async (...accounts: string[]) => {
+      const query = accounts.map((address) => `&account=${address}`).join("");
+      return (await service(new Request(`http://pilot.test/?network=mainnet${query}`))).json();
+    };
+    expect(await about(merchant, account.address)).toMatchObject({
+      invited: false,
+      base: { closed: "Paying from Base is not open on mainnet yet." },
+    });
+    vi.stubEnv("TOTALIS_MAINNET_BASE", "on");
+    vi.stubEnv("TOTALIS_PILOT_ACCOUNTS", [merchant, account.address].join());
+    expect(await about(merchant, account.address)).toMatchObject({
+      invited: true,
+      base: { closed: null, maximum: "8.0000000" },
+    });
+
     const wallet = createWalletClient({
       account,
       chain: baseSepolia,
@@ -204,12 +234,26 @@ describe("paying from Base, with the pilot switched off", () => {
     if (funds.allowance < quote.burned) {
       await included(await wallet.sendTransaction(approvalCall(chain, quote)));
     }
-    const hash = await wallet.sendTransaction(inboundCall(mainnet, request, chain, quote));
+    await included(await wallet.sendTransaction(inboundCall(mainnet, request, chain, quote)));
 
     vi.stubEnv("TOTALIS_MAINNET_BASE", undefined);
-    expect(await about()).toMatchObject({ base: { maximum: null } });
-    const delivered = await read(await deliver(post({ request: encodeRequest(request), hash })));
-    expect(delivered).toMatchObject({ http: 200, stage: "settled", receipt: { method: "bridge" } });
-    expect(Number(delivered.receipt!.received)).toBeGreaterThanOrEqual(1);
+    vi.stubEnv("TOTALIS_MAINNET_PILOT", undefined);
+    expect(await about()).toMatchObject({ closed: "Mainnet payments are not open yet." });
+    // Nobody sends us the hash. The server has to find the payment in Base's log.
+    await vi.waitUntil(async () => (await sweep("mainnet")) === 1, {
+      timeout: 90_000,
+      interval: 3_000,
+    });
+    const token = encodeURIComponent(encodeRequest(request));
+    const seen = (await vi.waitUntil(
+      async () => {
+        const answer = await status(new Request(`http://pilot.test/?request=${token}`));
+        const body = (await answer.json()) as Answer;
+        return body.status === "paid" && body;
+      },
+      { timeout: 20_000, interval: 2_000 },
+    )) as Answer;
+    expect(seen.receipt!.method).toBe("bridge");
+    expect(Number(seen.receipt!.received)).toBeGreaterThanOrEqual(1);
   });
 });

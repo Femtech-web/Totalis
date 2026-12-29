@@ -1,12 +1,14 @@
 # @usetotalis/checkout
 
-Checkout for Stellar. Your customer pays from whatever they hold: one balance, several together,
-part of an investment, or credit. You receive the exact amount you asked for, in your own account.
+Asset-funded checkout for Stellar. Customers pay with eligible assets they already hold: one balance,
+several together, part of an investment, credit, or USDC on Base. You receive exactly what you
+request, in your own account.
 
 There is no API key and nobody holds the money in between.
 
-> **Testnet only for now.** Payments use test money. Mainnet is not open for payments yet, and the
-> settlement contract has not been audited.
+> **Open to everyone on testnet**, with test money. Mainnet payments are limited to invited accounts
+> while they are opened gradually. The settlement contract has not been independently audited and runs
+> on testnet only. [What is open today](https://totalis-checkout.vercel.app/docs)
 
 ```bash
 npm install @usetotalis/checkout

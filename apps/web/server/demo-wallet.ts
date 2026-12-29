@@ -37,9 +37,9 @@ interface Grant {
   usdc?: string;
   euro?: string;
   blendUsdc?: string;
-  /** Our own stand-in investment. */
+  /** Our own practice investment. */
   treasury?: string;
-  /** Our own stand-in share fund. Its issuer approves each holder. */
+  /** Our own practice share fund. Its issuer approves each holder. */
   shares?: string;
   /** Etherfuse's own sandbox token. Too scarce on testnet to offer visitors. */
   tesouro?: string;

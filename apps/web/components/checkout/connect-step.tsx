@@ -1,6 +1,6 @@
 import { formatAmount, parseAmount, type PaymentRequest } from "@totalis/core";
 import type { Checkout } from "@/hooks/use-checkout";
-import { baseProblem } from "@/lib/service";
+import { baseProblem, NOT_INVITED } from "@/lib/service";
 import { Button } from "../ui/button";
 import { Notice } from "../ui/notice";
 import { ClosedNotice } from "./closed-notice";
@@ -20,7 +20,8 @@ export function ConnectStep({
 }) {
   const { stage, error, network, service } = checkout;
   const working = stage !== "connect";
-  const fromStellar = !service?.closed;
+  const invited = service?.invited !== false;
+  const fromStellar = !service?.closed && invited;
   const notFromBase = service && onBase ? baseProblem(service, request.amount) : null;
   const fromBase = onBase !== null && notFromBase === null;
 
@@ -85,13 +86,8 @@ export function ConnectStep({
           )}
           {fromStellar && service?.pilot && (
             <p className="mt-4 text-[14px] text-slate">
-              This is real money. Only invited accounts can pay from Stellar, and never more than{" "}
+              This is real money. Invited accounts can pay up to{" "}
               {formatAmount(parseAmount(service.pilot.maximum))} USDC at a time.
-            </p>
-          )}
-          {service && !fromStellar && (
-            <p className="mt-4 text-[14px] text-slate">
-              This is real money. Paying from a Stellar wallet is not open on mainnet yet.
             </p>
           )}
           {network.name === "testnet" && (
@@ -128,7 +124,7 @@ export function ConnectStep({
         <div className="mt-6">
           <ClosedNotice
             network={network.name}
-            reason={(!service?.base.closed && notFromBase) || service?.closed || ""}
+            reason={service?.closed || (invited ? notFromBase : NOT_INVITED) || ""}
           />
         </div>
       )}
