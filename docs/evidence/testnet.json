@@ -669,6 +669,74 @@
       }
     },
     {
+      "scenario": "shares",
+      "ranAt": "2026-12-29T06:19:04.948Z",
+      "passed": true,
+      "request": {
+        "version": 1,
+        "network": "testnet",
+        "to": "GD4D6CGHHFEASKVYGJBLZUDSGGIDGXPCT3OORHW7PHOPJ27KC26XCGZH",
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "amount": "10.0000000",
+        "title": "Evidence: part of an investment",
+        "reference": "5e83d633893493b2",
+        "expiresAt": 1798611547,
+        "nonce": "5e83d633893493b2"
+      },
+      "requestId": "e0cea403a151f5d3d403e6b948be6af1bbf8621bc1432b52b2c50b0e7204f723",
+      "payer": "GB3NLWHA5VOHWJPKBJHLHH6JQE7YCBXA4LWVEJOP77NYVITS3EHEHS2D",
+      "transactions": [
+        {
+          "hash": "b8df01f789fa2e2f63cfb34f3c665d3da5d1727e81ce11be07f09e805a22f60d",
+          "expect": "succeeds",
+          "note": "sells part of the investment and pays, together"
+        }
+      ],
+      "payerBefore": {
+        "SHARE": "3.0000000",
+        "USDC": "4.0000000",
+        "XLM": "3.0000000"
+      },
+      "payerAfter": {
+        "SHARE": "2.5195194",
+        "USDC": "0.0000000",
+        "XLM": "3.0000000"
+      },
+      "facts": {
+        "soldWithoutConsent": false,
+        "mostWithoutSelling": "5.5456154",
+        "investment": "SHARE:GA5LQPD4JJL5EFZOZZBEGJBFF7A7X66R4C54JXRILVC6QS4KFIS2MPEJ",
+        "receipt": {
+          "requestId": "e0cea403a151f5d3d403e6b948be6af1bbf8621bc1432b52b2c50b0e7204f723",
+          "hash": "b8df01f789fa2e2f63cfb34f3c665d3da5d1727e81ce11be07f09e805a22f60d",
+          "ledger": 6500298,
+          "paidAt": "2026-12-29T06:19:11Z",
+          "payer": "GB3NLWHA5VOHWJPKBJHLHH6JQE7YCBXA4LWVEJOP77NYVITS3EHEHS2D",
+          "feePaidBy": "GDRBTFMJ5MEILJ3IGYPPPDYKJLCRZCW47NTUVHUDVXMZFKSFWIVGFUKK",
+          "feeCharged": "0.0000700",
+          "method": "balances",
+          "received": "10.0000000",
+          "legs": [
+            {
+              "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+              "spent": "4.0000000",
+              "delivered": "4.0000000"
+            },
+            {
+              "asset": "SHARE:GA5LQPD4JJL5EFZOZZBEGJBFF7A7X66R4C54JXRILVC6QS4KFIS2MPEJ",
+              "spent": "0.4804806",
+              "delivered": "6.0000000"
+            }
+          ],
+          "locked": []
+        },
+        "canPayWhileApproved": true,
+        "canPayAfterApprovalIsWithdrawn": false,
+        "investmentSource": "Issued by Totalis at an invented price. Backed by nothing."
+      },
+      "claim": "STAND-IN ASSET: a customer pays by selling part of a share fund whose issuer approves every holder, and can no longer once the issuer withdraws that approval."
+    },
+    {
       "scenario": "standIn",
       "ranAt": "2026-12-29T05:10:28.081Z",
       "passed": true,

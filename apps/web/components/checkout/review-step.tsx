@@ -87,7 +87,7 @@ export function ReviewStep({ checkout, request }: { checkout: Checkout; request:
 
       {service?.closed ? (
         <div className="mt-7">
-          <ClosedNotice service={service} />
+          <ClosedNotice network={checkout.network.name} reason={service.closed} />
         </div>
       ) : (
         <>

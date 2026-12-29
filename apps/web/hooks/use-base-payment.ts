@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   approvalCall,
+  assertCanReceive,
   findInbound,
   findPayment,
   inboundCall,
@@ -10,6 +11,7 @@ import {
   isEvmHash,
   loadInboundFunds,
   NETWORKS,
+  parseAmount,
   quoteInbound,
   requestId,
   TotalisError,
@@ -25,6 +27,7 @@ import {
 import { postJson } from "@/lib/api";
 import { connectEvm, type EvmWallet } from "@/lib/evm";
 import { errorMessage } from "@/lib/format";
+import { baseProblem, loadService } from "@/lib/service";
 
 export type BaseStage =
   | "start"
@@ -182,6 +185,13 @@ export function useBasePayment(
       ]);
       if (paid.status === "paid") return settle(paid.receipt);
       if (earlier) return follow({ hash: earlier, payer: wallet.address });
+      // Nothing can be undone after this, so both are asked again: would it arrive, and may it?
+      const [service] = await Promise.all([
+        loadService(network.name),
+        assertCanReceive(network, request.to, request.asset, parseAmount(request.amount)),
+      ]);
+      const closed = baseProblem(service, request.amount);
+      if (closed) throw new TotalisError("payments_paused", closed);
       if (funds.usdc < quote.burned) {
         throw new TotalisError("insufficient_value", "This wallet no longer has enough USDC.");
       }

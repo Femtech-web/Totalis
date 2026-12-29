@@ -25,6 +25,18 @@ export interface Samples {
   remote: string;
 }
 
+/** Real money: a small cap, paid in USDC on Stellar. */
+export interface Limit {
+  maximum: string;
+  payers: "pilot" | "base" | "both";
+}
+
+const PAYERS: Record<Limit["payers"], string> = {
+  pilot: "from an invited Stellar account",
+  base: "from USDC on Base",
+  both: "from USDC on Base or an invited Stellar account",
+};
+
 const tidy = (amount: string) => amount.trim().replace(/,/g, "").replace(/^\./, "0.");
 
 function amountOf(input: string): bigint {
@@ -38,18 +50,17 @@ function amountOf(input: string): bigint {
 export function RequestForm({
   network,
   samples,
-  pilot,
+  limit,
   onCreated,
 }: {
   network: NetworkConfig;
   samples?: Samples;
-  pilot?: { maximum: string };
+  limit?: Limit;
   onCreated: (token: string) => void;
 }) {
-  /** The pilot settles in USDC on Stellar only. */
-  const chains = pilot ? [] : network.bridge.chains;
+  const chains = limit ? [] : network.bridge.chains;
   const assets = network.assets.filter((asset) =>
-    pilot ? asset.id === network.circleUsdc : !isInvestment(asset),
+    limit ? asset.id === network.circleUsdc : !isInvestment(asset),
   );
   /** Empty for Stellar, otherwise the chain id. */
   const [chainId, setChainId] = useState("");
@@ -79,8 +90,8 @@ export function RequestForm({
         expiresInSeconds: Number(days) * DAY,
       });
       const due = parseAmount(request.amount);
-      if (pilot && due > parseAmount(pilot.maximum)) {
-        throw new Error(`The pilot allows at most ${Number(pilot.maximum)} USDC per payment.`);
+      if (limit && due > parseAmount(limit.maximum)) {
+        throw new Error(`A mainnet payment can be ${Number(limit.maximum)} USDC at most.`);
       }
       const check = await checkReceiver({ network, chain, account, asset, amount: due });
       if (check.state === "needs-asset") throw new Error(needsAssetMessage(asset));
@@ -102,7 +113,10 @@ export function RequestForm({
         <Field
           label="Amount"
           htmlFor="amount"
-          hint={pilot && `Real money. At most ${Number(pilot.maximum)} USDC.`}
+          hint={
+            limit &&
+            `Real money. At most ${Number(limit.maximum)} USDC, paid ${PAYERS[limit.payers]}.`
+          }
         >
           <Input
             id="amount"

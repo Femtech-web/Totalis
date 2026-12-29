@@ -1,6 +1,9 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import {
   Asset,
+  AuthClawbackEnabledFlag,
+  AuthRequiredFlag,
+  AuthRevocableFlag,
   FeeBumpTransaction,
   Keypair,
   Networks,
@@ -29,8 +32,9 @@ const usdc = toSdkAsset(network.circleUsdc);
 const blendUsdc = toSdkAsset(BLEND_TESTNET_USDC);
 const euro = new Asset("EURC", keys.issuer.publicKey());
 const treasury = new Asset("TBILL", keys.issuer.publicKey());
+const share = new Asset("SHARE", keys.shares.publicKey());
 const investments = network.assets
-  .filter(({ kind }) => kind === "tokenized-security")
+  .filter(({ kind, issuer }) => kind === "tokenized-security" && issuer !== "Totalis testnet")
   .map(({ id }) => toSdkAsset(id));
 
 async function requestGrant(address: string): Promise<string> {
@@ -94,7 +98,7 @@ const funded = await Promise.all(ROLES.map((role) => ensureFunded(keys[role].pub
 const accounts = Object.fromEntries(ROLES.map((role, index) => [role, funded[index]!]));
 
 for (const role of ["maker", "faucet", "merchant"] as const) {
-  const missing = [usdc, blendUsdc, euro, ...investments].filter(
+  const missing = [usdc, blendUsdc, euro, treasury, share, ...investments].filter(
     (asset) => !hasTrustline(accounts[role]!, asset),
   );
   if (missing.length)
@@ -103,6 +107,31 @@ for (const role of ["maker", "faucet", "merchant"] as const) {
       missing.map((asset) => Operation.changeTrust({ asset })),
     );
 }
+
+/**
+ * The share fund behaves like the genuine ones: its issuer approves every holder and can take the
+ * token back. The faucet may sign those approvals and nothing else, so it can never issue shares.
+ */
+await send(keys.shares, [
+  Operation.setOptions({
+    setFlags: (AuthRequiredFlag | AuthRevocableFlag | AuthClawbackEnabledFlag) as never,
+    masterWeight: 2,
+    lowThreshold: 1,
+    medThreshold: 2,
+    highThreshold: 2,
+    signer: { ed25519PublicKey: keys.faucet.publicKey(), weight: 1 },
+  }),
+]);
+await send(
+  keys.shares,
+  (["maker", "faucet"] as const).map((role) =>
+    Operation.setTrustLineFlags({
+      trustor: keys[role].publicKey(),
+      asset: share,
+      flags: { authorized: true },
+    }),
+  ),
+);
 
 /** Each grant brings 1,000 USDC and 9,900 XLM, enough for about 75 practice wallets. */
 const recipients: string[] = [];
@@ -141,6 +170,12 @@ const issue = (["maker", "faucet"] as const).flatMap((role) =>
     ),
 );
 if (issue.length) await send(keys.issuer, issue);
+const issueShares = (["maker", "faucet"] as const)
+  .filter((role) => balanceOf(accounts[role]!, share) < 500)
+  .map((role) =>
+    Operation.payment({ destination: keys[role].publicKey(), asset: share, amount: "2000" }),
+  );
+if (issueShares.length) await send(keys.shares, issueShares);
 
 const deployment = JSON.parse(readFileSync(DEPLOYMENT, "utf8")) as Record<string, string | null>;
 writeFileSync(
@@ -149,6 +184,7 @@ writeFileSync(
     {
       ...deployment,
       testEuroIssuer: keys.issuer.publicKey(),
+      testShareIssuer: keys.shares.publicKey(),
       merchant: keys.merchant.publicKey(),
       sponsor: keys.sponsor.publicKey(),
     },
@@ -176,6 +212,7 @@ await refreshMarket(keys.maker, {
   usdc: network.circleUsdc,
   euro: `EURC:${euro.getIssuer()}`,
   treasury: `TBILL:${treasury.getIssuer()}`,
+  share: `SHARE:${share.getIssuer()}`,
   blendUsdc: BLEND_TESTNET_USDC,
 });
 for (const role of ROLES) console.log(role.padEnd(9), keys[role].publicKey());

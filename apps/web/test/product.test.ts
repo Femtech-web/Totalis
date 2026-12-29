@@ -23,17 +23,22 @@ function market(prices: Record<string, bigint>): MarketSnapshot {
 describe("a naira payout inside the pilot", () => {
   const terms: NairaTerms = { open: true, smallest: 10_000, cost: 4.9, rate: 2_040, loss: 0.01 };
   it("opens only when nothing stands in the way", () => {
-    expect(payoutProblems(terms, 5)).toEqual([]);
+    expect(payoutProblems(terms, 8)).toEqual([]);
   });
   it.each([
-    ["the smallest payout costs more than the cap", { cost: 7.11 }, 1],
+    ["the smallest payout costs more than the cap", { cost: 9.4 }, 1],
     ["the market is too thin", { loss: 0.059 }, 1],
     ["nobody is selling", { cost: null, rate: null, loss: null }, 1],
     ["the provider is silent", { open: null }, 1],
     ["the provider is closed", { open: false }, 1],
-    ["today's real terms: too large and too thin", { cost: 7.11, loss: 0.059 }, 2],
+    [
+      "the real terms of 29 December 2026: affordable, but too thin",
+      { cost: 7.11, loss: 0.059 },
+      1,
+    ],
+    ["both the size and the price are wrong", { cost: 9.4, loss: 0.059 }, 2],
   ])("stays closed when %s", (_, change, count) => {
-    expect(payoutProblems({ ...terms, ...change }, 5)).toHaveLength(count);
+    expect(payoutProblems({ ...terms, ...change }, 8)).toHaveLength(count);
   });
   it("respects a cap that was lowered further", () => {
     expect(payoutProblems(terms, 1)).toHaveLength(1);
@@ -100,5 +105,12 @@ describe("the example wallets", () => {
     expect(groups.stuck.every(({ delivers }) => delivers === null)).toBe(true);
     expect(groups.stuck.find(({ asset }) => asset.code === "SPXU")!.note).toContain("issuer");
     expect(selling.result.ok).toBe(false);
+  });
+
+  it("can use a genuine share fund as soon as somebody buys it, with consent", () => {
+    const { groups, quote, selling } = describeAt(10n, { SPXU: 1_250n });
+    expect(codes(groups.invest)).toEqual(["SPXU"]);
+    expect(quote.result.ok).toBe(false);
+    expect(selling.result.ok).toBe(true);
   });
 });

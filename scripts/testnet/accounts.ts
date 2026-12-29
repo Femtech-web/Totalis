@@ -18,7 +18,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SECRETS = resolve(root, ".secrets/testnet.json");
 export const network = NETWORKS.testnet;
 
-export const ROLES = ["issuer", "maker", "faucet", "sponsor", "merchant"] as const;
+export const ROLES = ["issuer", "shares", "maker", "faucet", "sponsor", "merchant"] as const;
 export type Role = (typeof ROLES)[number];
 
 /** Testnet-only keys, generated locally into an ignored file. */

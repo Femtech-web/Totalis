@@ -155,12 +155,17 @@ database. A note on the sponsor's account stops every server at once.
 
 Testnet and mainnet have separate asset lists, addresses, keys and limits. A request names its network
 and the name is part of its id. Mainnet refuses payments unless an operator turns on a pilot, lists the
-accounts and supplies a separate key. It then allows 5 USDC at most, from balances only. The contract is
+accounts and supplies a separate key. It then allows 8 USDC at most, from balances only. The contract is
 not deployed there.
 
-`pnpm mainnet:rehearse` runs the pilot's real routes and limits with testnet money. It pays exactly 5
-USDC, then shows that a second payment, a larger one, an unlisted payer, an unlisted merchant and
-payments to or from other chains are all refused, and that the stop switch works.
+Paying from Base on mainnet has its own switch, because it needs neither our contract nor an invitation.
+Switching it off stops new payments only. `/api/deliver` needs just the sponsor's key, so money that has
+already left Base always finishes.
+
+`pnpm mainnet:rehearse` runs the mainnet routes and limits with test money. It pays exactly 8 USDC, then
+shows that a second payment, a larger one, an unlisted payer, an unlisted merchant and a merchant on another
+chain are all refused, and that the stop switch works. It then pays from Base with the pilot off, switches
+Base off while the money is on its way, and shows that the merchant is still paid.
 
 ## When something goes wrong
 

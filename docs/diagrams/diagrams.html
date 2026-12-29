@@ -38,6 +38,7 @@
         study: { width: 1300, height: 560, draw: study },
         "how-it-works": { width: 1300, height: 760, draw: howItWorks },
         "system-design": { width: 1400, height: 1350, draw: systemDesign },
+        halden: { width: 1300, height: 1060, draw: halden },
       };
 
       function canvas(width, height) {
@@ -198,6 +199,56 @@
           50,
           718,
           "The merchant confirms the payment by reading the ledger, not by trusting us.",
+          { size: 21, color: MUTED, anchor: "start" },
+        );
+      }
+
+      /** A real screen in a sketched frame. */
+      function screen({ svg, rc }, name, x, y, w, h) {
+        const image = document.createElementNS(NS, "image");
+        Object.entries({ href: `screens/${name}.png`, x, y, width: w, height: h }).forEach(
+          ([k, v]) => image.setAttribute(k, v),
+        );
+        svg.appendChild(image);
+        svg.appendChild(
+          rc.rectangle(x, y, w, h, { stroke: INK, strokeWidth: 2.2, roughness: 1.1 }),
+        );
+      }
+
+      function halden(c) {
+        const step = (x, y, value) =>
+          text(c.svg, x, y, value, { size: 25, weight: 700, anchor: "start" });
+        title(
+          c.svg,
+          "One purchase at Halden Print Room",
+          "A separate shop, with its own code and its own server. Real screens from testnet.",
+        );
+        step(50, 160, "1. The customer presses Buy");
+        screen(c, "halden-shop", 50, 180, 680, 496);
+        step(880, 160, "2. Totalis covers the price");
+        screen(c, "halden-checkout", 880, 180, 368, 811);
+        step(50, 742, "3. The shop checks the ledger itself, then prints");
+        screen(c, "halden-paid", 50, 762, 416, 229);
+        arrow(c, 744, 420, 866, 420, "opens", { dy: -14 });
+        arrow(c, 866, 876, 752, 876, "paid", { dy: -14 });
+        box(
+          c,
+          494,
+          762,
+          244,
+          229,
+          "verifyPayment",
+          ["10 USDC arrived,", "for this order,", "in our account"],
+          {
+            fill: BLUE,
+            titleSize: 26,
+          },
+        );
+        text(
+          c.svg,
+          50,
+          1034,
+          "The shop never has to know that the customer paid with dollars, XLM and euros. It asked for 10 USDC and got 10 USDC.",
           { size: 21, color: MUTED, anchor: "start" },
         );
       }

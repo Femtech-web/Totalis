@@ -1,16 +1,14 @@
-import type { ServiceStatus } from "@/lib/service";
+import type { NetworkName } from "@totalis/core";
 import { Notice } from "../ui/notice";
 
-export function ClosedNotice({ service }: { service: ServiceStatus }) {
+export function ClosedNotice({ network, reason }: { network: NetworkName; reason: string }) {
   return (
     <Notice
       title={
-        service.network === "mainnet"
-          ? "Payments are not open on mainnet"
-          : "Payments are paused right now"
+        network === "mainnet" ? "Payments are not open on mainnet" : "Payments are paused right now"
       }
     >
-      {service.closed} You were not charged.
+      {reason} You were not charged.
     </Notice>
   );
 }

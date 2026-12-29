@@ -19,8 +19,8 @@ export function NairaRoute({ terms: { open, smallest, cost, rate, loss } }: { te
         </p>
         <p className="mt-4 max-w-[46ch] text-slate">
           The steps are built and LINK accepts our sign-in. It works only with real money and checks
-          each merchant itself, and its smallest payout is above our pilot&apos;s limit. So we have
-          not run one.
+          each merchant itself. Few people sell NGNC, so buying enough for its smallest payout has
+          lost more than we allow. So we have not run one.
         </p>
       </div>
       <div>

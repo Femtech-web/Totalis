@@ -18,7 +18,7 @@ export function reserveBudget(service: Service, payer: string, fee: Stroops): Pr
 
 /** For money that has already left the customer. A pause stops new payments, never this. */
 export function reserveDelivery(
-  service: Service,
+  service: Omit<Service, "pilot">,
   merchant: string,
   fee: Stroops,
 ): Promise<() => void> {
@@ -26,7 +26,7 @@ export function reserveDelivery(
 }
 
 async function reserve(
-  { network, sponsor, limits }: Service,
+  { network, sponsor, limits }: Omit<Service, "pilot">,
   payer: string,
   fee: Stroops,
   finishing: boolean,

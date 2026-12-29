@@ -28,6 +28,7 @@ export const DEMO_PROFILES = {
   credit: { blendUsdc: "4", xlm: "122" },
   unclaimed: { usdc: "4", xlm: "3", unclaimed: "8" },
   investment: { usdc: "4", treasury: "20", xlm: "3" },
+  shares: { usdc: "4", shares: "3", xlm: "3" },
   shop: { usdc: "10", xlm: "3" },
   treasury: { usdc: "8", tesouro: "5", xlm: "3" },
 } as const satisfies Record<string, Grant>;
@@ -38,6 +39,8 @@ interface Grant {
   blendUsdc?: string;
   /** Our own stand-in investment. */
   treasury?: string;
+  /** Our own stand-in share fund. Its issuer approves each holder. */
+  shares?: string;
   /** Etherfuse's own sandbox token. Too scarce on testnet to offer visitors. */
   tesouro?: string;
   unclaimed?: string;
@@ -92,6 +95,7 @@ export async function buildDemoGrant(
     [asset("EURC"), grant.euro],
     [BLEND_TESTNET_USDC, grant.blendUsdc],
     [asset("TBILL"), grant.treasury],
+    [asset("SHARE"), grant.shares],
     [asset("TESOURO"), grant.tesouro],
   ].flatMap(([id, amount]) => (id && amount ? [{ asset: toSdkAsset(id), amount }] : []));
   const startingBalance = grant.xlm ?? (await xlmFor(network, grant.xlmWorth!, lines.length));
@@ -102,9 +106,18 @@ export async function buildDemoGrant(
     timebounds: { minTime: 0, maxTime: Math.floor(Date.now() / 1000) + 30 },
   }).addOperation(Operation.createAccount({ destination: address, startingBalance, source: from }));
   for (const { asset, amount } of lines) {
-    builder
-      .addOperation(Operation.changeTrust({ asset, source: address }))
-      .addOperation(Operation.payment({ destination: address, asset, amount, source: from }));
+    builder.addOperation(Operation.changeTrust({ asset, source: address }));
+    if (asset.getCode() === "SHARE") {
+      builder.addOperation(
+        Operation.setTrustLineFlags({
+          trustor: address,
+          asset,
+          flags: { authorized: true },
+          source: asset.getIssuer(),
+        }),
+      );
+    }
+    builder.addOperation(Operation.payment({ destination: address, asset, amount, source: from }));
   }
   if (grant.unclaimed) {
     builder.addOperation(

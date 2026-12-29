@@ -136,13 +136,16 @@ describe("the price of paying from another chain", () => {
 });
 
 describe("which requests can be paid from another chain", () => {
-  it("offers it only for Circle's USDC, to a Stellar account, on an open network", () => {
+  it("offers it only for Circle's USDC, to a Stellar account", () => {
     const on = (changes: object) =>
       inboundChain(network, createRequest({ ...fields, reference: "1", ...changes }));
     expect(on({})).toBe(chain);
     expect(on({ asset: "native" })).toBeNull();
     expect(on({ amount: "1.0000001" })).toBeNull();
     expect(on({ to: `eip155:84532:${payer}` })).toBeNull();
-    expect(inboundChain(NETWORKS.mainnet, request)).toBeNull();
+    const { mainnet } = NETWORKS;
+    const real = createRequest({ ...fields, network: "mainnet", asset: mainnet.circleUsdc });
+    expect(inboundChain(mainnet, real)).toBe(mainnet.bridge.chains[0]);
+    expect(inboundChain(mainnet, request)).toBeNull();
   });
 });

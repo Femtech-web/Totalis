@@ -7,7 +7,7 @@ import { OnNetwork } from "@/components/site/on-network";
 import { TextLink } from "@/components/site/text-link";
 import { Facts } from "@/components/ui/disclosure";
 import { payoutProblems, type NairaTerms } from "@/lib/payout";
-import { PILOT_CEILING, type ServiceStatus } from "@/lib/service";
+import { MAINNET_CEILING, type ServiceStatus } from "@/lib/service";
 import { cached } from "@/server/cached";
 import { readNaira } from "@/server/naira";
 import { describeService } from "@/server/service";
@@ -51,20 +51,34 @@ const ONCHAIN_TESTNET: Row[] = [
   },
 ];
 
-const onchainMainnet = ({ pilot }: ServiceStatus): Row[] => [
+const onchainMainnet = ({ closed, pilot, base }: ServiceStatus): Row[] => [
   {
-    title: "Stellar account",
+    title: "Stellar account, paid from Stellar",
     body: pilot
       ? "Circle's USDC, between accounts we have invited. Real money."
       : "Built, and switched off. It opens to a few invited accounts first, in Circle's USDC.",
-    status: pilot ? "pilot" : "closed",
+    status: pilot && !closed ? "pilot" : "closed",
     facts: [
       { label: "Fee to you", value: NO_FEE },
       { label: "Paid by the customer", value: "Any conversion, shown first" },
-      { label: "Largest", value: `${pilot ? Number(pilot.maximum) : PILOT_CEILING} USDC` },
+      { label: "Largest", value: `${pilot ? Number(pilot.maximum) : MAINNET_CEILING} USDC` },
       { label: "Arrives", value: "About 5 seconds, one approval" },
     ],
     ...(pilot ? { action: <TextLink href="/app">Request a payment</TextLink> } : {}),
+  },
+  {
+    title: "Stellar account, paid from Base",
+    body: base.closed
+      ? `Built, and closed. ${base.closed}`
+      : "Circle's USDC, from anyone who has it on Base. Real money, and it cannot be called back once it leaves Base.",
+    status: base.closed ? "closed" : "mainnet",
+    facts: [
+      { label: "Fee to you", value: NO_FEE },
+      { label: "Paid by the customer", value: "Circle's fee of about 0.013%, and gas on Base" },
+      { label: "Largest", value: `${Number(base.maximum ?? MAINNET_CEILING)} USDC` },
+      { label: "Arrives", value: "Usually under a minute, one or two approvals" },
+    ],
+    ...(base.closed ? {} : { action: <TextLink href="/app">Request a payment</TextLink> }),
   },
   {
     title: "Base account",
@@ -107,7 +121,7 @@ const bankTestnet = (terms: TestTerms | null): Row[] => [
 ];
 
 const bankMainnet = (naira: NairaTerms, { pilot }: ServiceStatus): Row[] => {
-  const problems = payoutProblems(naira, pilot ? Number(pilot.maximum) : PILOT_CEILING);
+  const problems = payoutProblems(naira, pilot ? Number(pilot.maximum) : MAINNET_CEILING);
   const open = pilot !== null && problems.length === 0;
   return [
     {

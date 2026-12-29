@@ -12,7 +12,7 @@ import {
   type SponsorLimits,
   type Stroops,
 } from "@totalis/core";
-import { PILOT_CEILING } from "@/lib/service";
+import { MAINNET_CEILING } from "@/lib/service";
 
 export const testnet = NETWORKS.testnet;
 
@@ -56,7 +56,12 @@ const MAINNET_LIMITS: SponsorLimits = {
   lockedReserve: XLM(45),
   floor: XLM(5),
 };
-const CEILING = BigInt(PILOT_CEILING) * ONE;
+const CEILING = BigInt(MAINNET_CEILING) * ONE;
+
+function mainnetMaximum(): Stroops {
+  const cap = parseAmount(process.env.TOTALIS_PILOT_MAX ?? String(MAINNET_CEILING));
+  return cap < CEILING ? cap : CEILING;
+}
 
 /**
  * Mainnet needs three separate things to be set, and its own key. Any one missing keeps it off,
@@ -76,13 +81,31 @@ export function serviceFor(name: NetworkName): Service {
   if (process.env.TOTALIS_MAINNET_PILOT !== "on" || listed.size === 0) {
     throw new TotalisError("sponsorship_denied", "Mainnet payments are switched off.");
   }
-  const cap = parseAmount(process.env.TOTALIS_PILOT_MAX ?? "5");
+  return {
+    ...deliveryService("mainnet"),
+    pilot: { accounts: listed, maximum: mainnetMaximum() },
+  };
+}
+
+/**
+ * Finishes payments that have already left Base. It needs the key and no switch, because switching
+ * payments off must never strand money that is on its way.
+ */
+export function deliveryService(name: NetworkName): Omit<Service, "pilot"> {
+  if (name === "testnet") return serviceFor(name);
   return {
     network: NETWORKS.mainnet,
     sponsor: key("TOTALIS_MAINNET_SPONSOR_SECRET"),
     limits: MAINNET_LIMITS,
-    pilot: { accounts: listed, maximum: cap < CEILING ? cap : CEILING },
   };
+}
+
+/** The most a new mainnet payment from Base may be. Throws while the operator keeps it off. */
+export function baseMaximum(): Stroops {
+  if (process.env.TOTALIS_MAINNET_BASE !== "on") {
+    throw new TotalisError("sponsorship_denied", "Paying from Base is switched off on mainnet.");
+  }
+  return mainnetMaximum();
 }
 
 /** Both sides have to be in the pilot, the amount under the cap, the merchant paid in USDC. */

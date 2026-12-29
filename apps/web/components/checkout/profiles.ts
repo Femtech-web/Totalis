@@ -33,6 +33,12 @@ export const PROFILES: readonly Profile[] = [
     holdings: "4 USDC and 20 stand-in Treasury tokens",
     outcome: "Nothing is sold until you allow it. Then only what the payment needs.",
   },
+  {
+    id: "shares",
+    title: "Shares in a fund",
+    holdings: "4 USDC and 3 stand-in fund shares",
+    outcome: "Sells about half of one share, if you allow it. Its issuer approves each holder.",
+  },
 ];
 
 /** Blend's testnet pool lends its own test dollar, so that wallet only fits requests for it. */

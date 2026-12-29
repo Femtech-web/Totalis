@@ -60,7 +60,7 @@ export async function checkReceiver(receiver: Receiver): Promise<ReceiverCheck> 
       findReceiverProblem(network, account, asset, amount),
       network.access === "pilot" ? loadService(network.name, account) : null,
     ]);
-    if (service?.invited === false) {
+    if (service?.invited === false && service.base.closed) {
       return { state: "problem", message: "This account is not in the mainnet pilot." };
     }
     if (problem === "no_trustline") return { state: "needs-asset" };

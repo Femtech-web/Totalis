@@ -33,7 +33,9 @@ The mainnet results are quotes, not payments. On testnet we have run one payment
 
 ### Tokenized shares
 
-WisdomTree's three funds hold company shares and are genuine. WisdomTree approves every holder, and there were no offers to buy them on Stellar's market when we looked, so they cannot pay for anything here today. If buyers appear, the same checks apply to them as to any other investment.
+WisdomTree's three funds hold company shares and are genuine. WisdomTree approves every holder, and there were no offers to buy them on Stellar's market when we looked, so they cannot pay for anything on mainnet today. If buyers appear, checkout can use them without a change, and still asks the customer first.
+
+On testnet you can try it now. The "Shares in a fund" practice wallet holds SHARE, a stand-in we issue at an invented price. Its issuer approves each holder, like the real ones. [A payment that sold half a share](https://stellar.expert/explorer/testnet/tx/b8df01f789fa2e2f63cfb34f3c665d3da5d1727e81ce11be07f09e805a22f60d).
 
 > We do not list tokens of single companies. Every one we found on Stellar using codes such as TSLA, AAPL or NVDA came from an issuer we could not verify.
 
@@ -44,7 +46,7 @@ WisdomTree's three funds hold company shares and are genuine. WisdomTree approve
 | Stellar testnet | Open                                                   | Test money. Balances, credit and Base settlement                    |
 | Stellar mainnet | [Invited pilot](/docs/configuration#the-mainnet-pilot) | Live prices and balances for everyone. Payments for listed accounts |
 | Base Sepolia    | Open                                                   | Where you receive test USDC                                         |
-| Base            | Closed                                                 |                                                                     |
+| Base            | [Own switch](/docs/configuration#paying-from-base)     | Paying a mainnet request with USDC, up to 8 USDC                    |
 
 Testnet assets are worthless copies. The checkout always shows which network it is on.
 

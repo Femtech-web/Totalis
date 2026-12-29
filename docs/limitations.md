@@ -1,9 +1,10 @@
 # What Totalis does not do
 
-**Mainnet payments are an invited pilot.** Anyone can use mainnet for live prices and wallet checks. Paying
-is limited to listed accounts, 5 USDC and balances only. We rehearsed it with the real server code on
-testnet money. No real payment has gone through it yet. The settlement contract is not part of it and has
-not been audited.
+**Mainnet payments are small and mostly closed.** Anyone can use mainnet for live prices and wallet checks.
+Two routes can take real money, each with its own switch and at most 8 USDC a payment: from Stellar
+balances, between invited accounts only, and from USDC on Base. We rehearsed both with the real server code
+on test money. No real payment has gone through either yet. The settlement contract is not part of them and
+has not been audited.
 
 **Failed payments cost a fee.** No assets move, but Stellar still charges for a failed transaction. The
 sponsor pays it.
@@ -39,9 +40,12 @@ asks the market each minute.
 - We have not run a payment backed by a tokenized investment as **collateral**. The testnet pool does
   not accept any, and the mainnet pools that do were not lending on 29 December 2026.
 - GILTS, EUROB and KTB had too few buyers. BENJI can only be redeemed through its issuer.
-- Nobody can pay with tokenized shares here today. Three genuine funds exist on Stellar mainnet, issued by
+- Nobody can pay with real tokenized shares today. Three genuine funds exist on Stellar mainnet, issued by
   WisdomTree: SPXU, TECH and EQTY. WisdomTree approves each holder, and on 29 December 2026 nobody was
-  offering to buy any of them on Stellar's market. We list them as redeemed through the issuer.
+  offering to buy any of them on Stellar's market. We list them as redeemed through the issuer. If a buyer
+  appears, the checkout can use them without a change, and still asks first.
+- The practice wallet with shares uses SHARE, a stand-in we issue at an invented price. Its issuer approves
+  each holder, as WisdomTree does. After we withdrew that approval, the wallet could no longer pay with it.
 - Every single-company token we found, such as TSLA, NVDA or AAPL, had an issuer we could not verify. We do
   not list those.
 
@@ -74,15 +78,22 @@ $0.11. The checkout says so in the loan details.
   waits until the same link is opened again. After about a day Circle has to sign again, which we do not
   automate.
 - The customer needs a little ETH on Base for gas.
+- On mainnet this carries real risk. The USDC cannot be called back once it leaves Base, and the merchant is
+  paid only after Circle signs and our server delivers. Our contract is not involved. The page checks the
+  merchant's account and our limits again right before the customer approves.
+- The 8 USDC limit is enforced by our page, because the customer's own wallet makes the payment on Base. If
+  someone goes around it, we still deliver the money rather than leave it stuck.
+- Our server can spend 2 XLM a day on mainnet fees, and a delivery costs about 0.025. New payments from Base
+  stop at half of that, so the rest is kept for money already on its way.
 
 ## Local currency
 
 - The working cash out uses the Stellar Development Foundation's test provider. It reports a completed
   payout and pays no bank.
 - The same steps are built for LINK, which pays Nigerian banks, and it accepts our sign-in. They are
-  closed. On 29 December 2026 its smallest payout was 10,000 naira, about 7.11 USDC, which is above the
-  pilot's 5 USDC limit. Converting to its token would also have lost 5.9%, and we refuse more than 3%. The
-  cash-out page checks both live and opens only when both fit.
+  closed. Its smallest payout is 10,000 naira. On 29 December 2026 that cost about 7.1 USDC, which fits our 8
+  USDC limit, but the thin market would have lost 5% to 6% of it, and we refuse more than 3%. The cash-out
+  page checks both live and opens to pilot accounts only when both fit.
 - We have not run a payout with LINK. It would also need LINK's identity check and real money.
 - A provider's status is its own word. The ledger proves the provider was sent USDC, not that a bank
   was paid.

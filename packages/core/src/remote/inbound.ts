@@ -79,10 +79,12 @@ const BURNED = `0x${selector(
   "DepositForBurn(address,uint256,address,bytes32,uint32,bytes32,bytes32,uint256,uint32,bytes)",
 )}`;
 
-/** The chain a customer could pay this from instead of Stellar, or null. */
+/**
+ * The chain a customer could pay this from instead of Stellar, or null. Says only that it would
+ * work. Whether it is open right now is for the service to decide.
+ */
 export function inboundChain(network: NetworkConfig, request: PaymentRequest): RemoteChain | null {
   const payable =
-    network.access === "open" &&
     !isRemote(request.to) &&
     request.asset === network.circleUsdc &&
     parseAmount(request.amount) % REMOTE_UNIT === 0n;

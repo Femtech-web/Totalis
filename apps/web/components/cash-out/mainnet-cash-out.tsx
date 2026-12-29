@@ -2,7 +2,7 @@
 
 import { UseNetwork, useService } from "@/components/site/network";
 import { Notice } from "@/components/ui/notice";
-import { PILOT_CEILING } from "@/lib/service";
+import { MAINNET_CEILING } from "@/lib/service";
 import { payoutProblems, type NairaTerms } from "@/lib/payout";
 import { CashOutFlow } from "./cash-out-flow";
 
@@ -10,13 +10,13 @@ import { CashOutFlow } from "./cash-out-flow";
 export function MainnetCashOut({ terms }: { terms: NairaTerms }) {
   const service = useService();
   const pilot = service?.closed === null ? service.pilot : null;
-  const problems = payoutProblems(terms, pilot ? Number(pilot.maximum) : PILOT_CEILING);
+  const problems = payoutProblems(terms, pilot ? Number(pilot.maximum) : MAINNET_CEILING);
   if (pilot && problems.length === 0) return <CashOutFlow network="mainnet" />;
   return (
     <div className="space-y-5 border border-line bg-surface p-5 sm:p-8">
       <Notice title="Real payouts are not open">
         <ul className="space-y-1.5">
-          {!pilot && service && <li>Mainnet payments are closed, and a payout is part of them.</li>}
+          {!pilot && service && <li>The mainnet pilot is closed, and a payout is part of it.</li>}
           {problems.map((problem) => (
             <li key={problem}>{problem}</li>
           ))}

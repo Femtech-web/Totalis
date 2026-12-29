@@ -10,7 +10,7 @@ export interface ConnectedWallet {
   disconnect(): Promise<void>;
 }
 
-export type PracticeProfile = "split" | "credit" | "unclaimed" | "investment" | "shop";
+export type PracticeProfile = "split" | "credit" | "unclaimed" | "investment" | "shares" | "shop";
 
 export async function connectWallet(network: NetworkConfig): Promise<ConnectedWallet> {
   const [{ StellarWalletsKit }, { Networks }, ...modules] = await Promise.all([

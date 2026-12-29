@@ -66,7 +66,7 @@ Payments already sent still settle. The key is read from `.secrets`. On another 
 
 ## The mainnet pilot
 
-This uses real money. It is for accounts you control or have invited, up to 5 USDC a payment.
+This uses real money. It is for accounts you control or have invited, up to 8 USDC a payment.
 
 **1. Prepare three separate accounts.**
 
@@ -81,12 +81,12 @@ server stops when 5 XLM are left.
 
 **2. Add these to the checkout project** as sensitive variables, for Production only:
 
-| Variable                         | Value                                                     |
-| -------------------------------- | --------------------------------------------------------- |
-| `TOTALIS_MAINNET_SPONSOR_SECRET` | The sponsor's key. The command below copies it, unseen    |
-| `TOTALIS_PILOT_ACCOUNTS`         | The payer's and the merchant's addresses, comma separated |
-| `TOTALIS_PILOT_MAX`              | Optional. At most 5, which is also the default            |
-| `TOTALIS_MAINNET_PILOT`          | `on`. Add this last                                       |
+| Variable                         | Value                                                               |
+| -------------------------------- | ------------------------------------------------------------------- |
+| `TOTALIS_MAINNET_SPONSOR_SECRET` | The sponsor's key. The command below copies it, unseen              |
+| `TOTALIS_PILOT_ACCOUNTS`         | The payer's and the merchant's addresses, comma separated           |
+| `TOTALIS_PILOT_MAX`              | Optional. At most 8, which is also the default. Applies to Base too |
+| `TOTALIS_MAINNET_PILOT`          | `on`. Add this last                                                 |
 
 ```bash
 # macOS. Copies the key without showing it. Paste it into Vercel, then copy something else.
@@ -96,7 +96,7 @@ node -p "JSON.parse(fs.readFileSync('.secrets/mainnet-sponsor.json')).sponsor" |
 **3. Redeploy, then check.** This reads and calculates. It sends nothing:
 
 ```bash
-pnpm mainnet:check <payer address> <merchant address>
+pnpm mainnet:check <payer address> <merchant address>      # for 1 USDC. Add an amount to test another
 ```
 
 Every line should say OK. It confirms the accounts, the trustline, the funds, the network fee and that
@@ -109,6 +109,19 @@ address. Open the link, connect the payer's wallet and read the amounts before y
 
 **To stop:** `pnpm ops:pause mainnet "Paused."`, then remove `TOTALIS_MAINNET_PILOT` and redeploy.
 
-Only balance payments in Circle's USDC on Stellar are accepted. Credit, and payments to or from Base, stay
-closed. So does the naira cash out, until the provider's minimum fits the pilot limit and the exchange
-loses less than 3%.
+Only balance payments in Circle's USDC on Stellar are accepted. Credit and payments to Base stay closed. So
+does the naira cash out, until the exchange loses less than 3%.
+
+## Paying from Base on mainnet
+
+This also uses real money, and it is **open to anyone** who has a payment link, up to 8 USDC. It has a switch
+of its own and needs no list of accounts. The USDC cannot be called back once it leaves Base.
+
+1. The sponsor account above must exist and hold XLM. It pays about 0.025 XLM to deliver each payment.
+2. Add `TOTALIS_MAINNET_BASE` with the value `on` to the checkout project, and redeploy.
+3. Pay yourself first. Request 1 USDC to a Stellar account you control that accepts USDC, and pay it with
+   MetaMask from Base. You need about 1.01 USDC and a little ETH there.
+4. Wait until the page says Paid, and see the USDC in your Stellar account, before you share a link.
+
+To stop new payments, remove the variable and redeploy, or run `pnpm ops:pause mainnet "Paused."`. Keep
+`TOTALIS_MAINNET_SPONSOR_SECRET` in place: payments already on their way need it to finish.

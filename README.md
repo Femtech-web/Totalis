@@ -10,7 +10,7 @@ what they asked for, in their own account.
 There is no new wallet, no deposit and nobody holding the money in between.
 
 [**Make a payment, no wallet needed**](https://totalis-checkout.vercel.app) ·
-[Buy from a separate shop](https://totalis-storefront.vercel.app) ·
+[Buy a print from Halden, our example shop](https://totalis-storefront.vercel.app) ·
 [Documentation](https://totalis-checkout.vercel.app/docs) ·
 [npm](https://www.npmjs.com/package/@usetotalis/checkout) ·
 [Evidence](docs/evidence/README.md)
@@ -40,13 +40,13 @@ Totalis turns that detour into one approval on the payment page.
 
 A merchant receives the exact asset they asked for, even when the customer:
 
-| The customer…                             | What Totalis does                                                | A recorded payment                                                                                                                                                                                                                                                      |
-| ----------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| holds a **different currency**            | Converts just enough on the way to the merchant                  | [Holds USDC and no euros. The shop gets 5 EURC](https://stellar.expert/explorer/testnet/tx/4c41214260a435d5eb4b45855f95d9f9df6c81138b5ad39c19828a019f2d6094)                                                                                                            |
-| holds **several assets**, none enough     | Combines them in one transaction                                 | [USDC, XLM and EURC become 10 USDC](https://stellar.expert/explorer/testnet/tx/82a1152e0aea75b529d31c619507c0547472f6f2a42f0fb53cbe2cc07514bf5a)                                                                                                                        |
-| holds an **eligible investment**          | Sells only the part that is needed, and only after they agree    | [Part of a tokenized treasury pays the last 2 USDC](https://stellar.expert/explorer/testnet/tx/f3f5af0a120fdb3d6f6d72dea909ef407735e00c27b9ac39cff8ffa2f847f8ba)                                                                                                        |
-| wants to **keep an asset** and use credit | Borrows the missing part against it, once they accept every term | [4 USDC of their own and 6 borrowed](https://stellar.expert/explorer/testnet/tx/232f80c0e0339a309a5f1a07348097389cd6cec07e13dc5805548b4d2756ecee)                                                                                                                       |
-| holds **funds on another blockchain**     | Brings USDC from Base straight to the merchant's Stellar account | [Sent on Base](https://sepolia.basescan.org/tx/0x511d48b5ea61af243c7264273426d26b23892862f25be68f97f15417f1711c9a), [received on Stellar](https://stellar.expert/explorer/testnet/tx/c1d8d116237d2072dc16abff45c0aa2094f14658942b2c27e996ffb001f7be48) 13 seconds later |
+| The customer…                             | What Totalis does                                                | A recorded payment                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| holds a **different currency**            | Converts just enough on the way to the merchant                  | [Holds USDC and no euros. The shop gets 5 EURC](https://stellar.expert/explorer/testnet/tx/4c41214260a435d5eb4b45855f95d9f9df6c81138b5ad39c19828a019f2d6094)                                                                                                                                                            |
+| holds **several assets**, none enough     | Combines them in one transaction                                 | [USDC, XLM and EURC become 10 USDC](https://stellar.expert/explorer/testnet/tx/82a1152e0aea75b529d31c619507c0547472f6f2a42f0fb53cbe2cc07514bf5a)                                                                                                                                                                        |
+| holds an **eligible investment**          | Sells only the part that is needed, and only after they agree    | [Part of a tokenized treasury pays the last 2 USDC](https://stellar.expert/explorer/testnet/tx/f3f5af0a120fdb3d6f6d72dea909ef407735e00c27b9ac39cff8ffa2f847f8ba). [Half a share of a practice fund pays 6](https://stellar.expert/explorer/testnet/tx/b8df01f789fa2e2f63cfb34f3c665d3da5d1727e81ce11be07f09e805a22f60d) |
+| wants to **keep an asset** and use credit | Borrows the missing part against it, once they accept every term | [4 USDC of their own and 6 borrowed](https://stellar.expert/explorer/testnet/tx/232f80c0e0339a309a5f1a07348097389cd6cec07e13dc5805548b4d2756ecee)                                                                                                                                                                       |
+| holds **funds on another blockchain**     | Brings USDC from Base straight to the merchant's Stellar account | [Sent on Base](https://sepolia.basescan.org/tx/0x511d48b5ea61af243c7264273426d26b23892862f25be68f97f15417f1711c9a), [received on Stellar](https://stellar.expert/explorer/testnet/tx/c1d8d116237d2072dc16abff45c0aa2094f14658942b2c27e996ffb001f7be48) 13 seconds later                                                 |
 
 It is one product because everything around those five is shared. They all start from the same payment
 link, go through the same checkout and end in the same receipt. The merchant adds one package and never
@@ -67,6 +67,7 @@ the bill:
 | 4 USDC, 120 XLM the owner would rather keep  | A choice: convert some XLM, or borrow 6 USDC against it     |
 | 4 USDC, plus 8 USDC sent but not yet claimed | The 8 USDC claimed and spent, with one approval             |
 | 4 USDC and 20 stand-in Treasury tokens       | Part of them sold, only after you agree                     |
+| 4 USDC and 3 shares of a stand-in fund       | About half of one share sold, only after you agree          |
 | The first wallet, and a shop that is on Base | Payment from Stellar, and USDC arriving at the shop on Base |
 
 Then use the app with your own wallet or without one:
@@ -85,7 +86,37 @@ on Base.
 
 ![A merchant asks for 10 USDC. The checkout reads the wallet and live markets and plans the mix. The customer signs once. One Stellar transaction pays the merchant exactly 10 USDC, or nothing moves.](docs/media/how-it-works.png)
 
-## Add it to a shop
+## See it in a shop: Halden Print Room
+
+A checkout is only useful inside somebody else's shop, so we built one.
+[**Halden Print Room**](https://totalis-storefront.vercel.app) sells three art prints. It has its own design,
+its own server and its own Stellar account. All it has from us is the `@usetotalis/checkout` package.
+
+![Three real screens. A customer presses Buy on a 10 USDC print. The Totalis checkout covers it with 4 USDC, some XLM and some EURC. The shop checks the ledger and says the print is in the queue.](docs/media/halden.png)
+
+This is a [real testnet purchase](https://stellar.expert/explorer/testnet/tx/c40da2a9378b71a03f924fba8536ee98529c92639c26590bdfe0d2f661b9e843).
+You can make the same one in a minute. Open the shop, press **Buy this print**, and pick a practice wallet.
+
+Here is what the shop does at each step:
+
+| Step                       | What the shop does                                                                                                   | Its code                                                                |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| The customer presses Buy   | Its server looks up the price in its own catalogue, so the browser cannot change it, and calls `createPayment`       | [orders/route.ts](examples/storefront/app/api/orders/route.ts)          |
+| The checkout opens         | `openCheckout` shows Totalis in its own window. The customer sees whose bill it is, picks a wallet and approves once | [shop.tsx](examples/storefront/components/shop.tsx)                     |
+| The customer comes back    | Its server calls `verifyPayment`, which reads the ledger. The right amount must have arrived for this order          | [confirm/route.ts](examples/storefront/app/api/orders/confirm/route.ts) |
+| The order is ready to ship | `fulfilOnce` starts the print one time only, even if the page asks again                                             | [confirm/route.ts](examples/storefront/app/api/orders/confirm/route.ts) |
+
+Nothing in the shop's code mentions XLM, euros, investments, credit or Base. It asks for USDC, and every
+kind of customer in this README can pay it.
+
+We also tried to cheat it. We sent the payment for one print twice, and the checkout refused the second. We
+used a cheaper order to claim a dearer print, and the shop refused that.
+[Both are recorded](docs/evidence/README.md).
+
+Halden is a sample. It uses test money, ships nothing, and remembers its orders only until its server
+restarts. A real shop would keep them in its own database.
+
+## Add it to your own shop
 
 ```bash
 npm install @usetotalis/checkout
@@ -118,12 +149,12 @@ if (result.status === "paid") {
 
 There is no API key and no account to open with us. The request is inside the link, and `verifyPayment`
 reads the public ledger directly, so a merchant does not have to trust our word.
-[Start here](https://totalis-checkout.vercel.app/docs/quickstart), or read
-[a complete example shop](examples/storefront) with its own server.
+[Start here](https://totalis-checkout.vercel.app/docs/quickstart), or copy from
+[Halden's source](examples/storefront).
 
 ## How we tried to break it
 
-We tested each promise on the public testnet, including payments that were meant to fail. Sixteen runs are
+We tested each promise on the public testnet, including payments that were meant to fail. Seventeen runs are
 [recorded with their transactions](docs/evidence/README.md), and `pnpm evidence:verify` checks them against
 the public ledgers without using Totalis's own code.
 
@@ -156,15 +187,16 @@ Two things we did not expect, and report because they matter:
 
 ## What is open, and where
 
-| Capability                                        | Where it stands                                                                                                                                    |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Paying from balances, investments, credit or Base | **Open on testnet.** Anyone can try it with test money                                                                                             |
-| Live mainnet prices, wallet checks and assets     | **Open, read only**                                                                                                                                |
-| Mainnet payments                                  | **Invited pilot only.** At most 5 USDC, listed accounts, one stop switch. Rehearsed on testnet. No real payment has gone through it yet            |
-| Cash out to a bank                                | **Provider sandbox.** The provider reports a completed payout and pays no bank                                                                     |
-| Cash out in naira                                 | **Closed.** The provider's minimum is above our pilot limit, and the exchange would lose more than the 3% we allow                                 |
-| Credit on mainnet                                 | **Closed.** The Blend pools we read had borrowing paused or frozen                                                                                 |
-| Paying with tokenized shares                      | **Closed.** The genuine funds we found had no buyers on Stellar's market. The single-company tokens we found came from issuers we could not verify |
+| Capability                                        | Where it stands                                                                                                                                                                                                          |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Paying from balances, investments, credit or Base | **Open on testnet.** Anyone can try it with test money                                                                                                                                                                   |
+| Live mainnet prices, wallet checks and assets     | **Open, read only**                                                                                                                                                                                                      |
+| Mainnet payments from Stellar                     | **Invited pilot only.** At most 8 USDC, listed accounts, one stop switch. Rehearsed with test money. No real payment has gone through it yet                                                                             |
+| Mainnet payments from Base                        | **Built, with its own switch.** At most 8 USDC. The payment passes a dry run against Circle's live contracts. No real one has been made yet                                                                              |
+| Cash out to a bank                                | **Provider sandbox.** The provider reports a completed payout and pays no bank                                                                                                                                           |
+| Cash out in naira                                 | **Closed.** The provider's minimum fits our limit, but the exchange would lose 5% to 6%, and we allow 3%                                                                                                                 |
+| Credit on mainnet                                 | **Closed.** The Blend pools we read had borrowing paused or frozen                                                                                                                                                       |
+| Paying with tokenized shares                      | **Open on testnet** with a stand-in fund whose issuer approves every holder, as real ones do. **Waiting on mainnet:** WisdomTree's genuine funds have no buyers on Stellar's market. They start working when one appears |
 
 The settlement contract has not been audited. [Everything Totalis does not do](docs/limitations.md).
 
@@ -187,13 +219,13 @@ Who can use it:
 
 What comes next, and what each step is waiting for:
 
-| Next                        | What it needs                                                                     |
-| --------------------------- | --------------------------------------------------------------------------------- |
-| Open mainnet to more people | A successful pilot, then an audit of the contract                                 |
-| Credit with real assets     | A mainnet lending pool that accepts new loans. The code reads their status live   |
-| More tokenized investments  | Buyers on the open market, or a redemption route agreed with the issuer           |
-| Bank payouts                | A provider whose minimum and price fit, and its identity check for each merchant  |
-| More chains                 | Circle's protocol reaches others. Each one needs its own tests before we offer it |
+| Next                        | What it needs                                                                                      |
+| --------------------------- | -------------------------------------------------------------------------------------------------- |
+| Open mainnet to more people | A successful pilot, then an audit of the contract for credit and payments to Base                  |
+| Credit with real assets     | A mainnet lending pool that accepts new loans. The code reads their status live                    |
+| Tokenized shares on mainnet | Buyers on the open market, or a redemption route agreed with the issuer. The code is ready         |
+| Bank payouts                | A better exchange price, or a provider paid directly in USDC. Its identity check for each merchant |
+| More chains                 | Circle's protocol reaches others. Each one needs its own tests before we offer it                  |
 
 ## System design
 

@@ -7,13 +7,20 @@
  * assets. The routes, the invitation list, the cap, the budget and the pause are the ones that
  * will guard real money.
  */
+import { readFileSync } from "node:fs";
 import { Keypair, Operation, type Transaction } from "@stellar/stellar-sdk";
 import {
+  approvalCall,
   buildPayment,
   createRequest,
   encodeRequest,
+  inboundCall,
+  inboundChain,
+  inboundIncluded,
+  loadInboundFunds,
   NETWORKS,
   PAUSE_ENTRY,
+  quoteInbound,
   quotePayment,
   remoteAccount,
   submitClassic,
@@ -21,6 +28,9 @@ import {
   type NewPaymentRequest,
   type PaymentRequest,
 } from "@totalis/core";
+import { createWalletClient, http } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { baseSepolia } from "viem/chains";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ensureFunded, loadKeys, send } from "../../../scripts/testnet/accounts";
 import { POST as deliver } from "../app/api/deliver/route";
@@ -40,7 +50,12 @@ Object.assign(NETWORKS.mainnet, {
 const mainnet = NETWORKS.mainnet;
 
 const keys = loadKeys();
-const [sponsor, payer, stranger] = [Keypair.random(), Keypair.random(), Keypair.random()];
+const [sponsor, payer, other, stranger] = Array.from({ length: 4 }, () => Keypair.random()) as [
+  Keypair,
+  Keypair,
+  Keypair,
+  Keypair,
+];
 const merchant = keys.merchant.publicKey();
 
 async function stock(owner: Keypair): Promise<void> {
@@ -54,7 +69,7 @@ const ask = (change: Partial<NewPaymentRequest> = {}): PaymentRequest =>
     network: "mainnet",
     to: merchant,
     asset: mainnet.circleUsdc,
-    amount: "5",
+    amount: "8",
     title: "Pilot rehearsal",
     expiresInSeconds: 900,
     ...change,
@@ -75,8 +90,9 @@ async function sign(request: PaymentRequest, from: Keypair): Promise<Transaction
 interface Answer {
   http: number;
   status?: string;
+  stage?: string;
   error?: { code: string; message: string };
-  receipt?: { received: string; payer: string };
+  receipt?: { received: string; payer: string; method: string };
 }
 const read = async (response: Response): Promise<Answer> => ({
   http: response.status,
@@ -94,10 +110,11 @@ async function pay(request: PaymentRequest, from = payer): Promise<Answer> {
 
 beforeAll(async () => {
   vi.stubEnv("TOTALIS_MAINNET_PILOT", "on");
-  vi.stubEnv("TOTALIS_PILOT_ACCOUNTS", `${payer.publicKey()},${merchant}`);
+  vi.stubEnv("TOTALIS_PILOT_ACCOUNTS", [payer.publicKey(), other.publicKey(), merchant].join());
   vi.stubEnv("TOTALIS_MAINNET_SPONSOR_SECRET", sponsor.secret());
   await ensureFunded(sponsor.publicKey());
   await stock(payer);
+  await stock(other);
   await stock(stranger);
 });
 
@@ -111,22 +128,23 @@ describe("the mainnet pilot, with test money", () => {
     expect(await invited(stranger.publicKey())).toMatchObject({ closed: null, invited: false });
   });
 
-  it("settles an invited payment of 5 USDC exactly, once, from several balances", async () => {
+  it("settles an invited payment of 8 USDC exactly, once, from several balances", async () => {
     const request = ask();
     const first = await pay(request);
-    expect(first).toMatchObject({ http: 200, status: "paid", receipt: { received: "5.0000000" } });
+    expect(first).toMatchObject({ http: 200, status: "paid", receipt: { received: "8.0000000" } });
     expect(first.receipt!.payer).toBe(payer.publicKey());
 
     const token = encodeURIComponent(encodeRequest(request));
     const seen = await status(new Request(`http://pilot.test/?request=${token}`));
     expect(await seen.json()).toMatchObject({ status: "paid", duplicates: [] });
 
-    expect(await pay(request)).toMatchObject({ http: 409, error: { code: "already_paid" } });
+    const second = await pay(request, other);
+    expect(second).toMatchObject({ http: 409, error: { code: "already_paid" } });
   });
 
-  it("refuses more than 5 USDC, strangers on either side, and other chains", async () => {
+  it("refuses more than 8 USDC, strangers on either side, and merchants elsewhere", async () => {
     const refused = { http: 403, error: { code: "sponsorship_denied" } };
-    expect(await pay(ask({ amount: "5.0000001" }))).toMatchObject(refused);
+    expect(await pay(ask({ amount: "8.0000001" }), other)).toMatchObject(refused);
     expect(await pay(ask({ amount: "1" }), stranger)).toMatchObject(refused);
     const elsewhere = ask({ amount: "1", to: keys.faucet.publicKey() });
     expect(await pay(elsewhere)).toMatchObject(refused);
@@ -138,12 +156,6 @@ describe("the mainnet pilot, with test money", () => {
     const transaction = (await sign(ask({ amount: "1" }), payer)).toXDR();
     const across = await read(await submit(post({ request: encodeRequest(onBase), transaction })));
     expect(across.http).toBe(403);
-    const inbound = await read(
-      await deliver(
-        post({ request: encodeRequest(ask({ amount: "1" })), hash: `0x${"ab".repeat(32)}` }),
-      ),
-    );
-    expect(inbound).toMatchObject({ http: 400, error: { code: "invalid_request" } });
   });
 
   it("stops at once when the operator pauses, and starts again", async () => {
@@ -156,5 +168,48 @@ describe("the mainnet pilot, with test money", () => {
     });
     await note(null);
     expect(await pay(ask({ amount: "1" }))).toMatchObject({ http: 200, status: "paid" });
+  });
+});
+
+describe("paying from Base, with the pilot switched off", () => {
+  it("takes the money, and still delivers it after Base is switched off too", async () => {
+    vi.stubEnv("TOTALIS_MAINNET_PILOT", undefined);
+    vi.stubEnv("TOTALIS_MAINNET_BASE", "on");
+    const about = async () =>
+      (await service(new Request("http://pilot.test/?network=mainnet"))).json();
+    expect(await about()).toMatchObject({
+      closed: "Mainnet payments are switched off.",
+      base: { closed: null, maximum: "8.0000000" },
+    });
+
+    const request = ask({ amount: "1" });
+    const fromStellar = await pay(request, other);
+    expect(fromStellar).toMatchObject({ http: 403, error: { code: "sponsorship_denied" } });
+
+    const chain = inboundChain(mainnet, request)!;
+    const secret = new URL("../../../.secrets/evm-merchant.json", import.meta.url);
+    const { key } = JSON.parse(readFileSync(secret, "utf8")) as { key: string };
+    const account = privateKeyToAccount(`0x${key.padStart(64, "0")}`);
+    const wallet = createWalletClient({
+      account,
+      chain: baseSepolia,
+      transport: http(chain.rpcUrls[0]),
+    });
+    const included = (hash: string) =>
+      vi.waitUntil(() => inboundIncluded(chain, hash), { timeout: 30_000, interval: 1_500 });
+    const [quote, funds] = await Promise.all([
+      quoteInbound(mainnet, request, chain),
+      loadInboundFunds(chain, account.address),
+    ]);
+    if (funds.allowance < quote.burned) {
+      await included(await wallet.sendTransaction(approvalCall(chain, quote)));
+    }
+    const hash = await wallet.sendTransaction(inboundCall(mainnet, request, chain, quote));
+
+    vi.stubEnv("TOTALIS_MAINNET_BASE", undefined);
+    expect(await about()).toMatchObject({ base: { maximum: null } });
+    const delivered = await read(await deliver(post({ request: encodeRequest(request), hash })));
+    expect(delivered).toMatchObject({ http: 200, stage: "settled", receipt: { method: "bridge" } });
+    expect(Number(delivered.receipt!.received)).toBeGreaterThanOrEqual(1);
   });
 });

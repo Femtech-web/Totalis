@@ -4,6 +4,8 @@ import { network, send } from "./accounts";
 
 const mainnet = NETWORKS.mainnet;
 const SPREAD = 0.001;
+/** Genuine share funds have no market price on Stellar to copy, so this one is made up. */
+const SHARE_USD = 12.5;
 
 interface Book {
   bids: { price: string }[];
@@ -29,17 +31,19 @@ export interface TestAssets {
   euro: string;
   /** Our stand-in investment. Nobody sells Etherfuse's sandbox tokens in useful amounts. */
   treasury: string;
+  /** Our stand-in share fund. */
+  share: string;
   /** Blend's own test dollar. It has no other market, and credit payments are made in it. */
   blendUsdc: string;
 }
 
 /**
- * Makes markets only where testnet has none: our two stand-ins, and Blend's test dollar. All are
- * quoted at today's mainnet prices. Circle's USDC trades against XLM in a deep public pool that
+ * Makes markets only where testnet has none: our three stand-ins, and Blend's test dollar. All but
+ * the share fund are quoted at today's mainnet prices. Circle's USDC trades against XLM in a deep public pool that
  * belongs to nobody here, so its testnet price is whatever that pool says.
  */
 export async function refreshMarket(maker: Keypair, assets: TestAssets): Promise<void> {
-  const { usdc, euro, treasury, blendUsdc } = assets;
+  const { usdc, euro, treasury, share, blendUsdc } = assets;
   const ustry = mainnet.assets.find(({ code }) => code === "USTRY")!.id;
   const [xlmUsd, eurUsd, billUsd] = await Promise.all([
     mainnetMid(NATIVE, mainnet.circleUsdc),
@@ -49,6 +53,7 @@ export async function refreshMarket(maker: Keypair, assets: TestAssets): Promise
   const pairs = [
     { base: euro, counter: usdc, mid: eurUsd, baseSize: 900, counterSize: 900 },
     { base: treasury, counter: usdc, mid: billUsd, baseSize: 900, counterSize: 600 },
+    { base: share, counter: usdc, mid: SHARE_USD, baseSize: 90, counterSize: 600 },
     { base: euro, counter: blendUsdc, mid: eurUsd, baseSize: 900, counterSize: 600 },
     { base: NATIVE, counter: blendUsdc, mid: xlmUsd, baseSize: 9_000, counterSize: 900 },
   ];

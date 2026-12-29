@@ -11,14 +11,20 @@ import { balanceOf, ensureChannels, ensureFunded, loadKeys, network } from "./ac
 import { refreshMarket } from "./market";
 
 /** What one practice wallet takes from the faucet, rounded up. */
-const PER_WALLET = { XLM: 130, USDC: 12, EURC: 3, TBILL: 20 };
+const PER_WALLET = { XLM: 130, USDC: 12, EURC: 3, TBILL: 20, SHARE: 3 };
 
 const keys = loadKeys();
 const usdc = network.circleUsdc;
-const [euro, treasury] = ["EURC", "TBILL"].map(
+const [euro, treasury, share] = ["EURC", "TBILL", "SHARE"].map(
   (wanted) => network.assets.find(({ code }) => code === wanted)!.id,
-) as [string, string];
-await refreshMarket(keys.maker, { usdc, euro, treasury, blendUsdc: BLEND_TESTNET_USDC });
+) as [string, string, string];
+await refreshMarket(keys.maker, {
+  usdc,
+  euro,
+  treasury,
+  share,
+  blendUsdc: BLEND_TESTNET_USDC,
+});
 await ensureChannels(keys.faucet);
 const released = await releaseSettledRequests(network, keys.sponsor);
 if (released) console.log(`Released ${released} settled requests.`);
@@ -33,6 +39,7 @@ const wallets = Math.floor(
     balanceOf(faucet, toSdkAsset(usdc)) / PER_WALLET.USDC,
     balanceOf(faucet, toSdkAsset(euro)) / PER_WALLET.EURC,
     balanceOf(faucet, toSdkAsset(treasury)) / PER_WALLET.TBILL,
+    balanceOf(faucet, toSdkAsset(share)) / PER_WALLET.SHARE,
   ),
 );
 const fees = balanceOf(sponsor, Asset.native());

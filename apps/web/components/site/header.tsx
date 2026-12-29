@@ -115,7 +115,7 @@ export function SiteFooter() {
       <div className="flex flex-wrap justify-between gap-x-10 gap-y-4 border-t border-line pt-6 text-[13px] text-slate">
         <p className="max-w-[58ch]">
           Anyone can pay on Stellar testnet, with test money. On mainnet, prices and balances are
-          live, and payments are limited to a private pilot. The contract has not been audited.
+          live, and payments are small or closed. The contract has not been audited.
         </p>
         <ul className="flex flex-wrap gap-x-5">
           {FOOTER_LINKS.map(({ href, label }) => (

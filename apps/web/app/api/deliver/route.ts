@@ -11,7 +11,7 @@ import {
   type PaymentRequest,
 } from "@totalis/core";
 import { reserveDelivery } from "@/server/budget";
-import { serviceFor, type Service } from "@/server/config";
+import { deliveryService, type Service } from "@/server/config";
 import { errorResponse, rateLimiter, readJson } from "@/server/http";
 
 export const maxDuration = 60;
@@ -33,7 +33,7 @@ export async function POST(incoming: Request): Promise<Response> {
       throw new TotalisError("invalid_request", "A request and a transaction hash are required.");
     }
     const request = decodeRequest(body.request);
-    const service = serviceFor(request.network);
+    const service = deliveryService(request.network);
     const chain = inboundChain(service.network, request);
     if (!chain) {
       throw new TotalisError("invalid_request", "This request is not payable from another chain.");
@@ -58,7 +58,7 @@ export async function POST(incoming: Request): Promise<Response> {
 }
 
 async function deliver(
-  service: Service,
+  service: Omit<Service, "pilot">,
   request: PaymentRequest,
   { hash, message }: InboundProgress,
 ): Promise<void> {

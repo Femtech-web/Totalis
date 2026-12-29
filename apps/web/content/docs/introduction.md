@@ -13,17 +13,17 @@ It is not a wallet or an exchange. Nobody deposits anything with us, and we neve
 
 ## What works today
 
-| Capability                                              | Where                        | Notes                                                                       |
-| ------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------- |
-| Pay from one or several balances                        | Testnet                      | One approval                                                                |
-| Pay with money sent to the customer but not yet claimed | Testnet                      | One approval                                                                |
-| Pay without spare XLM                                   | Testnet                      | The checkout pays the network fee                                           |
-| Borrow the missing part                                 | Testnet                      | Through Blend. [Not available on mainnet](/docs/credit)                     |
-| Receive USDC on Base                                    | Testnet                      | Through Circle. [One or two approvals](/docs/cross-chain)                   |
-| Pay from USDC on Base                                   | Testnet                      | [With MetaMask or another wallet](/docs/cross-chain)                        |
-| Cash out to a bank                                      | Provider sandbox             | [No bank is paid](/docs/cash-out)                                           |
-| Spend tokenized investments                             | Testnet, live mainnet quotes | [Only with consent. Depends on the asset](/docs/assets)                     |
-| Mainnet payments                                        | Invited pilot                | [Up to 5 USDC, listed accounts only](/docs/configuration#the-mainnet-pilot) |
+| Capability                                              | Where                        | Notes                                                                                 |
+| ------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------- |
+| Pay from one or several balances                        | Testnet                      | One approval                                                                          |
+| Pay with money sent to the customer but not yet claimed | Testnet                      | One approval                                                                          |
+| Pay without spare XLM                                   | Testnet                      | The checkout pays the network fee                                                     |
+| Borrow the missing part                                 | Testnet                      | Through Blend. [Not available on mainnet](/docs/credit)                               |
+| Receive USDC on Base                                    | Testnet                      | Through Circle. [One or two approvals](/docs/cross-chain)                             |
+| Pay from USDC on Base                                   | Testnet                      | [With MetaMask or another wallet](/docs/cross-chain)                                  |
+| Cash out to a bank                                      | Provider sandbox             | [No bank is paid](/docs/cash-out)                                                     |
+| Spend tokenized investments                             | Testnet, live mainnet quotes | [Only with consent. Depends on the asset](/docs/assets)                               |
+| Mainnet payments                                        | Small and limited            | [Up to 8 USDC. From Stellar by invitation, or from Base](/docs/configuration#mainnet) |
 
 > The settlement contract has not been audited. Use test money.
 

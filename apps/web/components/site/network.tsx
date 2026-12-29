@@ -59,16 +59,19 @@ export function NetworkLine() {
     return <p className="text-slate lg:hidden">Test money, no value</p>;
   }
   const pilot = service?.closed === null ? service.pilot : null;
+  const fromBase = service?.base.closed === null;
+  const open = pilot !== null || fromBase;
+  const most = Number(pilot?.maximum ?? service?.base.maximum);
   return (
-    <p className={pilot ? "text-alert" : "text-slate"}>
-      <span className={`font-medium ${pilot ? "" : "text-ink"}`}>
+    <p className={open ? "text-alert" : "text-slate"}>
+      <span className={`font-medium ${open ? "" : "text-ink"}`}>
         <span className="lg:hidden">Real assets. </span>
         <span className="max-lg:hidden">
           You are looking at mainnet: real assets, live prices.{" "}
         </span>
       </span>
-      {pilot
-        ? `Invited accounts can pay up to ${Number(pilot.maximum)} USDC of real money.`
+      {open
+        ? `${fromBase ? "Anyone on Base" : "Invited accounts"} can pay up to ${most} USDC of real money.`
         : "Payments are closed."}
     </p>
   );

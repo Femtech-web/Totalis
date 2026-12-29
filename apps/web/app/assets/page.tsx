@@ -79,7 +79,7 @@ const INVESTMENTS: Record<NetworkName, string> = {
   mainnet:
     "A customer has to agree before any of these is sold, every time. Borrowing against one is a separate choice, and depends on a lending pool that is open.",
   testnet:
-    "TBILL is a stand-in we issue, so you can try this. The rest are Etherfuse's own sandbox tokens, at prices that mean nothing. A customer still has to agree before any is sold.",
+    "TBILL and SHARE are stand-ins we issue, so you can try this. SHARE has an issuer that approves every holder, as real share funds do. The rest are Etherfuse's own sandbox tokens, at prices that mean nothing. A customer still has to agree before any is sold.",
 };
 
 async function Live({ network }: { network: NetworkName }) {
@@ -133,7 +133,7 @@ async function Live({ network }: { network: NetworkName }) {
       <p className="mt-6 text-[14px] text-slate">
         Checked {checked} UTC on Stellar {network}. A route that loses more than 3% is refused.{" "}
         {network === "mainnet"
-          ? "These are prices, not offers. Mainnet payments are limited to a private pilot in USDC."
+          ? "These are prices, not offers. Paying from a mainnet wallet is limited to invited accounts."
           : "Testnet prices are invented."}
       </p>
     </>

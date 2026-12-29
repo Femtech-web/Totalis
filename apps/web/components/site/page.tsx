@@ -28,10 +28,11 @@ export function PageIntro({
   );
 }
 
-export type Availability = "testnet" | "pilot" | "sandbox" | "read" | "closed";
+export type Availability = "testnet" | "mainnet" | "pilot" | "sandbox" | "read" | "closed";
 
 const LABEL: Record<Availability, string> = {
   testnet: "On testnet",
+  mainnet: "On mainnet",
   pilot: "Invited only",
   sandbox: "Provider sandbox",
   read: "Live, read only",

@@ -4,6 +4,7 @@ import type { PaymentRequest, RemoteChain } from "@totalis/core";
 import { useBasePayment, type BasePayment } from "@/hooks/use-base-payment";
 import type { Checkout } from "@/hooks/use-checkout";
 import { fullMoney, money, shortAddress } from "@/lib/format";
+import { baseProblem } from "@/lib/service";
 import { Button, TextButton } from "../ui/button";
 import { Facts } from "../ui/disclosure";
 import { External } from "../ui/external";
@@ -28,6 +29,7 @@ export function BaseStep({
   const payment = useBasePayment(request, token, chain, checkout.settle);
   const { stage, error, sent } = payment;
   const merchant = request.merchantName ?? "The merchant";
+  const closed = checkout.service && baseProblem(checkout.service, request.amount);
 
   if (stage === "start" || stage === "connecting" || stage === "review") {
     return (
@@ -43,9 +45,9 @@ export function BaseStep({
             <Notice tone="alert">{error}</Notice>
           </div>
         )}
-        {checkout.service?.closed ? (
+        {closed ? (
           <div className="mt-6">
-            <ClosedNotice service={checkout.service} />
+            <ClosedNotice network={request.network} reason={closed} />
           </div>
         ) : stage === "review" ? (
           <Review payment={payment} request={request} chain={chain} />
@@ -174,6 +176,11 @@ function Review({
             Your wallet will ask twice: once to let Circle take this exact amount, once to pay.
           </p>
         )
+      )}
+      {request.network === "mainnet" && (
+        <p className="mt-5 text-[14px] text-alert">
+          This is real money. Once it leaves {chain.name} it cannot be called back.
+        </p>
       )}
       <Button
         tone="primary"

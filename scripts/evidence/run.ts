@@ -839,6 +839,32 @@ const scenarios: Record<string, () => Promise<Omit<Evidence, "scenario" | "ranAt
     };
   },
 
+  async shares() {
+    const run = await sellInvestment("shares", "SHARE");
+    const share = network.assets.find(({ code }) => code === "SHARE")!.id;
+    const held = await quotePayment(network, run.payer, usdc, "5");
+    await send(keys.shares, [
+      Operation.setTrustLineFlags({
+        trustor: run.payer,
+        asset: toSdkAsset(share),
+        flags: { authorized: false },
+      }),
+    ]);
+    const frozen = await quotePayment(network, run.payer, usdc, "5");
+    return {
+      ...run,
+      claim:
+        "STAND-IN ASSET: a customer pays by selling part of a share fund whose issuer approves every holder, and can no longer once the issuer withdraws that approval.",
+      passed: run.passed && held.result.ok && !frozen.result.ok,
+      facts: {
+        ...run.facts,
+        canPayWhileApproved: held.result.ok,
+        canPayAfterApprovalIsWithdrawn: frozen.result.ok,
+        investmentSource: "Issued by Totalis at an invented price. Backed by nothing.",
+      },
+    };
+  },
+
   async standIn() {
     const run = await sellInvestment("investment", "TBILL");
     return {

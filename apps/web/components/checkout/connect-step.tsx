@@ -1,5 +1,6 @@
 import { formatAmount, parseAmount, type PaymentRequest } from "@totalis/core";
 import type { Checkout } from "@/hooks/use-checkout";
+import { baseProblem } from "@/lib/service";
 import { Button } from "../ui/button";
 import { Notice } from "../ui/notice";
 import { ClosedNotice } from "./closed-notice";
@@ -19,6 +20,9 @@ export function ConnectStep({
 }) {
   const { stage, error, network, service } = checkout;
   const working = stage !== "connect";
+  const fromStellar = !service?.closed;
+  const notFromBase = service && onBase ? baseProblem(service, request.amount) : null;
+  const fromBase = onBase !== null && notFromBase === null;
 
   if (working) {
     return (
@@ -55,32 +59,39 @@ export function ConnectStep({
           <Notice tone="alert">{error}</Notice>
         </div>
       )}
-      {!service?.closed ? (
+      {fromStellar || (service && fromBase) ? (
         <>
-          <Button
-            tone="dark"
-            mark="→"
-            className="mt-7 w-full"
-            disabled={!service}
-            onClick={() => void checkout.connect()}
-          >
-            Connect your Stellar wallet
-          </Button>
-          {onBase && (
+          {fromStellar && (
             <Button
-              tone="quiet"
+              tone="dark"
               mark="→"
-              className="mt-3 w-full"
+              className="mt-7 w-full"
+              disabled={!service}
+              onClick={() => void checkout.connect()}
+            >
+              Connect your Stellar wallet
+            </Button>
+          )}
+          {fromBase && (
+            <Button
+              tone={fromStellar ? "quiet" : "dark"}
+              mark="→"
+              className={`${fromStellar ? "mt-3" : "mt-7"} w-full`}
               disabled={!service}
               onClick={onBase.open}
             >
               Pay with USDC on {onBase.chain}
             </Button>
           )}
-          {service?.pilot && (
+          {fromStellar && service?.pilot && (
             <p className="mt-4 text-[14px] text-slate">
-              This is a private pilot with real money. Only invited accounts can pay, and never more
-              than {formatAmount(parseAmount(service.pilot.maximum))} USDC at a time.
+              This is real money. Only invited accounts can pay from Stellar, and never more than{" "}
+              {formatAmount(parseAmount(service.pilot.maximum))} USDC at a time.
+            </p>
+          )}
+          {service && !fromStellar && (
+            <p className="mt-4 text-[14px] text-slate">
+              This is real money. Paying from a Stellar wallet is not open on mainnet yet.
             </p>
           )}
           {network.name === "testnet" && (
@@ -115,7 +126,10 @@ export function ConnectStep({
         </>
       ) : (
         <div className="mt-6">
-          <ClosedNotice service={service} />
+          <ClosedNotice
+            network={network.name}
+            reason={(!service?.base.closed && notFromBase) || service?.closed || ""}
+          />
         </div>
       )}
     </div>

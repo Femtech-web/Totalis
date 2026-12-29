@@ -75,10 +75,10 @@ export default function Home() {
 
         <section className={SECTION} aria-labelledby="wallets">
           <h2 id="wallets" className={HEADING}>
-            Six payments that are usually hard
+            Seven payments that are usually hard
           </h2>
           <p className="mt-4 max-w-[56ch] text-slate">
-            Each opens a real checkout on testnet. The first five come with a stocked practice
+            Each opens a real checkout on testnet. The first six come with a stocked practice
             wallet, need nothing installed and take under thirty seconds. Testnet prices are
             invented, so some amounts look odd.
           </p>

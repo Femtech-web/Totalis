@@ -198,6 +198,17 @@ export const TESTNET_ASSETS: readonly SupportedAsset[] = [
     note: "A stand-in investment issued by Totalis for testing. Backed by nothing.",
   },
   {
+    id: `SHARE:${testnet.testShareIssuer}`,
+    code: "SHARE",
+    name: "stand-in share fund",
+    issuer: "Totalis testnet",
+    kind: "tokenized-security",
+    represents:
+      "Practice money that behaves like a share of a fund that holds company shares. Its price is invented.",
+    restricted: "Its issuer approves every holder, as real share funds do.",
+    note: "A stand-in share issued by Totalis for testing. Backed by nothing.",
+  },
+  {
     id: "USTRY:GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4",
     code: "USTRY",
     name: "Etherfuse US Treasuries (sandbox)",

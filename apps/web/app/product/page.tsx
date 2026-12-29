@@ -75,7 +75,7 @@ const SETTLE: Row[] = [
   },
   {
     title: "In naira",
-    body: "A price can be set in NGNC, a naira token that LINK redeems to Nigerian bank accounts from 10,000 NGN. Totalis reads its live market today. The smallest payout is above our pilot's limit, so it is not open.",
+    body: "A price can be set in NGNC, a naira token that LINK redeems to Nigerian bank accounts from 10,000 NGN. Totalis reads its live market today. Buying that much has lost more than the 3% we allow, so it is not open.",
     status: "closed",
   },
 ];
