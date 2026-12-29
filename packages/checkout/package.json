@@ -1,5 +1,5 @@
 {
-  "name": "@totalis/checkout",
+  "name": "@usetotalis/checkout",
   "version": "0.1.0",
   "description": "Accept exact payments on Stellar from whatever your customer holds.",
   "keywords": [

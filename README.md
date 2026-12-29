@@ -72,11 +72,11 @@ because they matter:
 ## Accept a payment
 
 ```bash
-npm install @totalis/checkout
+npm install @usetotalis/checkout
 ```
 
 ```ts
-import { fulfilOnce, Totalis } from "@totalis/checkout";
+import { fulfilOnce, Totalis } from "@usetotalis/checkout";
 
 const totalis = new Totalis({
   network: "testnet",
@@ -122,7 +122,7 @@ pnpm dev                # checkout on http://localhost:3000
 In a second terminal, the example shop:
 
 ```bash
-pnpm --filter @totalis/checkout build
+pnpm --filter @usetotalis/checkout build
 pnpm dev:storefront     # shop on http://localhost:3001
 ```
 

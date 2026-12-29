@@ -1,5 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "pnpm --filter @totalis/checkout build && next build"
+  "buildCommand": "pnpm --filter @usetotalis/checkout build && next build"
 }

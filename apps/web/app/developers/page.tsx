@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: "Accept Stellar payments funded by whatever your customer holds, in two calls.",
 };
 
-const CREATE = `import { Totalis } from "@totalis/checkout";
+const CREATE = `import { Totalis } from "@usetotalis/checkout";
 
 const totalis = new Totalis({
   network: "testnet",
@@ -78,7 +78,7 @@ export default function DevelopersPage() {
           }
           aside={
             <p>
-              Install <code className="font-mono text-[14px]">@totalis/checkout</code>. It needs
+              Install <code className="font-mono text-[14px]">@usetotalis/checkout</code>. It needs
               Node 22 or newer.
             </p>
           }

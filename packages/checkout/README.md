@@ -1,4 +1,4 @@
-# @totalis/checkout
+# @usetotalis/checkout
 
 Checkout for Stellar. Your customer pays from whatever they hold: one balance, several together,
 part of an investment, or credit. You receive the exact amount you asked for, in your own account.
@@ -9,7 +9,7 @@ There is no API key and nobody holds the money in between.
 > settlement contract has not been audited.
 
 ```bash
-npm install @totalis/checkout
+npm install @usetotalis/checkout
 ```
 
 Needs Node 22 or newer on the server.
@@ -17,7 +17,7 @@ Needs Node 22 or newer on the server.
 ## 1. Create a payment, on your server
 
 ```ts
-import { Totalis } from "@totalis/checkout";
+import { Totalis } from "@usetotalis/checkout";
 
 export const totalis = new Totalis({
   network: "testnet",
@@ -37,7 +37,7 @@ Store `payment.token` with the order. Send the customer to `payment.url`, or ope
 ## 2. Open it, from your page
 
 ```ts
-import { openCheckout } from "@totalis/checkout/browser";
+import { openCheckout } from "@usetotalis/checkout/browser";
 
 button.onclick = async () => {
   const order = createOrder(); // your endpoint, returns a promise
@@ -51,7 +51,7 @@ Pass the promise instead of waiting for it. Browsers only allow a window that op
 ## 3. Confirm it, on your server
 
 ```ts
-import { fulfilOnce } from "@totalis/checkout";
+import { fulfilOnce } from "@usetotalis/checkout";
 
 const result = await totalis.verifyPayment(order.token, {
   amount: order.amount, // from your database
@@ -79,7 +79,7 @@ smaller amount and pay it. `verifyPayment` throws when the token is not the orde
 ## Being paid on Base
 
 ```ts
-import { baseAccount, Totalis } from "@totalis/checkout";
+import { baseAccount, Totalis } from "@usetotalis/checkout";
 
 const totalis = new Totalis({
   network: "testnet",

@@ -13,7 +13,7 @@ You only need the public address, the one that starts with `G`. Totalis never as
 ## 2. Install the package
 
 ```bash Terminal
-npm install @totalis/checkout
+npm install @usetotalis/checkout
 ```
 
 ## 3. Create a payment on your server
@@ -21,7 +21,7 @@ npm install @totalis/checkout
 The price must come from your server, never from the page.
 
 ```ts Your server
-import { Totalis } from "@totalis/checkout";
+import { Totalis } from "@usetotalis/checkout";
 
 export const totalis = new Totalis({
   network: "testnet",
@@ -41,7 +41,7 @@ Save `payment.token` with the order, then return `payment.url` to the page.
 ## 4. Open the checkout
 
 ```ts Your page
-import { openCheckout } from "@totalis/checkout/browser";
+import { openCheckout } from "@usetotalis/checkout/browser";
 
 button.onclick = async () => {
   const order = createOrder(); // calls your server, returns a promise
@@ -55,7 +55,7 @@ Pass the promise instead of waiting for it. Browsers only allow a window that op
 ## 5. Confirm it on your server
 
 ```ts Your server
-import { fulfilOnce } from "@totalis/checkout";
+import { fulfilOnce } from "@usetotalis/checkout";
 
 const result = await totalis.verifyPayment(order.token, {
   amount: order.amount, // from your database

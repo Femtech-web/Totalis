@@ -16,8 +16,8 @@ export default function Home() {
       </header>
       <Shop prints={PRINTS} />
       <footer className="mt-20 max-w-[60ch] text-[14px] text-dust">
-        A sample shop with its own code and server. It uses the @totalis/checkout package and test
-        money, and ships nothing.
+        A sample shop with its own code and server. It uses the @usetotalis/checkout package and
+        test money, and ships nothing.
       </footer>
     </main>
   );

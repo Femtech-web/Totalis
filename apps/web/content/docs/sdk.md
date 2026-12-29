@@ -1,8 +1,8 @@
 ```bash Terminal
-npm install @totalis/checkout
+npm install @usetotalis/checkout
 ```
 
-`@totalis/checkout` runs on your server. `@totalis/checkout/browser` runs on your page. Both are ES modules with types. The server part needs Node 22 or newer.
+`@usetotalis/checkout` runs on your server. `@usetotalis/checkout/browser` runs on your page. Both are ES modules with types. The server part needs Node 22 or newer.
 
 ## `new Totalis(options)`
 
@@ -80,4 +80,4 @@ Runs `fulfil` once per payment, however many confirmations arrive together. Retu
 
 ## `openCheckout(url)`
 
-From `@totalis/checkout/browser`. Takes a URL or a promise of one. Resolves to `{ status: "paid", requestId, hash }` or `{ status: "closed" }`.
+From `@usetotalis/checkout/browser`. Takes a URL or a promise of one. Resolves to `{ status: "paid", requestId, hash }` or `{ status: "closed" }`.

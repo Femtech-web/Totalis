@@ -3,7 +3,7 @@
  * new folder outside this repository, and uses it there the way the README says to.
  *
  *   pnpm sdk:check                       packs the working copy
- *   pnpm sdk:check @totalis/checkout     tests what is on npm now
+ *   pnpm sdk:check @usetotalis/checkout     tests what is on npm now
  */
 import { execFile, execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -32,7 +32,7 @@ const published = process.argv[2];
 let target = published ?? "";
 if (!published) {
   step("packs", () => {
-    run("pnpm", ["--filter", "@totalis/checkout", "build"], root);
+    run("pnpm", ["--filter", "@usetotalis/checkout", "build"], root);
     const packed = run(
       "pnpm",
       ["pack", "--pack-destination", consumer],
@@ -92,7 +92,7 @@ write(
 );
 write(
   "client.ts",
-  `import { openCheckout, type CheckoutOutcome } from "@totalis/checkout/browser";
+  `import { openCheckout, type CheckoutOutcome } from "@usetotalis/checkout/browser";
 export const pay = (url: string): Promise<CheckoutOutcome> => openCheckout(url);
 `,
 );
@@ -100,7 +100,7 @@ write("evidence.json", JSON.stringify({ stellar: paid("combined"), base: paid("c
 write(
   "server.ts",
   `import { readFileSync } from "node:fs";
-import { baseAccount, fulfilOnce, memoryStore, Totalis, TotalisError, type PaymentResult } from "@totalis/checkout";
+import { baseAccount, fulfilOnce, memoryStore, Totalis, TotalisError, type PaymentResult } from "@usetotalis/checkout";
 
 const { stellar, base } = JSON.parse(readFileSync("evidence.json", "utf8"));
 const encode = (r: any) =>
@@ -152,7 +152,7 @@ write(
 write(
   "app/page.tsx",
   `"use client";
-import { openCheckout, type CheckoutOutcome } from "@totalis/checkout/browser";
+import { openCheckout, type CheckoutOutcome } from "@usetotalis/checkout/browser";
 export default function Page() {
   const pay = async () => {
     const outcome: CheckoutOutcome = await openCheckout(fetch("/pay").then((r) => r.text()));
@@ -164,7 +164,7 @@ export default function Page() {
 );
 write(
   "app/pay/route.ts",
-  `import { Totalis } from "@totalis/checkout";
+  `import { Totalis } from "@usetotalis/checkout";
 const totalis = new Totalis({ network: "testnet", account: "${paid("combined").request.to}" });
 export function GET() {
   return new Response(totalis.createPayment({ amount: "1", title: "Print", reference: "B-1" }).url);

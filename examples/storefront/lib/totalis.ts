@@ -1,5 +1,5 @@
 import "server-only";
-import { Totalis } from "@totalis/checkout";
+import { Totalis } from "@usetotalis/checkout";
 
 export const totalis = new Totalis({
   network: "testnet",

@@ -62,5 +62,5 @@ cash out is a provider's sandbox and pays no bank. The contract is not audited. 
 - Shop: https://totalis-storefront.vercel.app
 - Documentation: https://totalis-checkout.vercel.app/docs
 - Repository: https://github.com/Femtech-web/Totalis
-- Package: https://www.npmjs.com/package/@totalis/checkout
+- Package: https://www.npmjs.com/package/@usetotalis/checkout
 - Video:

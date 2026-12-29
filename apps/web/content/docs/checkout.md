@@ -3,7 +3,7 @@ The checkout is a page we host. It handles wallets, quotes, consent and receipts
 ## With a bundler
 
 ```ts Your page
-import { openCheckout } from "@totalis/checkout/browser";
+import { openCheckout } from "@usetotalis/checkout/browser";
 
 const outcome = await openCheckout(paymentUrl);
 

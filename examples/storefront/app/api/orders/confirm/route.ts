@@ -1,4 +1,4 @@
-import { fulfilOnce, memoryStore, TotalisError } from "@totalis/checkout";
+import { fulfilOnce, memoryStore, TotalisError } from "@usetotalis/checkout";
 import { findPrint } from "@/lib/catalogue";
 import { totalis } from "@/lib/totalis";
 

@@ -33,7 +33,7 @@ create table fulfilments (
 ```
 
 ```ts Your server
-import { fulfilOnce, type FulfilmentStore } from "@totalis/checkout";
+import { fulfilOnce, type FulfilmentStore } from "@usetotalis/checkout";
 
 const store: FulfilmentStore = {
   async claim(id) {

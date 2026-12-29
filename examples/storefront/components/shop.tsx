@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { openCheckout } from "@totalis/checkout/browser";
+import { openCheckout } from "@usetotalis/checkout/browser";
 import type { Print } from "@/lib/catalogue";
 import { PrintArt } from "./print-art";
 

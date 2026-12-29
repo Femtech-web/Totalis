@@ -5,7 +5,7 @@ This runs on Stellar testnet and Base Sepolia.
 ## Set it up
 
 ```ts Your server
-import { baseAccount, Totalis } from "@totalis/checkout";
+import { baseAccount, Totalis } from "@usetotalis/checkout";
 
 const totalis = new Totalis({
   network: "testnet",

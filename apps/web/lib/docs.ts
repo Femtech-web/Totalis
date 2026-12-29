@@ -42,7 +42,7 @@ export const DOC_GROUPS: readonly { title: string; pages: readonly DocPage[] }[]
       {
         slug: "sdk",
         title: "SDK reference",
-        description: "Every option, method and result in @totalis/checkout.",
+        description: "Every option, method and result in @usetotalis/checkout.",
       },
       {
         slug: "http-api",

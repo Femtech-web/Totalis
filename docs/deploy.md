@@ -38,14 +38,14 @@ Vercel's settings as sensitive variables.
 ## Publishing the SDK
 
 ```bash
-pnpm sdk:check                                  # packs it and tests it in a new, separate project
+pnpm sdk:check                                   # packs it and tests it in a new, separate project
 cd packages/checkout
 npm login
 npm publish --access public
-cd ../.. && pnpm sdk:check @totalis/checkout    # the same test against what is on npm now
+cd ../.. && pnpm sdk:check @usetotalis/checkout  # the same test against what is on npm now
 ```
 
-The `@totalis` scope has to exist first. Create a free organization called `totalis` on npmjs.com.
+The `@usetotalis` scope has to exist first. Create a free organization called `usetotalis` on npmjs.com.
 
 ## Keeping the demo alive
 
