@@ -3,7 +3,7 @@ You can use Totalis without our package. The API has no key, because everything 
 ## Check a payment
 
 ```bash Terminal
-curl "https://totalis-checkout.vercel.app/api/status?request=$TOKEN"
+curl "https://totalis.femdev.site/api/status?request=$TOKEN"
 ```
 
 Add `&tx=<hash>` when you know the transaction. It makes the lookup faster.
@@ -40,7 +40,7 @@ If you would rather not depend on our server, run [your own copy](/docs/configur
 
 ## Create a payment
 
-A payment link is `https://totalis-checkout.vercel.app/pay/` followed by a token. The token is a JSON array in this order, encoded as base64url without padding:
+A payment link is `https://totalis.femdev.site/pay/` followed by a token. The token is a JSON array in this order, encoded as base64url without padding:
 
 | Position | Field                     | Example               |
 | -------- | ------------------------- | --------------------- |
@@ -61,7 +61,7 @@ A payment link is `https://totalis-checkout.vercel.app/pay/` followed by a token
 ```python Your server
 import base64, json, secrets, time, urllib.parse, urllib.request
 
-CHECKOUT = "https://totalis-checkout.vercel.app"
+CHECKOUT = "https://totalis.femdev.site"
 USDC = "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
 
 def create(account, amount, title, reference):
@@ -83,7 +83,7 @@ def is_paid(token, account, amount, reference):
 ## See whether payments are open
 
 ```bash Terminal
-curl "https://totalis-checkout.vercel.app/api/service?network=testnet"
+curl "https://totalis.femdev.site/api/service?network=testnet"
 ```
 
 `closed` is `null` when payments are open, or a sentence that says why they are not. `base.closed` says the same about paying from Base. On mainnet, add `&account=` for each account to see whether they are `invited`.

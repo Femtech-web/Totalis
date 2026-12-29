@@ -9,9 +9,9 @@ A merchant asks for an exact amount. The customer pays it with one balance, seve
 investment, credit against something they would rather keep, or USDC on Base. The merchant is paid in their
 own account. There is no new wallet, no deposit and nobody holding the money in between.
 
-[**Make a payment, no wallet needed**](https://totalis-checkout.vercel.app) ·
-[Buy a print from Halden, our example shop](https://totalis-storefront.vercel.app) ·
-[Documentation](https://totalis-checkout.vercel.app/docs) ·
+[**Make a payment, no wallet needed**](https://totalis.femdev.site) ·
+[Buy a print from Halden, our example shop](https://halden.femdev.site) ·
+[Documentation](https://totalis.femdev.site/docs) ·
 [npm](https://www.npmjs.com/package/@usetotalis/checkout) ·
 [Evidence](docs/evidence/README.md)
 
@@ -57,7 +57,7 @@ The merchant can be somewhere else too. They can ask for USDC on Base, and a cus
 
 ## Try it
 
-Payments run on Stellar testnet with test money. The [home page](https://totalis-checkout.vercel.app)
+Payments run on Stellar testnet with test money. The [home page](https://totalis.femdev.site)
 opens a practice wallet for you, so there is nothing to install. None of these wallets can simply pay
 the bill:
 
@@ -72,11 +72,11 @@ the bill:
 
 Then use the app with your own wallet or without one:
 
-- **[Request payment](https://totalis-checkout.vercel.app/app)** makes a link anyone can pay, and shows
+- **[Request payment](https://totalis.femdev.site/app)** makes a link anyone can pay, and shows
   when it is paid.
-- **[Purchasing power](https://totalis-checkout.vercel.app/app/power)** shows what a wallet can really
+- **[Purchasing power](https://totalis.femdev.site/app/power)** shows what a wallet can really
   spend today, and why the rest cannot be used.
-- **[Assets](https://totalis-checkout.vercel.app/assets)** asks the mainnet market, every minute, which
+- **[Assets](https://totalis.femdev.site/assets)** asks the mainnet market, every minute, which
   tokenized investments could pay a bill right now.
 
 Varial (formerly Freighter), xBull, LOBSTR, Albedo, Hana and Rabet connect on Stellar. MetaMask connects
@@ -98,7 +98,7 @@ Two kinds of payment, and they finish differently:
 ## See it in a shop: Halden Print Room
 
 A checkout is only useful inside somebody else's shop, so we built one.
-[**Halden Print Room**](https://totalis-storefront.vercel.app) sells three art prints. It has its own design,
+[**Halden Print Room**](https://halden.femdev.site) sells three art prints. It has its own design,
 its own server and its own Stellar account. All it has from us is the `@usetotalis/checkout` package.
 
 ![Three real screens. A customer presses Buy on a 10 USDC print. The Totalis checkout covers it with 4 USDC, some XLM and some EURC. The shop checks the ledger and says the print is in the queue.](docs/media/halden.png)
@@ -158,7 +158,7 @@ if (result.status === "paid") {
 
 There is no API key and no account to open with us. The request is inside the link, and `verifyPayment`
 reads the public ledger directly, so a merchant does not have to trust our word.
-[Start here](https://totalis-checkout.vercel.app/docs/quickstart), or copy from
+[Start here](https://totalis.femdev.site/docs/quickstart), or copy from
 [Halden's source](examples/storefront).
 
 ## How we tried to break it
@@ -207,9 +207,11 @@ Two things we did not expect, and report because they matter:
 | Borrowing the missing part           | **Open**                      | **Closed.** The Blend pools we read were paused or frozen, and the contract is not audited                                    |
 | Being paid on Base                   | **Open**                      | **Closed** until the contract is audited                                                                                      |
 
-The mainnet routes are rehearsed with the real server code and test money. No real payment or withdrawal has
-gone through them yet, so they stay limited to invited accounts until one has. The settlement contract has
-not been independently audited. [Everything Totalis does not do](docs/limitations.md).
+The first real payment went through on 29 December 2026, between two accounts of ours: the merchant received
+[exactly 1 USDC from 9.0427631 XLM](https://stellar.expert/explorer/public/tx/63d7a08bf7007cb62487ecd73a3468ee7b392124c95d0d522fc908be1a2504ad),
+approved once in the Varial wallet, and our sponsor paid the network fee of 0.00006 XLM. Paying from Base and
+withdrawing naira are rehearsed or checked, but have not moved real money yet. All of it stays limited to
+invited accounts. The settlement contract has not been independently audited. [Everything Totalis does not do](docs/limitations.md).
 
 ## Where it goes from here
 

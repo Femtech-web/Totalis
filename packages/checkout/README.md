@@ -8,7 +8,7 @@ There is no API key and nobody holds the money in between.
 
 > **Open to everyone on testnet**, with test money. Mainnet payments are limited to invited accounts
 > while they are opened gradually. The settlement contract has not been independently audited and runs
-> on testnet only. [What is open today](https://totalis-checkout.vercel.app/docs)
+> on testnet only. [What is open today](https://totalis.femdev.site/docs)
 
 ```bash
 npm install @usetotalis/checkout
@@ -76,7 +76,7 @@ Never skip this step or fill it from the browser. A customer can write their own
 smaller amount and pay it. `verifyPayment` throws when the token is not the order you describe.
 
 `fulfilOnce` needs a store with an atomic `claim`, such as an insert with a unique key. The
-[documentation](https://totalis-checkout.vercel.app/docs/verify) has one for Postgres.
+[documentation](https://totalis.femdev.site/docs/verify) has one for Postgres.
 
 ## Customers paying from Base
 
@@ -98,6 +98,6 @@ The customer still pays from Stellar. Circle moves the USDC.
 
 ## More
 
-[Documentation](https://totalis-checkout.vercel.app/docs) ·
+[Documentation](https://totalis.femdev.site/docs) ·
 [Source](https://github.com/Femtech-web/Totalis) ·
 [Report a problem](https://github.com/Femtech-web/Totalis/issues)

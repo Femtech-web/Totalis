@@ -21,10 +21,10 @@ import {
 } from "@totalis/core";
 
 /** The checkout we host. Point `checkoutUrl` at your own copy if you run one. */
-export const HOSTED_CHECKOUT = "https://totalis-checkout.vercel.app";
+export const HOSTED_CHECKOUT = "https://totalis.femdev.site";
 
 export interface TotalisOptions {
-  /** "testnet" moves test money. "mainnet" is not open for payments yet. */
+  /** "testnet" moves test money. "mainnet" is real money, and open to invited accounts only. */
   network: NetworkName;
   /**
    * The account that receives every payment: a Stellar address, or `baseAccount(network, "0x…")`

@@ -119,7 +119,7 @@ const check = (label: string, good: boolean) => {
 
 const shop = new Totalis({ network: "testnet", account: stellar.request.to });
 const fresh = shop.createPayment({ amount: "24.50", title: "Print", reference: "A-1" });
-check("creates a payment link", fresh.url === \`https://totalis-checkout.vercel.app/pay/\${fresh.token}\`);
+check("creates a payment link", fresh.url === \`https://totalis.femdev.site/pay/\${fresh.token}\`);
 const open: PaymentResult = await shop.verifyPayment(fresh.token, { amount: "24.50", reference: "A-1" });
 check("reports an unpaid order as open", open.status === "open");
 

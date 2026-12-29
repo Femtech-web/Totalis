@@ -19,9 +19,9 @@ Call it directly from a click handler. If your server still has to create the pa
 The script is about 1 KB. It opens the checkout for any element with the attribute, then fires an event on it.
 
 ```html Your page
-<script src="https://totalis-checkout.vercel.app/embed.js" defer></script>
+<script src="https://totalis.femdev.site/embed.js" defer></script>
 
-<button data-totalis-checkout="https://totalis-checkout.vercel.app/pay/...">Pay 24.50 USDC</button>
+<button data-totalis-checkout="https://totalis.femdev.site/pay/...">Pay 24.50 USDC</button>
 
 <script>
   document.addEventListener("totalis:paid", (event) => {

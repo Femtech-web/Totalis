@@ -1,6 +1,6 @@
 {
   "name": "@usetotalis/checkout",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Accept exact payments on Stellar from whatever your customer holds.",
   "keywords": [
     "stellar",
@@ -10,7 +10,7 @@
     "soroban",
     "stablecoin"
   ],
-  "homepage": "https://totalis-checkout.vercel.app/docs",
+  "homepage": "https://totalis.femdev.site/docs",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Femtech-web/Totalis.git",

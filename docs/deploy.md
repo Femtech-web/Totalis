@@ -37,7 +37,7 @@ Vercel's settings as sensitive variables.
 
 ## Publishing the SDK
 
-Version 0.2.0 is on npm. For the next one, raise `version` in `packages/checkout/package.json`, then:
+Raise `version` in `packages/checkout/package.json`, then:
 
 ```bash
 pnpm sdk:check                                   # packs it and tests it in a new, separate project
@@ -46,6 +46,9 @@ npm login
 npm publish --access public
 cd ../.. && pnpm sdk:check @usetotalis/checkout  # the same test against what is on npm now
 ```
+
+From 0.2.1 the SDK sends customers to totalis.femdev.site. Version 0.2.0 sends them to
+totalis-checkout.vercel.app, so keep that address serving the same site, without a redirect.
 
 ## Keeping the demo alive
 
@@ -143,7 +146,7 @@ curl "https://<checkout>/api/deliver"    # answers with how many it finished
 ### A naira withdrawal
 
 It opens for invited accounts when mainnet payments are open, LINK is paying out, 10,000 NGN costs less than the
-limit, and the market cost is under 3%. The [cash-out page](https://totalis-checkout.vercel.app/app/cash-out)
+limit, and the market cost is under 3%. The [cash-out page](https://totalis.femdev.site/app/cash-out)
 says which of these is in the way. The price moves during the day, so try again if it is close.
 
 1. Use an invited Stellar account with about 7.5 USDC and 2 XLM. If it already holds 10,000 NGNC, it needs only

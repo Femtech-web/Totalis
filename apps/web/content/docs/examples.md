@@ -1,6 +1,6 @@
 ## A complete shop
 
-[Halden Print Room](https://totalis-storefront.vercel.app) is a small shop that sells three prints. It has its own server and its own design, and knows nothing about Totalis beyond the package. [Its source](https://github.com/Femtech-web/Totalis/tree/main/examples/storefront) is open. The integration is three files:
+[Halden Print Room](https://halden.femdev.site) is a small shop that sells three prints. It has its own server and its own design, and knows nothing about Totalis beyond the package. [Its source](https://github.com/Femtech-web/Totalis/tree/main/examples/storefront) is open. The integration is three files:
 
 | File                              | What it does                               |
 | --------------------------------- | ------------------------------------------ |

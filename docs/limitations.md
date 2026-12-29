@@ -1,10 +1,16 @@
 # What Totalis does not do
 
 **Mainnet payments are for invited accounts.** Anyone can use mainnet for live prices and wallet checks.
-Payments are limited to listed accounts and 8 USDC each, from Stellar balances or from USDC on Base. Both
-routes are rehearsed with the real server code on test money. No real payment has gone through either yet,
-and they stay restricted until one has. The settlement contract is not part of them and has not been
-independently audited.
+Payments are limited to listed accounts and 8 USDC each, from Stellar balances or from USDC on Base. From
+Stellar balances, [one real payment](https://stellar.expert/explorer/public/tx/63d7a08bf7007cb62487ecd73a3468ee7b392124c95d0d522fc908be1a2504ad)
+of 1 USDC has gone through, between two accounts of ours. From Base, the route is rehearsed with the real
+server code on test money, and no real payment has used it yet. The settlement contract is not part of either
+and has not been independently audited.
+
+**The Varial wallet warned about our site.** During that payment, on 29 December 2026, when the checkout was at
+totalis-checkout.vercel.app, it showed "This site was
+flagged as malicious", both when connecting and when approving. The amounts it showed were right. We believe the
+flag is a mistake and are asking for a review. Until it is lifted, people who pay with Varial will see it.
 
 **Failed payments cost a fee.** No assets move, but Stellar still charges for a failed transaction. The
 sponsor pays it.
@@ -32,7 +38,7 @@ database. The example shop has no database and keeps that record in memory.
 ## Investments
 
 Recognizing an asset is not a promise that it can be spent. That depends on its issuer's authorization
-and on someone buying it at a fair price at that moment. The [assets page](https://totalis-checkout.vercel.app/assets)
+and on someone buying it at a fair price at that moment. The [assets page](https://totalis.femdev.site/assets)
 asks the market each minute.
 
 - We have run **one** payment funded by selling part of a tokenized investment. It used TESOURO from

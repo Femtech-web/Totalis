@@ -27,7 +27,7 @@ import {
 import { sponsorKey } from "./keys";
 
 const network = NETWORKS.mainnet;
-const SITE = process.env.TOTALIS_CHECKOUT_URL ?? "https://totalis-checkout.vercel.app";
+const SITE = process.env.TOTALIS_CHECKOUT_URL ?? "https://totalis.femdev.site";
 /** Kept in step with the server's own limits in apps/web/server/config.ts. */
 const FLOOR = 5n * ONE;
 const PER_PAYMENT = (ONE * 3n) / 2n;

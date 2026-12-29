@@ -57,7 +57,8 @@ currency, and each new asset with a known issuer and real buyers can become a wa
 
 ## What to try
 
-No wallet is needed for these.
+No wallet is needed for these. If you connect Varial instead, it may warn that the site was flagged. We believe
+that is a mistake and are asking for a review.
 
 1. Open the home page and choose "Money split across currencies". Pay. About ten seconds.
 2. Choose "Money in an investment" or "Shares in a fund". Nothing is sold until you agree.
@@ -71,16 +72,17 @@ No wallet is needed for these.
 
 Open to anyone on testnet, with seventeen scenarios recorded and checked independently. Mainnet prices and
 wallet checks are live. Mainnet payments, from Stellar balances or from USDC on Base, are limited to invited
-accounts and 8 USDC each. Both routes have been rehearsed with test money, and no real payment has gone through
-either yet. Naira withdrawals through LINK follow the same rules, and open only while the market cost is under
+accounts and 8 USDC each. [One real payment](https://stellar.expert/explorer/public/tx/63d7a08bf7007cb62487ecd73a3468ee7b392124c95d0d522fc908be1a2504ad)
+of 1 USDC, from XLM, went through on 29 December 2026. Paying from Base is rehearsed with test money and has not
+moved real money yet. Naira withdrawals through LINK follow the same rules, and open only while the market cost is under
 3%. On testnet the cash out uses a provider's sandbox and pays no bank. The contract has not been independently
 audited. Limits are listed in `docs/limitations.md`.
 
 ## Links
 
-- Checkout: https://totalis-checkout.vercel.app
-- Halden Print Room, the example shop: https://totalis-storefront.vercel.app
-- Documentation: https://totalis-checkout.vercel.app/docs
+- Checkout: https://totalis.femdev.site
+- Halden Print Room, the example shop: https://halden.femdev.site
+- Documentation: https://totalis.femdev.site/docs
 - Repository: https://github.com/Femtech-web/Totalis
 - Package: https://www.npmjs.com/package/@usetotalis/checkout
 - Video:
