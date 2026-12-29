@@ -11,13 +11,17 @@
   },
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "2.8.0",
+    "@rainbow-me/rainbowkit": "2.2.11",
     "@stellar/stellar-sdk": "17.4.0",
+    "@tanstack/react-query": "5.109.0",
     "@totalis/core": "workspace:*",
     "marked": "^17.0.6",
     "next": "16.4.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "shiki": "^3.23.0"
+    "shiki": "^3.23.0",
+    "viem": "2.58.15",
+    "wagmi": "2.19.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.4",

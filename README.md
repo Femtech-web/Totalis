@@ -79,8 +79,8 @@ Then use the app with your own wallet or without one:
 - **[Assets](https://totalis.femdev.site/assets)** asks the mainnet market, every minute, which
   tokenized investments could pay a bill right now.
 
-Varial (formerly Freighter), xBull, LOBSTR, Albedo, Hana and Rabet connect on Stellar. MetaMask connects
-on Base.
+Varial (formerly Freighter), xBull, LOBSTR, Albedo, Hana and Rabet connect on Stellar. MetaMask, OKX
+Wallet and any other Ethereum wallet in the browser connect on Base.
 
 ## How it works
 

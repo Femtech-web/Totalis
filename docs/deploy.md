@@ -4,10 +4,10 @@ Two Vercel projects from this repository. Both are Next.js, need Node 22 and hav
 their build command. Turn on "Include source files outside of the Root Directory", which is the
 default.
 
-| Project    | Root Directory        | Variables                                                                                         |
-| ---------- | --------------------- | ------------------------------------------------------------------------------------------------- |
-| Checkout   | `apps/web`            | `TOTALIS_SPONSOR_SECRET`, `TOTALIS_FAUCET_SECRET`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SHOP_URL` |
-| Storefront | `examples/storefront` | `TOTALIS_CHECKOUT_URL`, and `SHOP_ACCOUNT` to be paid into your own account                       |
+| Project    | Root Directory        | Variables                                                                                                                                        |
+| ---------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Checkout   | `apps/web`            | `TOTALIS_SPONSOR_SECRET`, `TOTALIS_FAUCET_SECRET`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SHOP_URL`, and optionally `NEXT_PUBLIC_WALLETCONNECT_ID` |
+| Storefront | `examples/storefront` | `TOTALIS_CHECKOUT_URL`, and `SHOP_ACCOUNT` to be paid into your own account                                                                      |
 
 The two secrets are testnet keys. `pnpm testnet:setup` writes them to `apps/web/.env.local`. Add them in
 Vercel's settings as sensitive variables.

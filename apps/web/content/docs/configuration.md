@@ -14,12 +14,13 @@ Then point the SDK at it with `checkoutUrl`.
 
 ## Settings
 
-| Variable                 | Needed               | Meaning                                  |
-| ------------------------ | -------------------- | ---------------------------------------- |
-| `TOTALIS_SPONSOR_SECRET` | Yes                  | A testnet account that pays network fees |
-| `TOTALIS_FAUCET_SECRET`  | For practice wallets | A testnet account that funds them        |
-| `NEXT_PUBLIC_SITE_URL`   | Yes                  | Your public address                      |
-| `NEXT_PUBLIC_SHOP_URL`   | No                   | Adds a link to an example shop           |
+| Variable                       | Needed               | Meaning                                                                                               |
+| ------------------------------ | -------------------- | ----------------------------------------------------------------------------------------------------- |
+| `TOTALIS_SPONSOR_SECRET`       | Yes                  | A testnet account that pays network fees                                                              |
+| `TOTALIS_FAUCET_SECRET`        | For practice wallets | A testnet account that funds them                                                                     |
+| `NEXT_PUBLIC_SITE_URL`         | Yes                  | Your public address                                                                                   |
+| `NEXT_PUBLIC_SHOP_URL`         | No                   | Adds a link to an example shop                                                                        |
+| `NEXT_PUBLIC_WALLETCONNECT_ID` | No                   | A free ID from [Reown](https://dashboard.reown.com). Lets customers pay from Base with a phone wallet |
 
 These are your own server's keys. The checkout never asks for a customer's key or yours as a merchant.
 

@@ -59,9 +59,7 @@ export function BaseStep({
             disabled={stage === "connecting" || !checkout.service}
             onClick={() => void payment.connect()}
           >
-            {stage === "connecting"
-              ? "Waiting for your wallet"
-              : "Connect MetaMask or another wallet"}
+            {stage === "connecting" ? "Waiting for your wallet" : "Choose your wallet"}
           </Button>
         )}
         <TextButton className="mt-6" onClick={onBack}>

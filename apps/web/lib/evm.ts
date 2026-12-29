@@ -9,14 +9,15 @@ export interface EvmWallet {
   send(call: EvmCall): Promise<EvmHash>;
 }
 
-/** Connects whatever Ethereum wallet the browser has, on the chain we need. */
+/** Lets the customer choose one of their Ethereum wallets, and puts it on the chain we need. */
 export async function connectEvm(chain: RemoteChain): Promise<EvmWallet> {
-  const provider = (window as { ethereum?: Provider }).ethereum;
-  if (!provider) {
-    throw new Error("This browser has no Ethereum wallet. MetaMask or Coinbase Wallet will do.");
+  if (!process.env.NEXT_PUBLIC_WALLETCONNECT_ID && !("ethereum" in window) && !hasNamedWallet()) {
+    throw new Error("This browser has no Ethereum wallet. MetaMask or OKX Wallet will do.");
   }
-  const [address] = (await provider.request({ method: "eth_requestAccounts" })) as EvmAddress[];
-  if (!address) throw new Error("The wallet did not share an account.");
+  const { pickWallet } = await import("@/components/wallet/evm-picker");
+  const picked = await pickWallet(chain.chainId);
+  const provider = picked.provider as Provider;
+  const address = picked.address as EvmAddress;
   await selectChain(provider, chain);
   return {
     address,
@@ -28,6 +29,18 @@ export async function connectEvm(chain: RemoteChain): Promise<EvmWallet> {
       })) as EvmHash;
     },
   };
+}
+
+/** Current wallets give their name when asked, so several can be installed side by side (EIP-6963). */
+export function hasNamedWallet(): boolean {
+  let found = false;
+  const notice = () => {
+    found = true;
+  };
+  window.addEventListener("eip6963:announceProvider", notice);
+  window.dispatchEvent(new Event("eip6963:requestProvider"));
+  window.removeEventListener("eip6963:announceProvider", notice);
+  return found;
 }
 
 async function selectChain(provider: Provider, chain: RemoteChain): Promise<void> {

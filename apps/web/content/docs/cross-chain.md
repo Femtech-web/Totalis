@@ -1,9 +1,9 @@
 Money can cross between Stellar and Base in both directions. [Circle's transfer protocol](https://developers.circle.com/cctp) burns the USDC on one chain and issues it on the other, so there is no wrapped token and no pool to trust.
 
-| You are paid on | The customer pays from                        | What you do                     | Testnet | Mainnet                                         |
-| --------------- | --------------------------------------------- | ------------------------------- | ------- | ----------------------------------------------- |
-| Stellar         | USDC on Base, with MetaMask or another wallet | Nothing. The checkout offers it | Open    | [Invited accounts](/docs/configuration#mainnet) |
-| Base            | Any mix of balances on Stellar                | Use a Base address as `account` | Open    | Not available until the contract is audited     |
+| You are paid on | The customer pays from                             | What you do                     | Testnet | Mainnet                                         |
+| --------------- | -------------------------------------------------- | ------------------------------- | ------- | ----------------------------------------------- |
+| Stellar         | USDC on Base, from MetaMask, OKX or another wallet | Nothing. The checkout offers it | Open    | [Invited accounts](/docs/configuration#mainnet) |
+| Base            | Any mix of balances on Stellar                     | Use a Base address as `account` | Open    | Not available until the contract is audited     |
 
 **These payments are not one transaction.** A payment that stays on Stellar happens in full or not at all, in about five seconds. One that crosses leaves the first network, then arrives on the second, usually within a minute. Ship when it has arrived, which is what `paid` means.
 

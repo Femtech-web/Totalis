@@ -19,7 +19,7 @@ const PAYMENTS = [
   {
     title: "A customer whose USDC is on Base",
     outcome:
-      "They pay from MetaMask, and the shop is paid on Stellar. Bring a Base Sepolia wallet.",
+      "They pay from MetaMask, OKX or another wallet, and the shop is paid on Stellar. Bring a Base Sepolia wallet.",
     href: "/try?from=base",
   },
 ];
