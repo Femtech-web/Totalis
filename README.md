@@ -306,4 +306,4 @@ Built on [Stellar](https://stellar.org), with [Blend](https://blend.capital) for
 [Circle's transfer protocol](https://developers.circle.com/cctp) for USDC between chains, and test
 treasuries issued by [Etherfuse](https://etherfuse.com).
 
-MIT licensed. The bundled PP Neue Montreal fonts are [not included in that](apps/web/app/fonts/README.md).
+Totalis's source code is [MIT licensed](LICENSE).
